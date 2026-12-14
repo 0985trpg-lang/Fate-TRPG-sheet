@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fate Table Night キャラクターシート</title>
+<style>
+:root{--ink:#1d2630;--bg:#e6eaee;--paper:#fff;--head:#2c3e50;--line:#8794a3;--soft:#eef1f4;--red:#a3242b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--head);color:#fff;position:sticky;top:0;z-index:5}
+.bar h1{font:700 18px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;margin:0 auto 0 0;letter-spacing:.04em}
+.bar button{font:inherit;padding:6px 12px;border:1px solid #ffffff88;background:transparent;color:#fff;border-radius:4px;cursor:pointer}
+.bar button:hover{background:#ffffff22}
+:focus-visible{outline:2px solid #e0a43a;outline-offset:1px}
+#sheet{display:grid;grid-template-columns:300px minmax(0,1fr) 270px;gap:14px;max-width:1500px;margin:14px auto;padding:0 14px;align-items:start}
+@media(max-width:1000px){#sheet{grid-template-columns:1fr}}
+.col{display:grid;gap:12px}
+.box{background:var(--paper);border:1px solid var(--line);min-width:0}
+.box h2{margin:0;padding:3px 10px;background:var(--head);color:#fff;font:700 13px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;display:flex;justify-content:space-between;gap:8px}
+.pad{padding:8px 10px;display:grid;gap:6px}
+.f{display:grid;grid-template-columns:5.5em 1fr;gap:6px;align-items:center}
+.f>span{font-size:12px;color:#4a5866}
+input:not([type=checkbox]),select,textarea{font:inherit;width:100%;min-width:0;border:0;border-bottom:1px solid var(--line);background:var(--soft);padding:3px 5px;color:inherit;border-radius:0}
+textarea{resize:vertical;min-height:4.5em;border:1px solid var(--line)}
+.auto{font-size:12px;background:var(--soft);padding:4px 6px;border-left:3px solid var(--head)}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;text-align:center}
+.pair input{text-align:center;font-size:18px}
+.seals{display:flex;gap:12px;align-items:center}
+.seal{appearance:none;-webkit-appearance:none;width:30px;height:30px;border:2px solid var(--red);border-radius:50%;margin:0;background:transparent;cursor:pointer}
+.seal:checked{background:var(--red);box-shadow:inset 0 0 0 4px #fff}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:0;text-align:center}
+th{background:var(--soft);font-weight:600;padding:3px 4px}
+td input:not([type=checkbox]){border:0;background:transparent}
+.sp label{display:flex;gap:3px;align-items:center;padding:2px 4px;cursor:pointer;white-space:nowrap}
+.g{width:16px;min-width:16px}
+.g.on{background:var(--head)}
+.gb{padding:0;width:16px}
+.gb button{width:100%;border:0;background:transparent;cursor:pointer;font-size:10px;padding:2px 0;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.over{color:#ffb4b4}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.chk{margin:0;padding:6px 10px;list-style:none;display:grid;gap:2px;font-size:13px;max-height:15em;overflow:auto}
+.chk li::before{display:inline-block;width:1.4em;font-weight:700}
+.chk .ok{color:#2a6b3c}.chk .ok::before{content:"✔"}
+.chk .ng{color:var(--red)}.chk .ng::before{content:"✖"}
+.chk .warn{color:#8a5a00}.chk .warn::before{content:"！"}
+.nm{min-width:13em}.nm select{margin-bottom:2px}
+.sm{min-height:3em;border:0;background:transparent;font-size:12px;min-width:12em}
+.off{opacity:.45}
+.chkrow{display:flex;gap:6px;align-items:center;font-size:13px}
+.chkrow input{width:auto}
+.adj{width:4em!important;text-align:center;font-size:13px!important}
+.gb button:disabled{opacity:.3;cursor:not-allowed}
+@media print{
+ .bar,#toast{display:none}
+ body{background:#fff;font-size:10px}
+ #sheet{grid-template-columns:240px 1fr 220px;margin:0;gap:8px;max-width:none;padding:0}
+ .box{break-inside:avoid}
+ textarea{resize:none}
+}
+@page{size:A4 landscape;margin:8mm}
+</style>
+</head>
+<body>
+<header class="bar">
+ <h1>Fate Table Night キャラクターシート</h1>
+ <button id="bNew">新規作成</button>
+ <button id="bSave">JSONで保存</button>
+ <button id="bLoad">JSONを読み込む</button>
+ <button id="bShare">共有URLをコピー</button>
+ <button id="bCoco">ココフォリア用にコピー</button>
+ <button id="bPrint">印刷・PDF</button>
+</header>
+<main id="sheet"></main>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script src="data/rules.js"></script>
+<script src="data/effects.js" onerror="void 0"></script>
+<script>
+const R=window.FTN_RULES||{classes:[],skills:[],np:[]};
+const E=window.FTN_EFFECTS||{skills:[],np:[]};
+const CATS=['起源','伝承','社会','技術','闘法','魔術'];
+const SP=[
+['虚無','混沌','夢想','境界','静止','減速','加速','具現','禁忌','星界','異界'],
+['奇譚','逸話','昔話','伝記','戦記','物語','英雄譚','叙事詩','予言','黙示録','神話'],
+['文学','心理学','哲学','芸術','医学','人脈','軍事','経済','裏社会','民俗学','考古学'],
+['暗号','情報','電子','機械','分解','指揮','組立','変装','潜伏','軽業','乗物'],
+['火器','射撃','投擲','戦術','野戦','格闘','怪力','刀剣','罠','偵察','暗殺'],
+['憑依','霊魂','幻術','魔眼','呪術','結界','言霊','錬金術','禁呪','千里眼','召喚']];
+const SPECS=SP.flatMap((a,c)=>a.map(n=>({cat:CATS[c],name:n})));
+const LV={
+6:{skill:6,np:1,tn:9,cond:'なし',aura:'C：英霊でない5レベル以下の存在から攻撃を受けたとき、回避判定に＋1を得る。'},
+7:{skill:7,np:2,tn:8,cond:'起源・伝承分野から×1を修得',aura:'B：英霊でない6レベル以下の存在から攻撃を受けたとき、回避判定に＋2を得る。'},
+8:{skill:8,np:3,tn:7,cond:'起源・伝承分野から×2を修得',aura:'A：英霊でない7レベル以下の存在から攻撃を受けたとき、回避判定に＋3を得る。'}};
+const RANKS=['EX','A','B','C','D','E'];
+const POL=['','秩序','中立','混沌'],SPI=['','善','中庸','悪'];
+const FMT={1:'形式1 マスター＆サーヴァントを同一PC',2:'形式2 サーヴァントのみPC（マスターはNPC）',3:'形式3 マスター＆サーヴァントを別PC'};
+const N=s=>String(s==null?'':s).replace(/○/g,'〇').replace(/\s+/g,'');
+const CLS=n=>R.classes.find(c=>c.n===n);
+const rowS=()=>({id:'',w:'',name:'',type:'',cost:'',range:'',tech:'',eff:'',auto:false});
+const blank=()=>({lv:7,fmt:1,cls:'',gm:false,nom:false,exp:'',
+ stats:{筋力:'',耐久:'',敏捷:'',魔力:'',幸運:'',宝具:''},sPol:'',sSpi:'',
+ hp:{c:6,adj:0},mp:{c:6,adj:0},cs:[true,true,true],bs:'',items:'',
+ m:{name:'',age:'',job:'',pol:'',spi:''},spec:[],gaps:[],
+ skills:Array.from({length:11},rowS),
+ np:Array.from({length:4},()=>({id:'',name:'',tech:'',eff:''})),
+ weak:Array.from({length:3},()=>({id:'',w:'',name:'',eff:''})),
+ tn:{name:'',desc:''},
+ bonds:Array.from({length:7},()=>({name:'',sec:false,loc:false,n0:false,n1:false,n2:false,tn:false,bond:false,sign:'+',pt:''}))});
+let S=blank();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const g=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
+const set=(p,v)=>{const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
+const inp=(p,x='')=>`<input data-k="${p}" value="${esc(g(p)??'')}" ${x}>`;
+const cb=(p,c='')=>`<input type="checkbox" class="${c}" data-k="${p}" ${g(p)?'checked':''}>`;
+const ta=(p,c='')=>`<textarea class="${c}" data-k="${p}">${esc(g(p)??'')}</textarea>`;
+const sel=(p,o)=>`<select data-k="${p}">${o.map(v=>`<option${g(p)===v?' selected':''}>${v}</option>`).join('')}</select>`;
+const fld=(l,h)=>`<div class="f"><span>${l}</span>${h}</div>`;
+
+/* ---------- ルール計算 ---------- */
+const slotCount=()=>LV[S.lv].skill+Math.min(3,S.weak.filter(r=>r.id!==''||r.name).length);
+function ctx(){
+ const L=LV[S.lv],slots=slotCount();
+ const specs=S.spec.map(k=>{const[a,b]=k.split('-');return{cat:CATS[+a],name:SP[+a][+b]}});
+ const rows=[];
+ S.skills.slice(0,slots).forEach((r,i)=>{if(r.id!=='')rows.push({r,sk:R.skills[r.id],p:'skills.'+i})});
+ S.weak.forEach((r,i)=>{if(r.id!=='')rows.push({r,sk:R.skills[r.id],p:'weak.'+i})});
+ const m={hp:0,mp:0,np:0,sp:0,tn:0};let hP=0,hN=0,mP=0,mN=0;
+ rows.forEach(({sk})=>{const x=sk.m||{};m.np+=x.np||0;m.sp+=x.sp||0;m.tn+=x.tn||0;
+  if(x.hp>0)hP+=x.hp;else hN+=x.hp||0;if(x.mp>0)mP+=x.mp;else mN+=x.mp||0});
+ const hLock=rows.some(({sk})=>sk.n==='生命の呪い'),mLock=rows.some(({sk})=>sk.n==='回路欠損');
+ m.hp=hN+(hLock?0:hP);m.mp=mN+(mLock?0:mP);
+ const unlocked=new Set();
+ rows.forEach(({r,sk})=>{if(sk.un){const w=N(r.w);if(R.classes.slice(0,6).some(c=>c.n===w)&&w!==S.cls)unlocked.add(w)}});
+ const npSlots=L.np+m.np,npr=[];
+ S.np.slice(0,npSlots).forEach((r,i)=>{if(r.id!=='')npr.push({r,n:R.np[r.id],p:'np.'+i})});
+ return{L,slots,specs,rows,m,unlocked,npSlots,npr,specLimit:6+m.sp,tn:L.tn+m.tn,
+  hpMax:Math.max(0,6+m.hp+(+S.hp.adj||0)),mpMax:Math.max(0,(S.fmt===3?3:6)+m.mp+(+S.mp.adj||0))};
+}
+function ev(q,c){
+ const sp=c.specs;
+ switch(q.k){
+ case'lv':return[(q.min==null||S.lv>=q.min)&&(q.max==null||S.lv<=q.max),'レベル'+(q.min!=null?q.min+'以上':q.max+'以下')];
+ case'cat':return[sp.filter(s=>s.cat===q.cat).length>=q.n,q.cat+'分野の特技×'+q.n];
+ case'cats':return[sp.filter(s=>q.cats.includes(s.cat)).length>=q.n,q.cats.join('・')+'分野の特技を合わせて×'+q.n];
+ case'spec':return[q.any.some(a=>sp.some(s=>s.name===a)),'特技「'+q.any.join('」か「')+'」'];
+ case'skill':return[c.rows.some(x=>N(x.sk.n)===q.name),'スキル《'+q.name+'》'];
+ case'skillany':return[c.rows.some(x=>q.names.includes(N(x.sk.n))),'スキル《'+q.names.join('》《')+'》のいずれか'];
+ case'atk':return[c.rows.filter(x=>x.sk.t==='攻撃'&&(!q.cat||x.sk.k===q.cat)).length>=q.n,(q.cat||'')+'攻撃スキル×'+q.n];
+ case'cskill':return[c.rows.filter(x=>x.sk.c===S.cls).length>=q.n,'クラススキル×'+q.n];
+ case'weak':return[c.rows.filter(x=>x.sk.t==='弱点').length>=q.n,'弱点スキル×'+q.n];
+ case'stat':{const v=String(S.stats[q.stat]||'').normalize('NFKC').trim().toUpperCase();return[q.any.includes(v),'ステータス'+q.stat+'が'+q.any.join('か')]}
+ case'attr':{const a=[S.sPol,S.sSpi];return[q.all?q.vals.every(v=>a.includes(v)):q.vals.some(v=>a.includes(v)),'属性「'+q.vals.join('」「')+'」'+(q.all?'の両方':'のどちらか')]}
+ case'np':return[c.npr.some(x=>N(x.n.n).startsWith(q.base)),'宝具「'+q.base+'」×1'];
+ }
+ return[true,''];
+}
+function probs(sk,c,p){
+ const o=[];
+ if(sk.c&&sk.c!==S.cls&&!c.unlocked.has(sk.c))o.push(sk.c+'専用');
+ (sk.q||[]).forEach(q=>{const[ok,t]=ev(q,c);if(!ok)o.push(t)});
+ if(!sk.mu&&!sk.ph&&c.rows.some(x=>x.p!==p&&x.sk===sk))o.push('修得済み');
+ c.rows.forEach(x=>{if(x.p!==p&&((sk.ex||[]).includes(N(x.sk.n))||(x.sk.ex||[]).includes(N(sk.n))))o.push('《'+x.sk.n+'》と併用不可')});
+ return o;
+}
+function techCands(sk){
+ const te=sk&&sk.te;if(!te)return[];
+ if(te==='任意')return SPECS.map(s=>s.name);
+ const m=te.match(/^(.+)分野$/);if(m)return SPECS.filter(s=>s.cat===m[1]).map(s=>s.name);
+ return te.replace(/(のどちらか|のいずれか)$/,'').split('、');
+}
+const skName=(r,sk)=>sk.ph?sk.n.replace(/〇〇/,r.w||'〇〇'):sk.n;
+const gapLocked=()=>S.cls==='バーサーカー'&&!S.skills.slice(0,slotCount()).some(r=>r.id!==''&&N(R.skills[r.id].n)==='狂化EX');
+
+function pick(p,val){
+ const[kind,i]=p.split('.');const r=S[kind][+i];
+ if(val===''){Object.assign(r,{id:'',w:'',auto:false});return}
+ const id=+val,sk=R.skills[id],cs=techCands(sk);
+ Object.assign(r,{id:id,w:'',name:skName(r,sk),type:sk.t==='攻撃'?'攻撃・'+sk.k:sk.t,cost:sk.co??'',range:sk.r??'',
+  tech:cs.length===1?cs[0]:'',eff:E.skills[id]||'',auto:false});
+}
+function pickNp(p,val){
+ const r=g(p);
+ if(val===''){r.id='';return}
+ r.id=+val;r.eff=E.np[+val]||'';
+}
+function applyClass(){
+ S.skills.forEach(r=>{if(r.auto)Object.assign(r,rowS());});
+ S.skills.forEach(r=>{if(r.id!==''){const sk=R.skills[r.id];if(sk.c&&sk.c!==S.cls&&!sk.un)Object.assign(r,rowS())}});
+ const cd=CLS(S.cls);if(!cd)return;
+ cd.q.filter(q=>q.k==='skill').forEach(q=>{
+  const id=R.skills.findIndex(s=>s.c===S.cls&&N(s.n)===q.name);
+  if(id<0||S.skills.some(r=>r.id===id))return;
+  const r=S.skills.slice(0,slotCount()).find(r=>r.id===''&&!r.name);
+  if(r){const i=S.skills.indexOf(r);pick('skills.'+i,String(id));r.auto=true}
+ });
+ if(!cd.gm)S.gm=false;if(!cd.nm)S.nom=false;
+}
+
+function checks(c){
+ const o=[],A=(st,t)=>o.push({st,t});
+ const acq=new Set(c.specs.map(s=>s.name));
+ const n=c.specs.length;
+ A(n===c.specLimit?'ok':n>c.specLimit?'ng':'warn','特技 '+n+'/'+c.specLimit+'個'+(n<c.specLimit?'（あと'+(c.specLimit-n)+'個）':n>c.specLimit?'（超過）':''));
+ if(S.lv>=7){const need=S.lv-6,have=c.specs.filter(s=>s.cat==='起源'||s.cat==='伝承').length;
+  A(have>=need?'ok':'ng','レベル'+S.lv+'の特技条件：起源・伝承分野から×'+need+'（現在'+have+'）')}
+ const cd=CLS(S.cls);
+ if(!cd)A('warn','クラスが未選択です');
+ else{
+  if(cd.gm)A(S.gm?'ok':'warn','エクストラクラスはGMの許可が必要です'+(S.gm?'（許可済み）':''));
+  cd.q.forEach(q=>{const[ok,t]=ev(q,c);A(ok?'ok':'ng','クラス条件：'+t)});
+  if(gapLocked())A('warn','《狂化》の間は特技分野間のギャップを塗りつぶせません（《狂化 EX》で解除）');
+ }
+ let filled=0,atk=0;
+ S.skills.slice(0,c.slots).forEach(r=>{
+  if(r.id!==''||String(r.name).trim())filled++;
+  const sk=r.id!==''?R.skills[r.id]:null;
+  if(sk?sk.t==='攻撃':/攻撃/.test(r.type))atk++;
+ });
+ const wn=S.weak.filter(r=>r.id!==''||r.name).length;
+ A(filled===c.slots?'ok':'warn','スキル '+filled+'/'+c.slots+'個（レベル'+c.L.skill+'＋弱点スキル'+wn+'個ぶん）');
+ A(atk>=1?'ok':'ng','攻撃スキルを1つ以上修得');
+ c.rows.forEach(x=>{
+  const nm='《'+skName(x.r,x.sk)+'》';
+  const pr=probs(x.sk,c,x.p);if(pr.length)A('ng',nm+'：'+pr.join('、'));
+  if(x.sk.ph&&!N(x.r.w))A('warn',nm+'：〇〇に入れる語を入力してください');
+  if(x.sk.un&&!R.classes.slice(0,6).some(k=>k.n===N(x.r.w)&&k.n!==S.cls))A('ng',nm+'：〇〇には自身以外の通常クラス名を入れてください');
+  if(x.sk.te&&!x.r.tech)A('warn',nm+'：指定特技を選んでください');
+  else if(x.sk.te&&!acq.has(x.r.tech))A('warn',nm+'：指定特技「'+x.r.tech+'」は未修得です');
+ });
+ let nf=c.npr.length;
+ A(nf===c.npSlots?'ok':'warn','宝具 '+nf+'/'+c.npSlots+'個');
+ c.npr.forEach(x=>{
+  const nm='宝具「'+x.n.n+'」';
+  const pr=[];(x.n.q||[]).forEach(q=>{const[ok,t]=ev(q,c);if(!ok)pr.push(t)});
+  if(c.npr.some(y=>y!==x&&y.r.id===x.r.id))pr.push('重複');
+  if(pr.length)A('ng',nm+'：'+pr.join('、'));
+  if(!x.r.tech)A('warn',nm+'：指定特技を選んでください（修得済みの特技から）');
+  else if(!acq.has(x.r.tech))A('ng',nm+'：指定特技「'+x.r.tech+'」は未修得です');
+ });
+ return o;
+}
+
+/* ---------- 画面 ---------- */
+function skillOpts(r,p,c,weak){
+ const cur=r.id,groups={};
+ R.skills.forEach((sk,i)=>{
+  if((sk.t==='弱点')!==weak)return;
+  if(sk.c&&sk.c!==S.cls&&!c.unlocked.has(sk.c)&&i!==cur)return;
+  const pr=probs(sk,c,p);
+  const gk=sk.c?'クラス：'+sk.c:sk.t==='弱点'?'弱点スキル':sk.t+'スキル';
+  const lab=sk.n+(sk.t==='攻撃'?'（'+sk.k+'・コスト'+sk.co+'・射程'+(sk.r??'-')+'）':sk.co!=null?'（コスト'+sk.co+'）':'')+(pr.length?' ✕'+pr.join('、'):'');
+  (groups[gk]=groups[gk]||[]).push(`<option value="${i}"${i===cur?' selected':''}${pr.length&&i!==cur?' disabled':''}>${esc(lab)}</option>`);
+ });
+ const rank=k=>k==='クラス：'+S.cls?0:k.startsWith('クラス')?1:['攻撃スキル','サポートスキル','常時スキル','弱点スキル'].indexOf(k)+2;
+ return Object.keys(groups).sort((a,b)=>rank(a)-rank(b)).map(k=>`<optgroup label="${esc(k)}">${groups[k].join('')}</optgroup>`).join('');
+}
+function techSel(p,r,sk,c){
+ if(!sk)return inp(p+'.tech');
+ if(!sk.te)return'<span>―</span>';
+ const acq=new Set(c.specs.map(s=>s.name));
+ let list=techCands(sk);
+ if(sk.te==='任意'||/分野$/.test(sk.te))list=list.filter(n=>acq.has(n)||n===r.tech);
+ return`<select data-k="${p}.tech"><option value="">${list.length?'選択':'特技を先に選択'}</option>${list.map(n=>`<option value="${n}"${r.tech===n?' selected':''}>${n}${acq.has(n)?'':'（未修得）'}</option>`).join('')}</select>`;
+}
+function skillRow(i,c,weak){
+ const p=(weak?'weak.':'skills.')+i,r=g(p),sk=r.id!==''?R.skills[r.id]:null;
+ const sel=`<select data-sk="${p}"><option value="">（手入力）</option>${skillOpts(r,p,c,weak)}</select>`;
+ const w=sk&&sk.ph?inp(p+'.w','placeholder="〇〇に入れる語"'):'';
+ const nm=sk?'':inp(p+'.name','placeholder="名称"');
+ return{sel,w,nm,sk,p,r};
+}
+function render(){
+ const y=window.scrollY;
+ if(gapLocked())S.gaps=[];
+ const c=ctx(),L=c.L,cd=CLS(S.cls),lock=gapLocked();
+ const gth=i=>`<th class="gb"><button data-gap="${i}" title="ギャップを塗りつぶす"${lock?' disabled':''}>${S.gaps.includes(i)?'■':'□'}</button></th>`;
+ const gtd=i=>`<td class="g${S.gaps.includes(i)?' on':''}" data-gcol="${i}"></td>`;
+ let head='<tr><th>D</th>';CATS.forEach((n,i)=>head+=gth(i)+`<th>${n}</th>`);head+=gth(6)+'</tr>';
+ let body='';
+ for(let r=0;r<11;r++){body+=`<tr><th>${r+2}</th>`;
+  for(let k=0;k<6;k++)body+=gtd(k)+`<td class="sp"><label><input type="checkbox" data-spec="${k}-${r}" ${S.spec.includes(k+'-'+r)?'checked':''}>${SP[k][r]}</label></td>`;
+  body+=gtd(6)+'</tr>'}
+ let sk='';
+ for(let i=0;i<c.slots;i++){
+  const o=skillRow(i,c,false),r=o.r,s=o.sk,ro=s?' readonly':'';
+  sk+=`<tr><td class="nm">${o.sel}${o.w}${o.nm}</td>
+  <td>${inp(o.p+'.type',ro)}</td><td>${inp(o.p+'.cost',ro)}</td><td>${inp(o.p+'.range',ro)}</td>
+  <td>${techSel(o.p,r,s,c)}</td><td>${ta(o.p+'.eff','sm')}</td></tr>`;
+ }
+ let bd='';S.bonds.forEach((b,i)=>{const p='bonds.'+i+'.';bd+=`<tr><td>${inp(p+'name')}</td><td>${cb(p+'sec')}</td><td>${cb(p+'loc')}</td><td>${cb(p+'n0')}${cb(p+'n1')}${cb(p+'n2')}</td><td>${cb(p+'tn')}</td><td>${cb(p+'bond')}</td><td><select data-k="${p}sign"><option${b.sign==='+'?' selected':''}>+</option><option${b.sign==='-'?' selected':''}>-</option></select></td><td>${inp(p+'pt','inputmode="numeric"')}</td></tr>`});
+ const acq=new Set(c.specs.map(s=>s.name));
+ let nps='';
+ for(let i=0;i<c.npSlots;i++){
+  const p='np.'+i,r=S.np[i],n=r.id!==''?R.np[r.id]:null;
+  const opts=R.np.map((x,j)=>{
+   const pr=[];(x.q||[]).forEach(q=>{const[ok,t]=ev(q,c);if(!ok)pr.push(t)});
+   if(c.npr.some(y=>y.r!==r&&y.r.id===j))pr.push('修得済み');
+   return`<option value="${j}"${j===r.id?' selected':''}${pr.length&&j!==r.id?' disabled':''}>${esc(x.n+'｜'+x.kind+(pr.length?' ✕'+pr.join('、'):''))}</option>`}).join('');
+  const tl=[...acq];
+  nps+=`<section class="box"><h2>宝具<span>${n?esc(n.kind):''}</span></h2><div class="pad">
+   <select data-np="${p}"><option value="">（効果を選択／手入力）</option>${opts}</select>
+   ${fld('名称',inp(p+'.name'))}
+   ${fld('指定特技',`<select data-k="${p}.tech"><option value="">${tl.length?'選択':'特技を先に選択'}</option>${tl.map(t=>`<option${r.tech===t?' selected':''}>${t}</option>`).join('')}${r.tech&&!acq.has(r.tech)?`<option selected>${esc(r.tech)}</option>`:''}</select>`)}
+   ${ta(p+'.eff')}</div></section>`;
+ }
+ let wk='';
+ for(let i=0;i<3;i++){const o=skillRow(i,c,true);
+  wk+=`<div class="pad">${o.sel}${o.w}${o.nm}${ta(o.p+'.eff')}</div>`}
+ const clsOpts=`<option value=""></option><optgroup label="通常クラス">${R.classes.filter(k=>!k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup><optgroup label="エクストラクラス（GM許可）">${R.classes.filter(k=>k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup>`;
+ $('#sheet').innerHTML=`
+<div class="col">
+ <section class="box"><h2>サーヴァント</h2><div class="pad">
+  ${fld('クラス',`<select data-k="cls">${clsOpts}</select>`)}
+  ${cd&&cd.note?`<div class="auto">${esc(cd.note)}</div>`:''}
+  ${cd&&cd.gm?`<label class="chkrow">${cb('gm')}GMの許可を得ている</label>`:''}
+  ${cd&&cd.nm?`<label class="chkrow">${cb('nom')}マスターなし（令呪を自身が保有）</label>`:''}
+  ${fld('レベル',`<select data-k="lv">${[6,7,8].map(v=>`<option value="${v}"${S.lv===v?' selected':''}>${v}${v===7?'（標準）':''}</option>`).join('')}</select>`)}
+  ${fld('経験点',inp('exp'))}
+  ${fld('ゲーム形式',`<select data-k="fmt">${[1,2,3].map(v=>`<option value="${v}"${S.fmt===v?' selected':''}>${FMT[v]}</option>`).join('')}</select>`)}
+  <div class="auto">真名判定：<b id="tnv"></b>（基本${L.tn}）　スキル ${c.slots}・宝具 ${c.npSlots}</div>
+  <div class="auto">特技条件：${L.cond}</div>
+  <div class="auto">霊格効果　${L.aura}</div>
+ </div></section>
+ <section class="box"><h2>ステータス</h2><div class="pad">
+  ${Object.keys(S.stats).map(k=>fld(k,inp('stats.'+k,'list="rk" placeholder="EX・A〜E"'))).join('')}
+  <datalist id="rk">${RANKS.map(r=>`<option>${r}`).join('')}</datalist>
+ </div></section>
+ <section class="box"><h2>属性・サーヴァント</h2><div class="pad">${fld('方針',sel('sPol',POL))}${fld('精神',sel('sSpi',SPI))}</div></section>
+ <section class="box"><h2>生命力<span>最大 <b id="hpm"></b></span></h2><div class="pad"><div class="pair">${inp('hp.c','inputmode="numeric"')}／<span>補正${inp('hp.adj','class="adj" inputmode="numeric"')}</span></div></div>
+  <h2>魔力<span>最大 <b id="mpm"></b></span></h2><div class="pad"><div class="pair">${inp('mp.c','inputmode="numeric"')}／<span>補正${inp('mp.adj','class="adj" inputmode="numeric"')}</span></div></div>
+  <h2>令呪</h2><div class="pad"><div class="seals">${[0,1,2].map(i=>cb('cs.'+i,'seal')).join('')}</div></div></section>
+ <section class="box"><h2>バッドステータス（BS）</h2><div class="pad">${ta('bs')}</div><h2>アイテム</h2><div class="pad">${ta('items')}</div></section>
+ <section class="box${S.nom?' off':''}"><h2>マスター</h2><div class="pad">
+  ${fld('マスター名',inp('m.name'))}${fld('年齢／性別',inp('m.age'))}${fld('表の職業',inp('m.job'))}${fld('方針',sel('m.pol',POL))}${fld('精神',sel('m.spi',SPI))}
+ </div></section>
+</div>
+<div class="col">
+ <section class="box"><h2>ルールチェック</h2><ul class="chk" id="chk"></ul></section>
+ <section class="box"><h2>特技表<span id="sc"></span></h2><div class="tw"><table><thead>${head}</thead><tbody>${body}</tbody></table></div></section>
+ <section class="box"><h2>スキル<span>${c.slots}個</span></h2><div class="tw"><table><thead><tr><th>名称</th><th>種類</th><th>コスト</th><th>射程</th><th>指定特技</th><th>効果</th></tr></thead><tbody>${sk}</tbody></table></div></section>
+ <div class="two">
+  <section class="box"><h2>人物・情報</h2><div class="tw"><table><thead><tr><th>名称</th><th>秘密</th><th>居所</th><th>宝具</th><th>真名</th><th>絆</th><th>±</th><th>絆点数</th></tr></thead><tbody>${bd}</tbody></table></div></section>
+  <section class="box"><h2>弱点スキル<span>最大3</span></h2>${wk}</section>
+ </div>
+</div>
+<div class="col">${nps}
+ <section class="box"><h2>真名</h2><div class="pad">${inp('tn.name')}${ta('tn.desc')}</div></section>
+</div>`;
+ derive();window.scrollTo(0,y);
+}
+function derive(){
+ const c=ctx();
+ const ch=$('#chk');if(ch)ch.innerHTML=checks(c).map(x=>`<li class="${x.st}">${esc(x.t)}</li>`).join('');
+ const s=$('#sc');if(s){const n=c.specs.length;s.textContent='修得 '+n+'/'+c.specLimit;s.className=n>c.specLimit?'over':''}
+ const put=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ put('#hpm',c.hpMax);put('#mpm',c.mpMax);put('#tnv',c.tn);
+ [['hp',c.hpMax],['mp',c.mpMax]].forEach(([k,m])=>{if(+S[k].c>m){S[k].c=m;const e=document.querySelector(`[data-k="${k}.c"]`);if(e)e.value=m}});
+}
+
+/* ---------- イベント ---------- */
+const STRUCT=k=>/^(lv|fmt|cls|gm|nom|sPol|sSpi|m\.pol|m\.spi)$/.test(k)||/^stats\./.test(k)||/^(skills|weak|np)\.\d+\.(tech|w)$/.test(k)||/^(hp|mp)\.adj$/.test(k);
+function setFrom(t){
+ const k=t.dataset.k;if(!k)return null;
+ let v=t.type==='checkbox'?t.checked:t.value;
+ if(k==='lv'||k==='fmt')v=+v;
+ set(k,v);
+ if(/^(skills|weak)\.\d+\.w$/.test(k)){const p=k.replace(/\.w$/,''),r=g(p);if(r.id!=='')r.name=skName(r,R.skills[r.id])}
+ return k;
+}
+document.addEventListener('input',e=>{
+ const k=setFrom(e.target);if(!k)return;
+ if(k==='fmt'){S.mp.c=(S.fmt===3?3:6)}
+ derive();save();
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.sk){pick(t.dataset.sk,t.value);render();save();return}
+ if(t.dataset.np){pickNp(t.dataset.np,t.value);render();save();return}
+ if(t.dataset.spec){
+  const i=S.spec.indexOf(t.dataset.spec);
+  if(t.checked&&i<0)S.spec.push(t.dataset.spec);if(!t.checked&&i>=0)S.spec.splice(i,1);
+  render();save();return}
+ const k=setFrom(t);if(!k)return;
+ if(k==='cls')applyClass();
+ if(k==='fmt')S.mp.c=(S.fmt===3?3:6);
+ if(STRUCT(k)){render()}else derive();
+ save();
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-gap]');if(!b||b.disabled)return;
+ const i=+b.dataset.gap,j=S.gaps.indexOf(i);
+ if(j<0)S.gaps.push(i);else S.gaps.splice(j,1);
+ const on=j<0;b.textContent=on?'■':'□';
+ document.querySelectorAll(`[data-gcol="${i}"]`).forEach(c=>c.classList.toggle('on',on));
+ save();
+});
+
+/* ---------- 保存・共有 ---------- */
+function merge(a,b){
+ if(Array.isArray(a)&&Array.isArray(b))return a.map((x,i)=>i<b.length?merge(x,b[i]):x).concat(b.slice(a.length));
+ if(a&&typeof a==='object'&&b&&typeof b==='object'){const o={...a};for(const k in b)o[k]=k in a?merge(a[k],b[k]):b[k];return o}
+ return b===undefined||b===null?a:b}
+const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))};
+const save=()=>{try{localStorage.setItem('ftn-sheet',JSON.stringify(S))}catch(e){}};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)};
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('コピーできませんでした。HTTPSのページで開いてください')}}
+function fix(){ // 保存データの整合
+ if(!LV[S.lv])S.lv=7;
+ S.skills.concat(S.weak).forEach(r=>{if(r.id!==''&&!R.skills[r.id])r.id=''});
+ S.np.forEach(r=>{if(r.id!==''&&!R.np[r.id])r.id=''});
+}
+$('#bNew').onclick=()=>{if(confirm('入力内容を消して新しいシートにします。よろしいですか？')){S=blank();render();save();history.replaceState(null,'',location.pathname)}};
+$('#bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ftn-'+(S.tn.name||S.cls||'sheet')+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('#bLoad').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S=merge(blank(),JSON.parse(await f.text()));fix();render();save();toast('読み込みました')}catch(x){toast('読み込めませんでした。JSONファイルを確認してください')}e.target.value=''};
+$('#bShare').onclick=()=>copy(location.href.split('#')[0]+'#d='+enc(S),'共有URLをコピーしました');
+$('#bPrint').onclick=()=>window.print();
+$('#bCoco').onclick=()=>{
+ const c=ctx(),n=S.cs.filter(Boolean).length;
+ const nmOf=r=>r.id!==''?skName(r,R.skills[r.id]):r.name;
+ const memo=[`クラス：${S.cls}　Lv${S.lv}`,`属性：${S.sPol}・${S.sSpi}`,`特技：${c.specs.map(s=>s.name).join('、')}`,
+  ...S.skills.slice(0,c.slots).filter(r=>nmOf(r)).map(r=>`【${nmOf(r)}】${r.type} コスト${r.cost} ${r.tech?'特技:'+r.tech:''} ${r.eff}`),
+  ...S.weak.filter(r=>nmOf(r)).map(r=>`【弱点】${nmOf(r)} ${r.eff}`),
+  ...S.np.slice(0,c.npSlots).filter(r=>r.name||r.id!=='').map(r=>`〈宝具〉${r.name||R.np[r.id].n} 特技:${r.tech} ${r.eff}`)].join('\n');
+ const o={kind:'character',data:{name:S.tn.name||S.cls||'サーヴァント',memo,initiative:0,externalUrl:'',commands:'',
+  status:[{label:'生命力',value:+S.hp.c||0,max:c.hpMax},{label:'魔力',value:+S.mp.c||0,max:c.mpMax},{label:'令呪',value:n,max:3}],
+  params:[...Object.entries(S.stats).map(([label,value])=>({label,value})),{label:'真名判定',value:String(c.tn)}]}};
+ copy(JSON.stringify(o),'ココフォリア用データをコピーしました。ココフォリアの画面に貼り付けてください');
+};
+
+(function(){let d=null;try{const h=location.hash;d=h.startsWith('#d=')?dec(h.slice(3)):JSON.parse(localStorage.getItem('ftn-sheet')||'null')}catch(e){}
+ S=merge(blank(),d||{});fix();render()})();
+</script>
+</body>
+</html>
