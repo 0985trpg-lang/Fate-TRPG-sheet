@@ -15,6 +15,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans
 :focus-visible{outline:2px solid #e0a43a;outline-offset:1px}
 #sheet{display:grid;grid-template-columns:300px minmax(0,1fr) 270px;gap:14px;max-width:1500px;margin:14px auto;padding:0 14px;align-items:start}
 @media(max-width:1000px){#sheet{grid-template-columns:1fr}}
+#sheet.master-sheet{grid-template-columns:minmax(280px,420px) minmax(0,1fr);max-width:1050px}
+@media(max-width:1000px){#sheet.master-sheet{grid-template-columns:1fr}}
 .col{display:grid;gap:12px}
 .box{background:var(--paper);border:1px solid var(--line);min-width:0}
 .box h2{margin:0;padding:3px 10px;background:var(--head);color:#fff;font:700 13px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;display:flex;justify-content:space-between;gap:8px}
@@ -56,10 +58,39 @@ td input:not([type=checkbox]){border:0;background:transparent}
 .chkrow input{width:auto}
 .adj{width:4em!important;text-align:center;font-size:13px!important}
 .gb button:disabled{opacity:.3;cursor:not-allowed}
+
+.manager-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:#d7dde3;border-bottom:1px solid var(--line)}
+.manager-strip label{font-size:12px;color:#43515f;font-weight:700}
+.manager-strip select,.manager-strip input{width:auto;min-width:150px;max-width:min(260px,45vw);background:#fff;border:1px solid var(--line);padding:6px 8px;border-radius:4px}
+.manager-strip .sheet-title{min-width:190px;flex:1}
+.manager-strip .sheet-count{font-size:12px;color:#536171;white-space:nowrap}
+.bar .action-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar button.danger{border-color:#f2aaaa;color:#ffe1e1}
+.create-dialog{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;border:0;padding:0;background:transparent;max-width:min(92vw,520px);width:520px}
+.create-dialog[aria-hidden="false"]::before{content:"";position:fixed;inset:-100vh -100vw;background:#10182099;z-index:-1}
+.dialog-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 12px 40px #0004}
+.dialog-card h2{margin:0 0 12px;font-size:18px}
+.dialog-card .type-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.type-choice label{border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;gap:8px;align-items:center;cursor:pointer;background:#f6f8fa}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dialog-actions button,.portrait-actions button,.portrait-actions label{font:inherit;border:1px solid var(--line);border-radius:4px;padding:6px 10px;background:#fff;cursor:pointer;color:var(--ink)}
+.dialog-actions .primary{background:var(--head);color:#fff;border-color:var(--head)}
+.portrait-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.portrait-card{border:1px dashed var(--line);border-radius:5px;padding:8px;min-width:0;background:#fafbfc}
+.portrait-preview{height:220px;display:flex;align-items:center;justify-content:center;background:#eef1f4;border:1px solid #d6dce2;margin-bottom:7px;overflow:hidden;color:#74808c;text-align:center}
+.portrait-preview img{width:100%;height:100%;object-fit:contain}
+.portrait-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.portrait-actions label{display:inline-flex;align-items:center}
+.portrait-actions button:disabled{opacity:.4;cursor:not-allowed}
+.muted{font-size:12px;color:#65717d}
+.master-intro{padding:8px 10px;background:#f5f7f9;border-left:3px solid var(--head);font-size:12px;color:#52606d}
+@media(max-width:620px){.portrait-grid{grid-template-columns:1fr}.portrait-preview{height:260px}.manager-strip .sheet-title{max-width:none;flex-basis:100%}.bar .action-group{width:100%}}
 @media print{
- .bar,#toast{display:none}
+ .bar,.manager-strip,#newDialog,#toast{display:none!important}
  body{background:#fff;font-size:10px}
  #sheet{grid-template-columns:240px 1fr 220px;margin:0;gap:8px;max-width:none;padding:0}
+ #sheet.master-sheet{grid-template-columns:260px 1fr}
+ .portrait-actions{display:none}
  .box{break-inside:avoid}
  textarea{resize:none}
 }
@@ -69,13 +100,37 @@ td input:not([type=checkbox]){border:0;background:transparent}
 <body>
 <header class="bar">
  <h1>Fate Table Night キャラクターシート</h1>
- <button id="bNew">新規作成</button>
- <button id="bSave">JSONで保存</button>
- <button id="bLoad">JSONを読み込む</button>
- <button id="bShare">共有URLをコピー</button>
- <button id="bCoco">ココフォリア用にコピー</button>
- <button id="bPrint">印刷・PDF</button>
+ <div class="action-group">
+  <button id="bNew">新規シート</button>
+  <button id="bDuplicate">複製</button>
+  <button id="bDelete" class="danger">削除</button>
+  <button id="bSave">このシートをJSON保存</button>
+  <button id="bSaveAll">全シートをJSON保存</button>
+  <button id="bLoad">JSON読み込み</button>
+  <button id="bShare">共有URLをコピー</button>
+  <button id="bCoco">ココフォリア用にコピー</button>
+  <button id="bPrint">印刷・PDF</button>
+ </div>
 </header>
+<div class="manager-strip">
+ <label for="sheetPicker">保存済みシート</label>
+ <select id="sheetPicker" aria-label="表示するシート"></select>
+ <label for="sheetTitle">シート名</label>
+ <input id="sheetTitle" class="sheet-title" data-k="title" aria-label="シート名">
+ <span id="sheetCount" class="sheet-count"></span>
+</div>
+<div id="newDialog" class="create-dialog" aria-hidden="true">
+ <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="newDialogTitle">
+  <h2 id="newDialogTitle">新しいキャラクターシート</h2>
+  <div class="muted">作成するキャラクターの種類を選択してください。</div>
+  <div class="type-choice">
+   <label><input type="radio" name="newSheetKind" value="servant" checked> <span><b>サーヴァント</b><br><small>クラス・特技・スキル・宝具</small></span></label>
+   <label><input type="radio" name="newSheetKind" value="master"> <span><b>マスター</b><br><small>名称・年齢・性別・職業・属性</small></span></label>
+  </div>
+  <label class="f"><span>シート名</span><input id="newSheetTitle" placeholder="任意"></label>
+  <div class="dialog-actions"><button id="cancelNew">キャンセル</button><button id="confirmNew" class="primary">作成する</button></div>
+ </div>
+</div>
 <main id="sheet"></main>
 <div id="toast" role="status"></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -107,7 +162,9 @@ const FMT={1:'形式1 マスター＆サーヴァントを同一PC',2:'形式2 �
 const N=s=>String(s==null?'':s).replace(/○/g,'〇').replace(/預言/g,'予言').replace(/\s+/g,'');
 const CLS=n=>R.classes.find(c=>c.n===n);
 const rowS=()=>({id:'',w:'',name:'',type:'',cost:'',range:'',tech:'',eff:'',auto:false,unSuppressed:false});
-const blank=()=>({lv:7,fmt:1,cls:'',gm:false,nom:false,exp:'',
+const makeId=()=>`ftn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
+const baseMeta=(kind,title)=>({id:makeId(),kind,title,portraits:[null,null]});
+const blank=()=>({...baseMeta('servant','新規サーヴァント'),lv:7,fmt:1,cls:'',gm:false,nom:false,exp:'',
  stats:{筋力:'',耐久:'',敏捷:'',魔力:'',幸運:'',宝具:''},sPol:'',sSpi:'',
  hp:{c:6,adj:0},mp:{c:6,adj:0},cs:[true,true,true],bs:'',items:'',
  m:{name:'',age:'',job:'',pol:'',spi:''},spec:[],gaps:[],
@@ -116,7 +173,9 @@ const blank=()=>({lv:7,fmt:1,cls:'',gm:false,nom:false,exp:'',
  weak:Array.from({length:3},()=>({id:'',w:'',name:'',eff:''})),
  tn:{name:'',desc:''},
  bonds:Array.from({length:7},()=>({name:'',sec:false,loc:false,n0:false,n1:false,n2:false,tn:false,bond:false,sign:'+',pt:''}))});
+const blankMaster=()=>({...baseMeta('master','新規マスター'),master:{role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''}});
 let S=blank();
+let DB={version:2,activeId:null,sheets:[]};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const g=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
@@ -329,7 +388,7 @@ function skillRow(i,c,weak){
  const nm=sk?'':inp(p+'.name','placeholder="名称"');
  return{sel,w,nm,sk,p,r};
 }
-function render(){
+function renderServant(){
  const y=window.scrollY;
  if(gapLocked())S.gaps=[];
  const c=ctx(),L=c.L,cd=CLS(S.cls),lock=gapLocked();
@@ -371,6 +430,7 @@ function render(){
  const clsOpts=`<option value=""></option><optgroup label="通常クラス">${R.classes.filter(k=>!k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup><optgroup label="エクストラクラス（GM許可）">${R.classes.filter(k=>k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup>`;
  $('#sheet').innerHTML=`
 <div class="col">
+ ${portraitPanel()}
  <section class="box"><h2>サーヴァント</h2><div class="pad">
   ${fld('クラス',`<select data-k="cls">${clsOpts}</select>`)}
   ${cd&&cd.note?`<div class="auto">${esc(cd.note)}</div>`:''}
@@ -411,6 +471,56 @@ function render(){
 </div>`;
  derive();window.scrollTo(0,y);
 }
+function portraitPanel(){
+ const pics=Array.isArray(S.portraits)?S.portraits:[null,null];
+ return `<section class="box"><h2>立ち絵 <span>最大2枚</span></h2><div class="pad">
+  <div class="portrait-grid">${[0,1].map(i=>{const pic=pics[i],src=typeof pic==='string'?pic:pic?.data,name=typeof pic==='object'&&pic?pic.name:'';return `<div class="portrait-card">
+   <div class="portrait-preview">${src?`<img src="${esc(src)}" alt="立ち絵${i+1}">`:`<span>立ち絵 ${i+1}<br>未登録</span>`}</div>
+   <div class="portrait-actions"><label>画像を選択<input type="file" accept="image/*" data-image="${i}" hidden></label><button type="button" data-clear-image="${i}" ${src?'':'disabled'}>削除</button></div>
+   <div class="muted">${name?esc(name):`画像スロット ${i+1}`}</div>
+  </div>`}).join('')}</div>
+  <div class="muted">立ち絵は1シートにつき2枚まで登録できます。画像はこのブラウザ内に保存され、シートJSONにも含まれます。共有URLには画像を含めません。</div>
+ </div></section>`;
+}
+function renderMaster(){
+ const y=window.scrollY,m=S.master||(S.master={role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''});
+ const org=m.role==='NPC'&&m.category==='organization';
+ const roleSel=`<select data-k="master.role"><option value="PC"${m.role==='PC'?' selected':''}>PCマスター</option><option value="NPC"${m.role==='NPC'?' selected':''}>NPCマスター</option></select>`;
+ const catSel=`<select data-k="master.category"><option value="individual"${m.category==='individual'?' selected':''}>個人</option><option value="organization"${m.category==='organization'?' selected':''}>組織</option></select>`;
+ const levelSel=`<select data-k="master.level"><option value="">GM指定／未設定</option>${[3,4,5].map(v=>`<option value="${v}"${String(m.level)===String(v)?' selected':''}>レベル${v}</option>`).join('')}</select>`;
+ $('#sheet').innerHTML=`
+ <div class="col">
+  ${portraitPanel()}
+  <section class="box"><h2>マスター基本情報</h2><div class="pad">
+   <div class="master-intro">マスターの基本項目は、名称・年齢・性別・職業・属性です。レベルはゲームマスターが事前に決定します。</div>
+   ${fld('立場',roleSel)}
+   ${m.role==='NPC'?fld('区分',catSel):''}
+   ${fld(org?'組織名':'名称',inp('master.name'))}
+   ${org?'':`${fld('年齢',inp('master.age','placeholder="例：20代／28歳"'))}${fld('性別',inp('master.gender'))}${fld('職業',inp('master.job'))}`}
+   ${fld('レベル',levelSel)}
+   ${fld('方針',sel('master.policy',POL))}
+   ${org?'':fld('精神',sel('master.spirit',SPI))}
+  </div></section>
+  <section class="box"><h2>${org?'組織の概要':'プロフィール・設定'}</h2><div class="pad">${ta('master.notes')}</div></section>
+ </div>
+ <div class="col">
+  <section class="box"><h2>シート情報</h2><div class="pad">
+   <div class="auto">キャラクター種別：マスター</div>
+   <div class="auto">${org?'組織のマスター：年齢・性別・職業・精神の記入欄はありません。':'個人のマスター：方針と精神をそれぞれ選択してください。'}</div>
+   <div class="muted">このシートはサーヴァント用のスキル・宝具・特技取得条件を適用しません。</div>
+  </div></section>
+  <section class="box"><h2>シートの使い方</h2><div class="pad"><div class="muted">上の基本情報とプロフィール欄を入力してください。立ち絵は左側から最大2枚登録できます。入力内容は自動保存されます。</div></div></section>
+ </div>`;
+ window.scrollTo(0,y);
+}
+function render(){
+ const root=$('#sheet');
+ if(!DB.sheets.length){root.classList.remove('master-sheet');root.innerHTML='<section class="box"><h2>キャラクターシート未作成</h2><div class="pad">新規シートを作成し、マスターまたはサーヴァントを選択してください。</div></section>';refreshManager();return}
+ root.classList.toggle('master-sheet',S.kind==='master');
+ if(S.kind==='master')renderMaster();else renderServant();
+ refreshManager();
+}
+
 function derive(){
  const c=ctx();
  const ch=$('#chk');if(ch)ch.innerHTML=checks(c).map(x=>`<li class="${x.st}">${esc(x.t)}</li>`).join('');
@@ -421,7 +531,7 @@ function derive(){
 }
 
 /* ---------- イベント ---------- */
-const STRUCT=k=>/^(lv|fmt|cls|gm|nom|sPol|sSpi|m\.pol|m\.spi)$/.test(k)||/^stats\./.test(k)||/^(skills|weak|np)\.\d+\.(tech|w)$/.test(k)||/^(hp|mp)\.adj$/.test(k);
+const STRUCT=k=>/^(lv|fmt|cls|gm|nom|sPol|sSpi|m\.pol|m\.spi|master\.(role|category|level|policy|spirit))$/.test(k)||/^stats\./.test(k)||/^(skills|weak|np)\.\d+\.(tech|w)$/.test(k)||/^(hp|mp)\.adj$/.test(k);
 function setFrom(t){
  const k=t.dataset.k;if(!k)return null;
  let v=t.type==='checkbox'?t.checked:t.value;
@@ -432,11 +542,15 @@ function setFrom(t){
 }
 document.addEventListener('input',e=>{
  const k=setFrom(e.target);if(!k)return;
- if(k==='fmt'){S.mp.c=(S.fmt===3?3:6)}
- derive();save();
+ if(k==='title'){refreshManager();}
+ if(k==='fmt'&&S.kind==='servant'){S.mp.c=(S.fmt===3?3:6)}
+ if(S.kind==='servant')derive();save();
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.dataset.image!==undefined){uploadPortrait(+t.dataset.image,t.files?.[0]);t.value='';return}
+ if(t.dataset.clearImage!==undefined)return;
+
  if(t.dataset.sk){pick(t.dataset.sk,t.value);render();save();return}
  if(t.dataset.np){pickNp(t.dataset.np,t.value);render();save();return}
  if(t.dataset.spec){
@@ -445,11 +559,12 @@ document.addEventListener('change',e=>{
   render();save();return}
  const k=setFrom(t);if(!k)return;
  if(k==='cls')applyClass();
- if(k==='fmt')S.mp.c=(S.fmt===3?3:6);
- if(STRUCT(k)){render()}else derive();
+ if(k==='fmt'&&S.kind==='servant')S.mp.c=(S.fmt===3?3:6);
+ if(STRUCT(k)){render()}else if(S.kind==='servant')derive();
  save();
 });
 document.addEventListener('click',e=>{
+ const clear=e.target.closest('[data-clear-image]');if(clear){const i=+clear.dataset.clearImage;S.portraits[i]=null;render();save();toast('立ち絵を削除しました');return}
  const b=e.target.closest('[data-gap]');if(!b||b.disabled)return;
  const i=+b.dataset.gap,j=S.gaps.indexOf(i);
  if(j<0)S.gaps.push(i);else S.gaps.splice(j,1);
@@ -465,23 +580,148 @@ function merge(a,b){
  return b===undefined||b===null?a:b}
 const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const dec=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))};
-const save=()=>{try{localStorage.setItem('ftn-sheet',JSON.stringify(S))}catch(e){}};
-let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400)};
+let saveTimer=null;
+let idbPromise=null;
+function openStore(){
+ if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB unavailable'));
+ if(!idbPromise)idbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('FateTableNightSheets',1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv')};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB open failed'));
+ });
+ return idbPromise;
+}
+async function readStored(){
+ try{const db=await openStore();return await new Promise((resolve,reject)=>{const tx=db.transaction('kv','readonly'),req=tx.objectStore('kv').get('workspace');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}catch(e){return null}
+}
+async function persistStored(){
+ DB.activeId=DB.sheets.some(x=>x.id===S.id)?S.id:null;
+ try{
+  const db=await openStore();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(DB,'workspace');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});
+  return true;
+ }catch(e){
+  try{localStorage.setItem('ftn-workspace-v2',JSON.stringify(DB));return true}catch(err){toast('保存容量を超えました。立ち絵の画像サイズを小さくしてください');return false}
+ }
+}
+function save(){
+ if(S.kind==='master'&& !S.master)S.master={role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''};
+ const i=DB.sheets.findIndex(x=>x.id===S.id);if(i>=0)DB.sheets[i]=S;else if(DB.sheets.length)DB.sheets.push(S);
+ DB.activeId=DB.sheets.some(x=>x.id===S.id)?S.id:null;
+ clearTimeout(saveTimer);saveTimer=setTimeout(()=>persistStored(),220);
+}
+async function saveNow(){save();clearTimeout(saveTimer);return persistStored()}
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)};
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('コピーできませんでした。HTTPSのページで開いてください')}}
 function fix(){ // 保存データの整合
+ if(S.kind==='master'){
+  if(!S.master)S.master={role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''};
+  if(!Array.isArray(S.portraits))S.portraits=[null,null];
+  S.portraits=[...S.portraits.slice(0,2),null,null].slice(0,2);
+  return;
+ }
  if(!LV[S.lv])S.lv=7;
  S.skills.concat(S.weak).forEach(r=>{if(r.id!==''&&!R.skills[r.id])r.id=''});
  S.np.forEach(r=>{if(r.id!==''&&!R.np[r.id])r.id=''});
  S.skills.concat(S.weak).forEach(r=>{if(r.unSuppressed==null)r.unSuppressed=false;if(r.id!==''&&R.skills[r.id].un&&R.skills[r.id].c&&R.skills[r.id].c!==S.cls)r.unSuppressed=true});
  const cd=CLS(S.cls);if(!cd){S.gm=false;S.nom=false}else{if(!cd.gm)S.gm=false;if(!cd.nm)S.nom=false}
+ if(!Array.isArray(S.portraits))S.portraits=[null,null];
+ S.portraits=[...S.portraits.slice(0,2),null,null].slice(0,2);
 }
-$('#bNew').onclick=()=>{if(confirm('入力内容を消して新しいシートにします。よろしいですか？')){S=blank();render();save();history.replaceState(null,'',location.pathname)}};
-$('#bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ftn-'+(S.tn.name||S.cls||'sheet')+'.json';a.click();URL.revokeObjectURL(a.href)};
+function normalizeSheet(raw){
+ const kind=raw?.kind==='master'?'master':'servant';
+ const base=kind==='master'?blankMaster():blank();
+ const out=merge(base,raw||{});out.kind=kind;out.id=raw?.id||makeId();
+ out.title=String(raw?.title|| (kind==='master'?'新規マスター':'新規サーヴァント'));
+ if(!Array.isArray(out.portraits))out.portraits=[null,null];
+ out.portraits=[...out.portraits.slice(0,2),null,null].slice(0,2);
+ return out;
+}
+function sheetLabel(x){
+ const icon=x.kind==='master'?'マスター':'サーヴァント';
+ const detail=x.kind==='master'?(x.master?.name||'名称未設定'):(x.tn?.name||x.cls||'真名未設定');
+ return `${x.title||icon}｜${icon}｜${detail}`;
+}
+function refreshManager(){
+ const picker=$('#sheetPicker');if(picker){picker.innerHTML=DB.sheets.length?DB.sheets.map(x=>`<option value="${esc(x.id)}">${esc(sheetLabel(x))}</option>`).join(''):'<option value="">未作成</option>';picker.value=DB.sheets.some(x=>x.id===S.id)?S.id:'';picker.disabled=!DB.sheets.length}
+ const title=$('#sheetTitle');if(title&&document.activeElement!==title)title.value=DB.sheets.length?(S.title||''):'';if(title)title.disabled=!DB.sheets.length;
+ const count=$('#sheetCount');if(count)count.textContent=`${DB.sheets.length} シート保存中`;
+ ['bDuplicate','bSave','bShare','bCoco','bPrint'].forEach(id=>{const e=$('#'+id);if(e)e.disabled=!DB.sheets.length});
+ const all=$('#bSaveAll');if(all)all.disabled=!DB.sheets.length;
+ const del=$('#bDelete');if(del)del.disabled=DB.sheets.length<=1;
+}
+function downloadJSON(data,filename){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function safeFileName(s){return String(s||'sheet').replace(/[\\/:*?"<>|]/g,'_').slice(0,80)||'sheet'}
+function showNewDialog(){const d=$('#newDialog');d.style.display='block';d.setAttribute('aria-hidden','false');$('#newSheetTitle').value='';}
+function hideNewDialog(){const d=$('#newDialog');d.style.display='none';d.setAttribute('aria-hidden','true')}
+async function activateSheet(id){
+ const next=DB.sheets.find(x=>x.id===id);if(!next)return;
+ await saveNow();S=next;DB.activeId=S.id;fix();await persistStored();history.replaceState(null,'',location.pathname+location.search);render();
+}
+async function createSheet(kind,title=''){
+ await saveNow();const item=kind==='master'?blankMaster():blank();
+ if(title.trim())item.title=title.trim();
+ DB.sheets.push(item);S=item;await persistStored();render();toast(`${kind==='master'?'マスター':'サーヴァント'}シートを作成しました`);
+}
+async function uploadPortrait(index,file){
+ if(!file)return;if(!file.type.startsWith('image/')){toast('画像ファイルを選択してください');return}
+ if(file.size>20*1024*1024){toast('画像は20MB以下のファイルを選択してください');return}
+ const target=S,targetId=S.id;
+ try{
+  const data=await optimizeImage(file);
+  if(!Array.isArray(target.portraits))target.portraits=[null,null];
+  target.portraits[index]={data,name:file.name};
+  const at=DB.sheets.findIndex(x=>x.id===targetId);if(at>=0)DB.sheets[at]=target;
+  if(S.id===targetId)render();
+  await persistStored();toast('立ち絵を保存しました');
+ }catch(e){toast('画像を読み込めませんでした')}
+}
+async function optimizeImage(file){
+ let bitmap;
+ if('createImageBitmap' in window)bitmap=await createImageBitmap(file);
+ else bitmap=await new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=r.result};r.readAsDataURL(file)});
+ const max=1500,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const c=canvas.getContext('2d');c.drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();
+ let url=canvas.toDataURL('image/webp',0.84);if(!url.startsWith('data:image/webp'))url=canvas.toDataURL('image/png');return url;
+}
+$('#bNew').onclick=showNewDialog;
+$('#cancelNew').onclick=hideNewDialog;
+$('#confirmNew').onclick=()=>{const kind=document.querySelector('input[name="newSheetKind"]:checked')?.value||'servant';const title=$('#newSheetTitle').value;hideNewDialog();createSheet(kind,title)};
+$('#newDialog').addEventListener('click',e=>{if(e.target.id==='newDialog')hideNewDialog()});
+$('#sheetPicker').onchange=e=>activateSheet(e.target.value);
+$('#sheetTitle').addEventListener('input',e=>{S.title=e.target.value;refreshManager();save()});
+$('#bDuplicate').onclick=async()=>{await saveNow();const dup=normalizeSheet(JSON.parse(JSON.stringify(S)));dup.id=makeId();dup.title=(S.title||'シート')+'（コピー）';DB.sheets.push(dup);S=dup;await persistStored();render();toast('シートを複製しました')};
+$('#bDelete').onclick=async()=>{if(DB.sheets.length<=1){toast('最後の1枚は削除できません');return}if(!confirm(`「${S.title}」を削除します。よろしいですか？`))return;DB.sheets=DB.sheets.filter(x=>x.id!==S.id);S=DB.sheets[0];await persistStored();render();toast('シートを削除しました')};
+$('#bSave').onclick=()=>downloadJSON(S,`ftn-${safeFileName(S.title)}.json`);
+$('#bSaveAll').onclick=()=>{saveNow();downloadJSON({app:'FateTableNight',version:2,activeId:S.id,sheets:DB.sheets},'ftn-all-sheets.json')};
 $('#bLoad').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S=merge(blank(),JSON.parse(await f.text()));fix();render();save();toast('読み込みました')}catch(x){toast('読み込めませんでした。JSONファイルを確認してください')}e.target.value=''};
-$('#bShare').onclick=()=>copy(location.href.split('#')[0]+'#d='+enc(S),'共有URLをコピーしました');
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const raw=JSON.parse(await f.text());let imported=[];
+  if(raw&&raw.app==='FateTableNight'&&Array.isArray(raw.sheets))imported=raw.sheets.map(x=>normalizeSheet(x));
+  else if(raw&&Array.isArray(raw.sheets))imported=raw.sheets.map(x=>normalizeSheet(x));
+  else imported=[normalizeSheet(raw)];
+  if(!imported.length)throw new Error('No sheets');
+  await saveNow();imported.forEach(x=>{x.id=makeId();DB.sheets.push(x)});S=imported[0];await persistStored();render();toast(`${imported.length}枚のシートを読み込みました`);
+ }catch(x){toast('読み込めませんでした。JSONファイルを確認してください')}
+ e.target.value='';
+};
+$('#bShare').onclick=()=>{
+ const shared=JSON.parse(JSON.stringify(S));const hasPortraits=(shared.portraits||[]).some(Boolean);shared.portraits=[null,null];
+ copy(location.href.split('#')[0]+'#d='+enc({app:'FateTableNightShare',sheet:shared}),hasPortraits?'共有URLをコピーしました（立ち絵画像は含まれません。画像込みはJSON保存を利用してください）':'共有URLをコピーしました');
+};
 $('#bPrint').onclick=()=>window.print();
 $('#bCoco').onclick=()=>{
+ if(S.kind==='master'){
+  const m=S.master||{};const memo=[`マスター：${m.name}`,`立場：${m.role==='NPC'?'NPC':'PC'}`,m.age?`年齢：${m.age}`:'',m.gender?`性別：${m.gender}`:'',m.job?`職業：${m.job}`:'',m.policy?`方針：${m.policy}`:'',m.spirit?`精神：${m.spirit}`:'',m.notes].filter(Boolean).join('\n');
+  const o={kind:'character',data:{name:m.name||S.title||'マスター',memo,initiative:0,externalUrl:'',commands:'',status:[],params:[{label:'レベル',value:m.level||''},{label:'方針',value:m.policy||''},{label:'精神',value:m.spirit||''}]}};
+  copy(JSON.stringify(o),'ココフォリア用データをコピーしました。ココフォリアの画面に貼り付けてください');return;
+ }
  const c=ctx(),n=S.cs.filter(Boolean).length;
  const nmOf=r=>r.id!==''?skName(r,R.skills[r.id]):r.name;
  const memo=[`クラス：${S.cls}　Lv${S.lv}`,`属性：${S.sPol}・${S.sSpi}`,`特技：${c.specs.map(s=>s.name).join('、')}`,
@@ -494,8 +734,27 @@ $('#bCoco').onclick=()=>{
  copy(JSON.stringify(o),'ココフォリア用データをコピーしました。ココフォリアの画面に貼り付けてください');
 };
 
-(function(){let d=null;try{const h=location.hash;d=h.startsWith('#d=')?dec(h.slice(3)):JSON.parse(localStorage.getItem('ftn-sheet')||'null')}catch(e){}
- S=merge(blank(),d||{});fix();render()})();
+(async function init(){
+ let stored=await readStored();
+ if(!stored){try{stored=JSON.parse(localStorage.getItem('ftn-workspace-v2')||'null')}catch(e){stored=null}}
+ if(stored&&Array.isArray(stored.sheets)&&stored.sheets.length){DB={version:2,activeId:stored.activeId||stored.sheets[0].id,sheets:stored.sheets.map(x=>normalizeSheet(x))}}
+ else{
+  let legacy=null;try{legacy=JSON.parse(localStorage.getItem('ftn-sheet')||'null')}catch(e){}
+  if(legacy){const first=normalizeSheet(legacy);DB={version:2,activeId:first.id,sheets:[first]}}
+  else DB={version:2,activeId:null,sheets:[]};
+ }
+ const h=location.hash;
+ if(h.startsWith('#d=')){
+  try{
+   const decoded=dec(h.slice(3));const raw=decoded?.app==='FateTableNightShare'?decoded.sheet:decoded;
+   const shared=normalizeSheet(raw);shared.id=makeId();shared.title=(shared.title||'共有シート')+'（共有）';
+   DB.sheets.push(shared);DB.activeId=shared.id;history.replaceState(null,'',location.pathname+location.search);
+  }catch(e){}
+ }
+ S=DB.sheets.find(x=>x.id===DB.activeId)||DB.sheets[0]||blank();fix();
+ await persistStored();render();if(!DB.sheets.length)showNewDialog();
+})();
+
 </script>
 </body>
 </html>
