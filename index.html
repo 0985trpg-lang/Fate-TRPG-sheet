@@ -85,6 +85,9 @@ td input:not([type=checkbox]){border:0;background:transparent}
 const R=window.FTN_RULES||{classes:[],skills:[],np:[]};
 const E=window.FTN_EFFECTS||{skills:[],np:[]};
 const CATS=['起源','伝承','社会','技術','闘法','魔術'];
+// ルールブック記載のクラススキル解放先。無貌と二重召喚／元なる力では対象クラスが異なる。
+const MIXED_CLASSES=['セイバー','アーチャー','ランサー','ライダー','アサシン','キャスター'];
+const FACELESS_CLASSES=['セイバー','アーチャー','ランサー','ライダー','キャスター','バーサーカー'];
 const SP=[
 ['虚無','混沌','夢想','境界','静止','減速','加速','具現','禁忌','星界','異界'],
 ['奇譚','逸話','昔話','伝記','戦記','物語','英雄譚','叙事詩','予言','黙示録','神話'],
@@ -93,6 +96,7 @@ const SP=[
 ['火器','射撃','投擲','戦術','野戦','格闘','怪力','刀剣','罠','偵察','暗殺'],
 ['憑依','霊魂','幻術','魔眼','呪術','結界','言霊','錬金術','禁呪','千里眼','召喚']];
 const SPECS=SP.flatMap((a,c)=>a.map(n=>({cat:CATS[c],name:n})));
+const BATTLEFIELDS=['平地','移動妨害','高所','悪天候','僻地','極地'];
 const LV={
 6:{skill:6,np:1,tn:9,cond:'なし',aura:'C：英霊でない5レベル以下の存在から攻撃を受けたとき、回避判定に＋1を得る。'},
 7:{skill:7,np:2,tn:8,cond:'起源・伝承分野から×1を修得',aura:'B：英霊でない6レベル以下の存在から攻撃を受けたとき、回避判定に＋2を得る。'},
@@ -100,15 +104,15 @@ const LV={
 const RANKS=['EX','A','B','C','D','E'];
 const POL=['','秩序','中立','混沌'],SPI=['','善','中庸','悪'];
 const FMT={1:'形式1 マスター＆サーヴァントを同一PC',2:'形式2 サーヴァントのみPC（マスターはNPC）',3:'形式3 マスター＆サーヴァントを別PC'};
-const N=s=>String(s==null?'':s).replace(/○/g,'〇').replace(/\s+/g,'');
+const N=s=>String(s==null?'':s).replace(/○/g,'〇').replace(/預言/g,'予言').replace(/\s+/g,'');
 const CLS=n=>R.classes.find(c=>c.n===n);
-const rowS=()=>({id:'',w:'',name:'',type:'',cost:'',range:'',tech:'',eff:'',auto:false});
+const rowS=()=>({id:'',w:'',name:'',type:'',cost:'',range:'',tech:'',eff:'',auto:false,unSuppressed:false});
 const blank=()=>({lv:7,fmt:1,cls:'',gm:false,nom:false,exp:'',
  stats:{筋力:'',耐久:'',敏捷:'',魔力:'',幸運:'',宝具:''},sPol:'',sSpi:'',
  hp:{c:6,adj:0},mp:{c:6,adj:0},cs:[true,true,true],bs:'',items:'',
  m:{name:'',age:'',job:'',pol:'',spi:''},spec:[],gaps:[],
  skills:Array.from({length:11},rowS),
- np:Array.from({length:4},()=>({id:'',name:'',tech:'',eff:''})),
+ np:Array.from({length:4},()=>({id:'',name:'',tech:'',choice:'',eff:''})),
  weak:Array.from({length:3},()=>({id:'',w:'',name:'',eff:''})),
  tn:{name:'',desc:''},
  bonds:Array.from({length:7},()=>({name:'',sec:false,loc:false,n0:false,n1:false,n2:false,tn:false,bond:false,sign:'+',pt:''}))});
@@ -136,11 +140,16 @@ function ctx(){
   if(x.hp>0)hP+=x.hp;else hN+=x.hp||0;if(x.mp>0)mP+=x.mp;else mN+=x.mp||0});
  const hLock=rows.some(({sk})=>sk.n==='生命の呪い'),mLock=rows.some(({sk})=>sk.n==='回路欠損');
  m.hp=hN+(hLock?0:hP);m.mp=mN+(mLock?0:mP);
- const unlocked=new Set();
- rows.forEach(({r,sk})=>{if(sk.un){const w=N(r.w);if(R.classes.slice(0,6).some(c=>c.n===w)&&w!==S.cls)unlocked.add(w)}});
+ const unlocked=new Set(),unlockedAll=new Set(),unlockedOne=new Set(),unlockedAny=new Set();
+ rows.forEach(({r,sk})=>{
+  if(!sk.un||r.unSuppressed||(sk.c&&sk.c!==S.cls)) return;
+  if(sk.un==='one') FACELESS_CLASSES.forEach(n=>{if(n!==S.cls){unlocked.add(n);unlockedOne.add(n)}});
+  else if(sk.un==='any1') R.classes.forEach(k=>{if(k.n!==S.cls){unlocked.add(k.n);unlockedAny.add(k.n)}});
+  else if(sk.un==='all') {const w=N(r.w);if(MIXED_CLASSES.includes(w)&&w!==S.cls){unlocked.add(w);unlockedAll.add(w)}}
+ });
  const npSlots=L.np+m.np,npr=[];
  S.np.slice(0,npSlots).forEach((r,i)=>{if(r.id!=='')npr.push({r,n:R.np[r.id],p:'np.'+i})});
- return{L,slots,specs,rows,m,unlocked,npSlots,npr,specLimit:6+m.sp,tn:L.tn+m.tn,
+ return{L,slots,specs,rows,m,unlocked,unlockedAll,unlockedOne,unlockedAny,npSlots,npr,specLimit:6+m.sp,tn:L.tn+m.tn,
   hpMax:Math.max(0,6+m.hp+(+S.hp.adj||0)),mpMax:Math.max(0,(S.fmt===3?3:6)+m.mp+(+S.mp.adj||0))};
 }
 function ev(q,c){
@@ -150,8 +159,8 @@ function ev(q,c){
  case'cat':return[sp.filter(s=>s.cat===q.cat).length>=q.n,q.cat+'分野の特技×'+q.n];
  case'cats':return[sp.filter(s=>q.cats.includes(s.cat)).length>=q.n,q.cats.join('・')+'分野の特技を合わせて×'+q.n];
  case'spec':return[q.any.some(a=>sp.some(s=>s.name===a)),'特技「'+q.any.join('」か「')+'」'];
- case'skill':return[c.rows.some(x=>N(x.sk.n)===q.name),'スキル《'+q.name+'》'];
- case'skillany':return[c.rows.some(x=>q.names.includes(N(x.sk.n))),'スキル《'+q.names.join('》《')+'》のいずれか'];
+ case'skill':return[c.rows.some(x=>N(x.sk.n)===N(q.name)),'スキル《'+q.name+'》'];
+ case'skillany':return[c.rows.some(x=>q.names.some(n=>N(n)===N(x.sk.n))),'スキル《'+q.names.join('》《')+'》のいずれか'];
  case'atk':return[c.rows.filter(x=>x.sk.t==='攻撃'&&(!q.cat||x.sk.k===q.cat)).length>=q.n,(q.cat||'')+'攻撃スキル×'+q.n];
  case'cskill':return[c.rows.filter(x=>x.sk.c===S.cls).length>=q.n,'クラススキル×'+q.n];
  case'weak':return[c.rows.filter(x=>x.sk.t==='弱点').length>=q.n,'弱点スキル×'+q.n];
@@ -161,19 +170,43 @@ function ev(q,c){
  }
  return[true,''];
 }
-function probs(sk,c,p){
+function probs(sk,c,p,rOverride=null){
  const o=[];
+ const row=rOverride||g(p);
  if(sk.c&&sk.c!==S.cls&&!c.unlocked.has(sk.c))o.push(sk.c+'専用');
  (sk.q||[]).forEach(q=>{const[ok,t]=ev(q,c);if(!ok)o.push(t)});
- if(!sk.mu&&!sk.ph&&c.rows.some(x=>x.p!==p&&x.sk===sk))o.push('修得済み');
- c.rows.forEach(x=>{if(x.p!==p&&((sk.ex||[]).includes(N(x.sk.n))||(x.sk.ex||[]).includes(N(sk.n))))o.push('《'+x.sk.n+'》と併用不可')});
- return o;
+ const same=c.rows.filter(x=>x.p!==p&&(x.sk===sk||N(x.sk.n)===N(sk.n)));
+ if(same.length){
+  if(sk.multiBy==='tech'){
+   if(same.some(x=>N(x.r.tech)===N(row.tech)))o.push('同じ指定特技で重複修得不可');
+  }else if(sk.multiBy==='w'){
+   const key=v=>N(String(v||'').split(/[、,，]/).map(x=>x.trim()).sort().join('、'));
+   if(same.some(x=>key(x.r.w)===key(row.w)))o.push('同じ指定内容で重複修得不可');
+  }else o.push('修得済み');
+ }
+ // 無貌・限定展開はそれぞれ1つ。二重召喚／元なる力で解放されたクラスは複数修得可能で、別枠として扱う。
+ if(sk.c&&sk.c!==S.cls){
+  if(c.unlockedOne.has(sk.c)&&!c.unlockedAll.has(sk.c)){
+   if(sk.un)o.push('《無貌》では他スキルを修得させる効果を持つクラススキルを選べません');
+   const used=c.rows.some(x=>x.p!==p&&x.sk.c&&x.sk.c!==S.cls&&c.unlockedOne.has(x.sk.c)&&!c.unlockedAll.has(x.sk.c));
+   if(used)o.push('《無貌》で追加できるクラススキルは1つまで');
+  }
+  if(c.unlockedAny.has(sk.c)&&!c.unlockedAll.has(sk.c)){
+   const used=c.rows.some(x=>x.p!==p&&x.sk.c&&x.sk.c!==S.cls&&c.unlockedAny.has(x.sk.c)&&!c.unlockedAll.has(x.sk.c));
+   if(used)o.push('《限定展開》で追加できるクラススキルは1つまで');
+  }
+ }
+ if(sk.un==='all'){
+  const w=N(row.w);if(!MIXED_CLASSES.includes(w)||w===S.cls)o.push('追加クラスは自身以外の通常6クラスから選択');
+ }
+ c.rows.forEach(x=>{if(x.p!==p&&((sk.ex||[]).some(n=>N(n)===N(x.sk.n))||(x.sk.ex||[]).some(n=>N(n)===N(sk.n))))o.push('《'+x.sk.n+'》と併用不可')});
+ return [...new Set(o)];
 }
 function techCands(sk){
  const te=sk&&sk.te;if(!te)return[];
  if(te==='任意')return SPECS.map(s=>s.name);
  const m=te.match(/^(.+)分野$/);if(m)return SPECS.filter(s=>s.cat===m[1]).map(s=>s.name);
- return te.replace(/(のどちらか|のいずれか)$/,'').split('、');
+ return te.replace(/(のどちらか|のいずれか)$/,'').split('、').map(n=>n.replace(/預言/g,'予言'));
 }
 const skName=(r,sk)=>sk.ph?sk.n.replace(/〇〇/,r.w||'〇〇'):sk.n;
 const gapLocked=()=>S.cls==='バーサーカー'&&!S.skills.slice(0,slotCount()).some(r=>r.id!==''&&N(R.skills[r.id].n)==='狂化EX');
@@ -181,21 +214,25 @@ const gapLocked=()=>S.cls==='バーサーカー'&&!S.skills.slice(0,slotCount())
 function pick(p,val){
  const[kind,i]=p.split('.');const r=S[kind][+i];
  if(val===''){Object.assign(r,{id:'',w:'',auto:false});return}
- const id=+val,sk=R.skills[id],cs=techCands(sk);
+ const id=+val,sk=R.skills[id],cs=techCands(sk),before=ctx();
+ const external=!!(sk.c&&sk.c!==S.cls);
+ const flex=external&&before.unlockedAny.has(sk.c)&&!before.unlockedAll.has(sk.c);
+ const suppress=!!(sk.un&&external);
  Object.assign(r,{id:id,w:'',name:skName(r,sk),type:sk.t==='攻撃'?'攻撃・'+sk.k:sk.t,cost:sk.co??'',range:sk.r??'',
-  tech:cs.length===1?cs[0]:'',eff:E.skills[id]||'',auto:false});
+  tech:!flex&&cs.length===1?cs[0]:'',eff:E.skills[id]||sk.eff||'',auto:false,unSuppressed:suppress});
 }
 function pickNp(p,val){
  const r=g(p);
- if(val===''){r.id='';return}
- r.id=+val;r.eff=E.np[+val]||'';
+ if(val===''){r.id='';r.choice='';r.tech='';r.eff='';return}
+ r.id=+val;r.choice='';r.tech='';r.eff=E.np[+val]||R.np[+val].eff||'';
 }
 function applyClass(){
  S.skills.forEach(r=>{if(r.auto)Object.assign(r,rowS());});
- S.skills.forEach(r=>{if(r.id!==''){const sk=R.skills[r.id];if(sk.c&&sk.c!==S.cls&&!sk.un)Object.assign(r,rowS())}});
+ const before=ctx();
+ S.skills.forEach(r=>{if(r.id!==''){const sk=R.skills[r.id];if(sk.c&&sk.c!==S.cls&&!before.unlocked.has(sk.c))Object.assign(r,rowS())}});
  const cd=CLS(S.cls);if(!cd)return;
  cd.q.filter(q=>q.k==='skill').forEach(q=>{
-  const id=R.skills.findIndex(s=>s.c===S.cls&&N(s.n)===q.name);
+  const id=R.skills.findIndex(s=>s.c===S.cls&&N(s.n)===N(q.name));
   if(id<0||S.skills.some(r=>r.id===id))return;
   const r=S.skills.slice(0,slotCount()).find(r=>r.id===''&&!r.name);
   if(r){const i=S.skills.indexOf(r);pick('skills.'+i,String(id));r.auto=true}
@@ -206,6 +243,7 @@ function applyClass(){
 function checks(c){
  const o=[],A=(st,t)=>o.push({st,t});
  const acq=new Set(c.specs.map(s=>s.name));
+ const barred=S.weak.filter(w=>w.id!==''&&R.skills[w.id].weakSpecs).flatMap(w=>String(w.w||'').split(/[、,，]/).map(v=>v.trim()).filter(Boolean));
  const n=c.specs.length;
  A(n===c.specLimit?'ok':n>c.specLimit?'ng':'warn','特技 '+n+'/'+c.specLimit+'個'+(n<c.specLimit?'（あと'+(c.specLimit-n)+'個）':n>c.specLimit?'（超過）':''));
  if(S.lv>=7){const need=S.lv-6,have=c.specs.filter(s=>s.cat==='起源'||s.cat==='伝承').length;
@@ -229,10 +267,20 @@ function checks(c){
  c.rows.forEach(x=>{
   const nm='《'+skName(x.r,x.sk)+'》';
   const pr=probs(x.sk,c,x.p);if(pr.length)A('ng',nm+'：'+pr.join('、'));
-  if(x.sk.ph&&!N(x.r.w))A('warn',nm+'：〇〇に入れる語を入力してください');
-  if(x.sk.un&&!R.classes.slice(0,6).some(k=>k.n===N(x.r.w)&&k.n!==S.cls))A('ng',nm+'：〇〇には自身以外の通常クラス名を入れてください');
+  if(x.sk.ph&&!x.sk.weakSpecs&&!N(x.r.w))A('warn',nm+'：〇〇に入れる語を入力してください');
+  if(x.sk.param==='specialty'&&!acq.has(x.r.w))A('warn',nm+'：指定特技を修得済みの特技から選んでください');
+  if(x.sk.param==='domain'&&!CATS.includes(x.r.w))A('warn',nm+'：特技分野を選んでください');
+  if(x.sk.param==='battlefield'&&!BATTLEFIELDS.includes(x.r.w))A('warn',nm+'：戦場表から戦場を選んでください');
+  if(x.sk.un==='all'&&(!MIXED_CLASSES.includes(N(x.r.w))||N(x.r.w)===S.cls))A('ng',nm+'：追加クラスは自身以外の通常6クラスから選んでください');
+  if(x.sk.weakSpecs){
+   const ws=String(x.r.w||'').split(/[、,，]/).map(v=>v.trim()).filter(Boolean);
+   if(ws.length!==3||new Set(ws).size!==3||ws.some(v=>!SPECS.some(t=>t.name===v)))A('warn',nm+'：使用できない特技を3つ、特技名で入力してください（例：虚無、混沌、夢想）');
+  }
+  const flex=!!(x.sk.c&&x.sk.c!==S.cls&&c.unlockedAny.has(x.sk.c)&&!c.unlockedAll.has(x.sk.c));
   if(x.sk.te&&!x.r.tech)A('warn',nm+'：指定特技を選んでください');
   else if(x.sk.te&&!acq.has(x.r.tech))A('warn',nm+'：指定特技「'+x.r.tech+'」は未修得です');
+  else if(x.sk.te&&!flex&&!techCands(x.sk).some(t=>N(t)===N(x.r.tech)))A('ng',nm+'：指定特技「'+x.r.tech+'」はこのスキルで選択できません');
+  if(x.r.tech&&barred.includes(x.r.tech))A('ng',nm+'：弱点スキルで指定した特技「'+x.r.tech+'」は使用できません');
  });
  let nf=c.npr.length;
  A(nf===c.npSlots?'ok':'warn','宝具 '+nf+'/'+c.npSlots+'個');
@@ -241,8 +289,10 @@ function checks(c){
   const pr=[];(x.n.q||[]).forEach(q=>{const[ok,t]=ev(q,c);if(!ok)pr.push(t)});
   if(c.npr.some(y=>y!==x&&y.r.id===x.r.id))pr.push('重複');
   if(pr.length)A('ng',nm+'：'+pr.join('、'));
+  if(x.n.options&&x.n.options.length&&!x.n.options.includes(x.r.choice))A('warn',nm+'：修得時に選択する攻撃種別を選んでください');
   if(!x.r.tech)A('warn',nm+'：指定特技を選んでください（修得済みの特技から）');
   else if(!acq.has(x.r.tech))A('ng',nm+'：指定特技「'+x.r.tech+'」は未修得です');
+  if(x.r.tech&&barred.includes(x.r.tech))A('ng',nm+'：弱点スキルで指定した特技「'+x.r.tech+'」は宝具の指定特技に使用できません');
  });
  return o;
 }
@@ -263,16 +313,19 @@ function skillOpts(r,p,c,weak){
 }
 function techSel(p,r,sk,c){
  if(!sk)return inp(p+'.tech');
- if(!sk.te)return'<span>―</span>';
  const acq=new Set(c.specs.map(s=>s.name));
- let list=techCands(sk);
- if(sk.te==='任意'||/分野$/.test(sk.te))list=list.filter(n=>acq.has(n)||n===r.tech);
+ const flex=!!(sk.c&&sk.c!==S.cls&&c.unlockedAny.has(sk.c)&&!c.unlockedAll.has(sk.c));
+ if(!sk.te&&!flex)return'<span>―</span>';
+ let list=flex?[...acq]:techCands(sk);
+ if(!flex&&(sk.te==='任意'||/分野$/.test(sk.te)))list=list.filter(n=>acq.has(n)||n===r.tech);
+ if(flex&&r.tech&&!list.includes(r.tech))list.push(r.tech);
  return`<select data-k="${p}.tech"><option value="">${list.length?'選択':'特技を先に選択'}</option>${list.map(n=>`<option value="${n}"${r.tech===n?' selected':''}>${n}${acq.has(n)?'':'（未修得）'}</option>`).join('')}</select>`;
 }
 function skillRow(i,c,weak){
  const p=(weak?'weak.':'skills.')+i,r=g(p),sk=r.id!==''?R.skills[r.id]:null;
  const sel=`<select data-sk="${p}"><option value="">（手入力）</option>${skillOpts(r,p,c,weak)}</select>`;
- const w=sk&&sk.ph?inp(p+'.w','placeholder="〇〇に入れる語"'):'';
+ const paramOptions=sk&&sk.param==='specialty'?c.specs.map(x=>x.name):sk&&sk.param==='domain'?CATS:sk&&sk.param==='battlefield'?BATTLEFIELDS:[];
+ const w=sk&&sk.un==='all'?fld('追加クラス',`<select data-k="${p}.w"><option value="">選択</option>${MIXED_CLASSES.filter(n=>n!==S.cls).map(n=>`<option value="${n}"${r.w===n?' selected':''}>${n}</option>`).join('')}</select>`):sk&&sk.param?fld(sk.param==='specialty'?'指定特技':sk.param==='domain'?'特技分野':'戦場',`<select data-k="${p}.w"><option value="">選択</option>${paramOptions.map(n=>`<option value="${n}"${r.w===n?' selected':''}>${n}</option>`).join('')}${r.w&&!paramOptions.includes(r.w)?`<option selected>${esc(r.w)}</option>`:''}</select>`):sk&&sk.ph?inp(p+'.w',`placeholder="${sk.weakSpecs?'特技3つ（、区切り）':'〇〇に入れる語'}"`):'';
  const nm=sk?'':inp(p+'.name','placeholder="名称"');
  return{sel,w,nm,sk,p,r};
 }
@@ -304,9 +357,11 @@ function render(){
    if(c.npr.some(y=>y.r!==r&&y.r.id===j))pr.push('修得済み');
    return`<option value="${j}"${j===r.id?' selected':''}${pr.length&&j!==r.id?' disabled':''}>${esc(x.n+'｜'+x.kind+(pr.length?' ✕'+pr.join('、'):''))}</option>`}).join('');
   const tl=[...acq];
+  const choice=n&&n.options?fld('攻撃種別',`<select data-k="${p}.choice"><option value="">選択</option>${n.options.map(v=>`<option value="${v}"${r.choice===v?' selected':''}>${v}</option>`).join('')}</select>`):'';
   nps+=`<section class="box"><h2>宝具<span>${n?esc(n.kind):''}</span></h2><div class="pad">
    <select data-np="${p}"><option value="">（効果を選択／手入力）</option>${opts}</select>
    ${fld('名称',inp(p+'.name'))}
+   ${choice}
    ${fld('指定特技',`<select data-k="${p}.tech"><option value="">${tl.length?'選択':'特技を先に選択'}</option>${tl.map(t=>`<option${r.tech===t?' selected':''}>${t}</option>`).join('')}${r.tech&&!acq.has(r.tech)?`<option selected>${esc(r.tech)}</option>`:''}</select>`)}
    ${ta(p+'.eff')}</div></section>`;
  }
@@ -319,6 +374,7 @@ function render(){
  <section class="box"><h2>サーヴァント</h2><div class="pad">
   ${fld('クラス',`<select data-k="cls">${clsOpts}</select>`)}
   ${cd&&cd.note?`<div class="auto">${esc(cd.note)}</div>`:''}
+  ${cd?`<div class="auto">クラス条件：${cd.q.map(q=>q.k==='cskill'?'クラススキル×'+q.n:q.k==='atk'?(q.cat||'')+'攻撃スキル×'+q.n:q.k==='cat'?q.cat+'分野の特技×'+q.n:q.k==='cats'?q.cats.join('・')+'分野の特技合計×'+q.n:q.k==='skill'?'スキル《'+q.name+'》':q.k==='np'?'宝具「'+q.base+'」×1':'').filter(Boolean).join('／')}</div>`:''}
   ${cd&&cd.gm?`<label class="chkrow">${cb('gm')}GMの許可を得ている</label>`:''}
   ${cd&&cd.nm?`<label class="chkrow">${cb('nom')}マスターなし（令呪を自身が保有）</label>`:''}
   ${fld('レベル',`<select data-k="lv">${[6,7,8].map(v=>`<option value="${v}"${S.lv===v?' selected':''}>${v}${v===7?'（標準）':''}</option>`).join('')}</select>`)}
@@ -416,6 +472,8 @@ function fix(){ // 保存データの整合
  if(!LV[S.lv])S.lv=7;
  S.skills.concat(S.weak).forEach(r=>{if(r.id!==''&&!R.skills[r.id])r.id=''});
  S.np.forEach(r=>{if(r.id!==''&&!R.np[r.id])r.id=''});
+ S.skills.concat(S.weak).forEach(r=>{if(r.unSuppressed==null)r.unSuppressed=false;if(r.id!==''&&R.skills[r.id].un&&R.skills[r.id].c&&R.skills[r.id].c!==S.cls)r.unSuppressed=true});
+ const cd=CLS(S.cls);if(!cd){S.gm=false;S.nom=false}else{if(!cd.gm)S.gm=false;if(!cd.nm)S.nom=false}
 }
 $('#bNew').onclick=()=>{if(confirm('入力内容を消して新しいシートにします。よろしいですか？')){S=blank();render();save();history.replaceState(null,'',location.pathname)}};
 $('#bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ftn-'+(S.tn.name||S.cls||'sheet')+'.json';a.click();URL.revokeObjectURL(a.href)};
@@ -429,7 +487,7 @@ $('#bCoco').onclick=()=>{
  const memo=[`クラス：${S.cls}　Lv${S.lv}`,`属性：${S.sPol}・${S.sSpi}`,`特技：${c.specs.map(s=>s.name).join('、')}`,
   ...S.skills.slice(0,c.slots).filter(r=>nmOf(r)).map(r=>`【${nmOf(r)}】${r.type} コスト${r.cost} ${r.tech?'特技:'+r.tech:''} ${r.eff}`),
   ...S.weak.filter(r=>nmOf(r)).map(r=>`【弱点】${nmOf(r)} ${r.eff}`),
-  ...S.np.slice(0,c.npSlots).filter(r=>r.name||r.id!=='').map(r=>`〈宝具〉${r.name||R.np[r.id].n} 特技:${r.tech} ${r.eff}`)].join('\n');
+  ...S.np.slice(0,c.npSlots).filter(r=>r.name||r.id!=='').map(r=>`〈宝具〉${r.name||R.np[r.id].n} ${r.choice?'攻撃種別:'+r.choice+' ':''}特技:${r.tech} ${r.eff}`)].join('\n');
  const o={kind:'character',data:{name:S.tn.name||S.cls||'サーヴァント',memo,initiative:0,externalUrl:'',commands:'',
   status:[{label:'生命力',value:+S.hp.c||0,max:c.hpMax},{label:'魔力',value:+S.mp.c||0,max:c.mpMax},{label:'令呪',value:n,max:3}],
   params:[...Object.entries(S.stats).map(([label,value])=>({label,value})),{label:'真名判定',value:String(c.tn)}]}};
