@@ -13,9 +13,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans
 .bar button{font:inherit;padding:6px 12px;border:1px solid #ffffff88;background:transparent;color:#fff;border-radius:4px;cursor:pointer}
 .bar button:hover{background:#ffffff22}
 :focus-visible{outline:2px solid #e0a43a;outline-offset:1px}
-#sheet{display:grid;grid-template-columns:300px minmax(0,1fr) 270px;gap:14px;max-width:1500px;margin:14px auto;padding:0 14px;align-items:start}
+#sheet{display:grid;grid-template-columns:380px minmax(0,1fr) 260px;gap:14px;max-width:1600px;margin:14px auto;padding:0 14px;align-items:start}
+#sheet[hidden],#gallery[hidden],#editorTitlebar[hidden]{display:none!important}
 @media(max-width:1000px){#sheet{grid-template-columns:1fr}}
-#sheet.master-sheet{grid-template-columns:minmax(280px,420px) minmax(0,1fr);max-width:1050px}
+#sheet.master-sheet{grid-template-columns:minmax(280px,460px) minmax(0,1fr);max-width:1150px}
 @media(max-width:1000px){#sheet.master-sheet{grid-template-columns:1fr}}
 .col{display:grid;gap:12px}
 .box{background:var(--paper);border:1px solid var(--line);min-width:0}
@@ -75,22 +76,59 @@ td input:not([type=checkbox]){border:0;background:transparent}
 .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .dialog-actions button,.portrait-actions button,.portrait-actions label{font:inherit;border:1px solid var(--line);border-radius:4px;padding:6px 10px;background:#fff;cursor:pointer;color:var(--ink)}
 .dialog-actions .primary{background:var(--head);color:#fff;border-color:var(--head)}
-.portrait-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.portrait-card{border:1px dashed var(--line);border-radius:5px;padding:8px;min-width:0;background:#fafbfc}
-.portrait-preview{height:220px;display:flex;align-items:center;justify-content:center;background:#eef1f4;border:1px solid #d6dce2;margin-bottom:7px;overflow:hidden;color:#74808c;text-align:center}
-.portrait-preview img{width:100%;height:100%;object-fit:contain}
-.portrait-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.portrait-actions label{display:inline-flex;align-items:center}
+.portrait-carousel{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center}
+.portrait-stage{position:relative;min-height:490px;height:min(62vh,650px);display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#18212b,#303b48);border:1px solid #65717d;border-radius:7px;color:#dce4ec}
+.portrait-stage img{display:block;width:100%;height:100%;max-height:650px;object-fit:contain}
+.portrait-stage .portrait-empty{padding:24px;text-align:center;color:#bdc8d3;font-size:15px}
+.portrait-count{position:absolute;right:10px;bottom:10px;border-radius:20px;background:#111b;color:#fff;padding:4px 11px;font-size:12px}
+.portrait-nav{width:44px;height:44px;border:0;border-radius:50%;background:#17212ddd;color:#fff;font-size:30px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.portrait-nav:disabled{opacity:.28;cursor:default}
+.portrait-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.portrait-actions button,.portrait-actions label{display:inline-flex;align-items:center;justify-content:center;font:inherit;border:1px solid var(--line);border-radius:5px;padding:8px 13px;background:#f5f7f9;cursor:pointer;color:var(--ink)}
 .portrait-actions button:disabled{opacity:.4;cursor:not-allowed}
+.portrait-note{margin-top:7px}
 .muted{font-size:12px;color:#65717d}
+
+/* 保存済みキャラクター一覧 */
+.gallery-wrap{max-width:1440px;margin:24px auto;padding:0 22px 44px}
+.gallery-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.gallery-head h2{margin:0;font:700 24px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#263746}
+.gallery-head button{font:inherit;font-weight:700;border:1px solid var(--head);background:var(--head);color:#fff;border-radius:5px;padding:10px 16px;cursor:pointer}
+.gallery-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px 160px;gap:9px;margin-bottom:16px}
+.gallery-tools input,.gallery-tools select{background:#fff;border:1px solid #9aa7b4;border-radius:5px;padding:10px 12px;font:inherit;min-width:0}
+.gallery-count{font-size:13px;color:#65717d;margin:6px 0 12px}
+.gallery-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch}
+.sheet-card{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;background:#fff;border:1px solid #aab4bf;border-radius:8px;padding:12px;box-shadow:0 2px 7px #25384a12;min-width:0}
+.sheet-card-cover{height:220px;background:linear-gradient(145deg,#e8edf2,#d6dee7);border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#627181;font-size:13px;text-align:center;cursor:pointer}
+.sheet-card-cover img{height:100%;width:100%;object-fit:contain}
+.sheet-card-body{display:flex;flex-direction:column;min-width:0;gap:8px}
+.sheet-kind{display:inline-flex;align-self:flex-start;background:#e6edf4;color:#2c3e50;border-radius:4px;padding:3px 8px;font-size:12px;font-weight:700}
+.sheet-card h3{font-size:19px;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.sheet-subtitle{font-size:13px;color:#516171;min-height:2.5em;overflow-wrap:anywhere}
+.sheet-updated{font-size:11px;color:#74808c;margin-top:auto}
+.sheet-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.sheet-card-actions button{font:inherit;font-size:12px;padding:6px 9px;border:1px solid #8392a1;border-radius:4px;background:#f7f9fb;color:#263746;cursor:pointer}
+.sheet-card-actions button.primary{background:#2c3e50;color:#fff;border-color:#2c3e50}
+.sheet-card-actions button.danger{color:#a3242b;border-color:#d19b9e}
+.gallery-empty{padding:38px 20px;text-align:center;background:#fff;border:1px dashed #9aa7b4;border-radius:8px;color:#65717d}
+.editor-titlebar{max-width:1600px;margin:14px auto 0;padding:0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.editor-titlebar button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:4px;cursor:pointer}
+.editor-titlebar .editor-name{font-weight:700;font-size:18px;flex:1;min-width:180px}
+body.readonly #sheet input:not([type=checkbox]),body.readonly #sheet select,body.readonly #sheet textarea{pointer-events:none;opacity:.78}
+body.readonly #sheet input[type=checkbox]{pointer-events:none}
+body.readonly .portrait-actions{display:none}
+@media(max-width:760px){.gallery-tools{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr}.sheet-card{grid-template-columns:120px minmax(0,1fr);gap:10px}.sheet-card-cover{height:170px}.portrait-carousel{grid-template-columns:34px minmax(0,1fr) 34px;gap:5px}.portrait-nav{width:32px;height:32px;font-size:23px}.portrait-stage{min-height:350px;height:52vh}}
+@media(max-width:480px){.sheet-card{grid-template-columns:1fr}.sheet-card-cover{height:230px}.sheet-card-actions button{flex:1}.gallery-wrap{padding-inline:12px}}
 .master-intro{padding:8px 10px;background:#f5f7f9;border-left:3px solid var(--head);font-size:12px;color:#52606d}
-@media(max-width:620px){.portrait-grid{grid-template-columns:1fr}.portrait-preview{height:260px}.manager-strip .sheet-title{max-width:none;flex-basis:100%}.bar .action-group{width:100%}}
+@media(max-width:620px){.manager-strip .sheet-title{max-width:none;flex-basis:100%}.bar .action-group{width:100%}}
 @media print{
- .bar,.manager-strip,#newDialog,#toast{display:none!important}
+ .bar,.manager-strip,#newDialog,#toast,#gallery,.editor-titlebar{display:none!important}
  body{background:#fff;font-size:10px}
  #sheet{grid-template-columns:240px 1fr 220px;margin:0;gap:8px;max-width:none;padding:0}
  #sheet.master-sheet{grid-template-columns:260px 1fr}
  .portrait-actions{display:none}
+ .portrait-stage{height:360px;min-height:360px}
+ .portrait-nav{display:none}
  .box{break-inside:avoid}
  textarea{resize:none}
 }
@@ -101,23 +139,33 @@ td input:not([type=checkbox]){border:0;background:transparent}
 <header class="bar">
  <h1>Fate Table Night キャラクターシート</h1>
  <div class="action-group">
-  <button id="bNew">新規シート</button>
-  <button id="bDuplicate">複製</button>
-  <button id="bDelete" class="danger">削除</button>
-  <button id="bSave">このシートをJSON保存</button>
+  <button id="bNew">新規作成</button>
+  <button id="bEdit" hidden>編集する</button>
+  <button id="bDuplicate" hidden>複製</button>
+  <button id="bDelete" class="danger" hidden>削除</button>
+  <button id="bSave" hidden>このシートをJSON保存</button>
   <button id="bSaveAll">全シートをJSON保存</button>
   <button id="bLoad">JSON読み込み</button>
-  <button id="bShare">共有URLをコピー</button>
-  <button id="bCoco">ココフォリア用にコピー</button>
-  <button id="bPrint">印刷・PDF</button>
+  <button id="bShare" hidden>共有URLをコピー</button>
+  <button id="bCoco" hidden>ココフォリア用にコピー</button>
+  <button id="bPrint" hidden>印刷・PDF</button>
  </div>
 </header>
-<div class="manager-strip">
- <label for="sheetPicker">保存済みシート</label>
- <select id="sheetPicker" aria-label="表示するシート"></select>
- <label for="sheetTitle">シート名</label>
- <input id="sheetTitle" class="sheet-title" data-k="title" aria-label="シート名">
- <span id="sheetCount" class="sheet-count"></span>
+<main id="gallery" class="gallery-wrap">
+ <div class="gallery-head"><h2>保存済みキャラクター</h2><button id="galleryNew" class="primary">＋ 新しいキャラクターを作成</button></div>
+ <div class="gallery-tools">
+  <input id="gallerySearch" type="search" placeholder="名前・クラス・職業で検索" aria-label="キャラクター検索">
+  <select id="gallerySort" aria-label="並び順"><option value="updated-desc">更新日時が新しい順</option><option value="updated-asc">更新日時が古い順</option><option value="name-asc">名前順</option></select>
+  <select id="galleryKind" aria-label="キャラクター種別"><option value="all">すべてのシート</option><option value="servant">サーヴァント</option><option value="master">マスター</option></select>
+ </div>
+ <div id="galleryCount" class="gallery-count"></div>
+ <div id="galleryGrid" class="gallery-grid"></div>
+</main>
+<div id="editorTitlebar" class="editor-titlebar" hidden>
+ <button id="editorBack">← キャラクター一覧</button>
+ <div id="editorName" class="editor-name"></div>
+ <span id="editorMode" class="muted"></span>
+ <label class="muted">シート名 <input id="sheetTitle" data-k="title" style="width:min(280px,45vw);display:inline-block;background:#fff;border:1px solid var(--line);padding:5px 7px"></label>
 </div>
 <div id="newDialog" class="create-dialog" aria-hidden="true">
  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="newDialogTitle">
@@ -131,7 +179,7 @@ td input:not([type=checkbox]){border:0;background:transparent}
   <div class="dialog-actions"><button id="cancelNew">キャンセル</button><button id="confirmNew" class="primary">作成する</button></div>
  </div>
 </div>
-<main id="sheet"></main>
+<main id="sheet" hidden></main>
 <div id="toast" role="status"></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <script src="data/rules.js"></script>
@@ -176,6 +224,7 @@ const blank=()=>({...baseMeta('servant','新規サーヴァント'),lv:7,fmt:1,c
 const blankMaster=()=>({...baseMeta('master','新規マスター'),master:{role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''}});
 let S=blank();
 let DB={version:2,activeId:null,sheets:[]};
+let SCREEN='gallery',VIEW_ONLY=false,portraitIndex=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const g=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
@@ -471,15 +520,33 @@ function renderServant(){
 </div>`;
  derive();window.scrollTo(0,y);
 }
+function portraitData(pic){return typeof pic==='string'?pic:(pic&&typeof pic==='object'?pic.data||'':'')}
+function portraitName(pic){return pic&&typeof pic==='object'?pic.name||'':''}
 function portraitPanel(){
  const pics=Array.isArray(S.portraits)?S.portraits:[null,null];
- return `<section class="box"><h2>立ち絵 <span>最大2枚</span></h2><div class="pad">
-  <div class="portrait-grid">${[0,1].map(i=>{const pic=pics[i],src=typeof pic==='string'?pic:pic?.data,name=typeof pic==='object'&&pic?pic.name:'';return `<div class="portrait-card">
-   <div class="portrait-preview">${src?`<img src="${esc(src)}" alt="立ち絵${i+1}">`:`<span>立ち絵 ${i+1}<br>未登録</span>`}</div>
-   <div class="portrait-actions"><label>画像を選択<input type="file" accept="image/*" data-image="${i}" hidden></label><button type="button" data-clear-image="${i}" ${src?'':'disabled'}>削除</button></div>
-   <div class="muted">${name?esc(name):`画像スロット ${i+1}`}</div>
-  </div>`}).join('')}</div>
-  <div class="muted">立ち絵は1シートにつき2枚まで登録できます。画像はこのブラウザ内に保存され、シートJSONにも含まれます。共有URLには画像を含めません。</div>
+ const present=pics.map((pic,i)=>portraitData(pic)?i:-1).filter(i=>i>=0);
+ if(present.length&&!present.includes(portraitIndex))portraitIndex=present[0];
+ if(!present.length)portraitIndex=pics.findIndex(x=>!portraitData(x));
+ if(portraitIndex<0)portraitIndex=0;
+ const selected=present.includes(portraitIndex)?pics[portraitIndex]:null;
+ const src=portraitData(selected),name=portraitName(selected);
+ const addSlot=pics.findIndex(x=>!portraitData(x));
+ const shownNo=present.indexOf(portraitIndex)+1,count=present.length;
+ const imageBlock=src?`<img src="${esc(src)}" alt="立ち絵 ${shownNo}">`:`<div class="portrait-empty">立ち絵はまだ登録されていません。<br>画像を追加すると、ここに大きく表示されます。</div>`;
+ let actions='';
+ if(selected){
+  actions+=`<label>この画像を差し替える<input type="file" accept="image/*" data-image="${portraitIndex}" hidden></label><button type="button" data-clear-image="${portraitIndex}">この画像を削除</button>`;
+  if(addSlot>=0)actions+=`<label>2枚目を追加<input type="file" accept="image/*" data-image="${addSlot}" hidden></label>`;
+ }else actions+=`<label>立ち絵を追加<input type="file" accept="image/*" data-image="${Math.max(0,addSlot)}" hidden></label>`;
+ return `<section class="box portrait-panel"><h2>立ち絵 <span>${count}/2枚</span></h2><div class="pad">
+  <div class="portrait-carousel">
+   <button type="button" class="portrait-nav" data-portrait-nav="-1" aria-label="前の立ち絵" ${count<2?'disabled':''}>‹</button>
+   <div class="portrait-stage">${imageBlock}${count?`<span class="portrait-count">${shownNo} / ${count}</span>`:''}</div>
+   <button type="button" class="portrait-nav" data-portrait-nav="1" aria-label="次の立ち絵" ${count<2?'disabled':''}>›</button>
+  </div>
+  <div class="portrait-actions">${actions}</div>
+  <div class="muted portrait-note">立ち絵は1シートにつき最大2枚。左右の矢印で切り替えられます。画像はこのブラウザ内とシートJSONに保存されます。</div>
+  ${name?`<div class="muted">表示中：${esc(name)}</div>`:''}
  </div></section>`;
 }
 function renderMaster(){
@@ -513,14 +580,64 @@ function renderMaster(){
  </div>`;
  window.scrollTo(0,y);
 }
-function render(){
- const root=$('#sheet');
- if(!DB.sheets.length){root.classList.remove('master-sheet');root.innerHTML='<section class="box"><h2>キャラクターシート未作成</h2><div class="pad">新規シートを作成し、マスターまたはサーヴァントを選択してください。</div></section>';refreshManager();return}
- root.classList.toggle('master-sheet',S.kind==='master');
- if(S.kind==='master')renderMaster();else renderServant();
- refreshManager();
+function setScreenChrome(){
+ const gallery=SCREEN==='gallery';
+ $('#gallery').hidden=!gallery;$('#sheet').hidden=gallery;$('#editorTitlebar').hidden=gallery;
+ document.body.classList.toggle('readonly',!gallery&&VIEW_ONLY);
+ const show=(id,v)=>{const e=$('#'+id);if(e)e.hidden=!v};
+ show('bNew',!gallery);show('bEdit',!gallery&&VIEW_ONLY);
+ ['bDuplicate','bDelete','bSave','bShare','bCoco','bPrint'].forEach(id=>show(id,!gallery));
+ show('bSaveAll',true);show('bLoad',true);
+ if(!gallery){
+  $('#editorName').textContent=sheetDisplayName(S);$('#editorMode').textContent=VIEW_ONLY?'閲覧モード':'編集モード';
+  const title=$('#sheetTitle');if(title&&document.activeElement!==title)title.value=S.title||'';if(title)title.disabled=VIEW_ONLY;
+ }
 }
-
+function sheetDisplayName(x){
+ if(!x)return 'キャラクター';
+ return x.kind==='master'?(x.master?.name||x.title||'名称未設定'):(x.tn?.name||x.cls||x.title||'真名未設定');
+}
+function sheetSubtitle(x){
+ if(x.kind==='master'){const m=x.master||{};return [m.role==='NPC'?'NPCマスター':'PCマスター',m.category==='organization'?'組織':m.job].filter(Boolean).join(' ・ ')}
+ return [x.cls||'クラス未選択',`Lv${x.lv||7}`].join(' ・ ');
+}
+function sheetSearchText(x){const m=x.master||{};return [x.title,sheetDisplayName(x),sheetSubtitle(x),x.cls,x.tn?.name,m.name,m.job,m.notes].filter(Boolean).join(' ').toLocaleLowerCase('ja')}
+function formatSavedAt(x){const v=x.updatedAt||x.createdAt;if(!v)return '更新：—';try{return '更新：'+new Date(v).toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return '保存済み'}}
+function renderGallery(){
+ const query=($('#gallerySearch')?.value||'').trim().toLocaleLowerCase('ja');
+ const kind=$('#galleryKind')?.value||'all',sort=$('#gallerySort')?.value||'updated-desc';
+ let items=DB.sheets.filter(x=>(kind==='all'||x.kind===kind)&&(!query||sheetSearchText(x).includes(query)));
+ items.sort((a,b)=>{if(sort==='name-asc')return sheetDisplayName(a).localeCompare(sheetDisplayName(b),'ja');const av=a.updatedAt||a.createdAt||0,bv=b.updatedAt||b.createdAt||0;return sort==='updated-asc'?av-bv:bv-av});
+ $('#galleryCount').textContent=`${items.length} / ${DB.sheets.length} シート表示中`;
+ const grid=$('#galleryGrid');
+ if(!items.length){grid.innerHTML=DB.sheets.length?'<div class="gallery-empty">検索条件に一致するキャラクターがありません。</div>':'<div class="gallery-empty"><h3>まだキャラクターシートがありません</h3><p>「新しいキャラクターを作成」からマスターまたはサーヴァントを作成してください。</p></div>';return}
+ grid.innerHTML=items.map(x=>{
+  const pics=Array.isArray(x.portraits)?x.portraits:[];const coverSrc=portraitData(pics.find(p=>portraitData(p)));
+  const name=sheetDisplayName(x),sub=sheetSubtitle(x),cover=coverSrc?`<img src="${esc(coverSrc)}" alt="${esc(name)}の立ち絵">`:'<span>立ち絵<br>未登録</span>';
+  const kindName=x.kind==='master'?'マスター':'サーヴァント';
+  return `<article class="sheet-card">
+   <div class="sheet-card-cover" data-open-id="${esc(x.id)}">${cover}</div>
+   <div class="sheet-card-body">
+    <span class="sheet-kind">${kindName}</span><h3 data-open-id="${esc(x.id)}">${esc(name)}</h3>
+    <div class="sheet-subtitle">${esc(sub||'情報未設定')}</div>
+    <div class="muted">シート名：${esc(x.title||kindName)}</div><div class="sheet-updated">${esc(formatSavedAt(x))}</div>
+    <div class="sheet-card-actions">
+     <button class="primary" data-card-action="edit" data-id="${esc(x.id)}">編集</button><button data-card-action="view" data-id="${esc(x.id)}">閲覧</button>
+     <button data-card-action="duplicate" data-id="${esc(x.id)}">複製</button><button data-card-action="json" data-id="${esc(x.id)}">JSON</button><button class="danger" data-card-action="delete" data-id="${esc(x.id)}">削除</button>
+    </div>
+   </div>
+  </article>`;
+ }).join('');
+}
+function render(){
+ setScreenChrome();const root=$('#sheet');
+ if(SCREEN==='gallery'){root.classList.remove('master-sheet');renderGallery();refreshManager();return}
+ if(!DB.sheets.some(x=>x.id===S.id))DB.sheets.push(S);
+ root.hidden=false;root.classList.toggle('master-sheet',S.kind==='master');
+ if(S.kind==='master')renderMaster();else renderServant();
+ if(VIEW_ONLY){root.querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true});root.querySelectorAll('[data-gap]').forEach(e=>e.disabled=true)}
+ setScreenChrome();refreshManager();
+}
 function derive(){
  const c=ctx();
  const ch=$('#chk');if(ch)ch.innerHTML=checks(c).map(x=>`<li class="${x.st}">${esc(x.t)}</li>`).join('');
@@ -564,7 +681,8 @@ document.addEventListener('change',e=>{
  save();
 });
 document.addEventListener('click',e=>{
- const clear=e.target.closest('[data-clear-image]');if(clear){const i=+clear.dataset.clearImage;S.portraits[i]=null;render();save();toast('立ち絵を削除しました');return}
+ const nav=e.target.closest('[data-portrait-nav]');if(nav&&!nav.disabled){const active=(S.portraits||[]).map((p,i)=>portraitData(p)?i:-1).filter(i=>i>=0);if(active.length>1){let at=active.indexOf(portraitIndex);if(at<0)at=0;portraitIndex=active[(at+(+nav.dataset.portraitNav)+active.length)%active.length];render()}return}
+ const clear=e.target.closest('[data-clear-image]');if(clear){const i=+clear.dataset.clearImage;S.portraits[i]=null;const active=(S.portraits||[]).map((p,j)=>portraitData(p)?j:-1).filter(j=>j>=0);portraitIndex=active[0]??0;render();save();toast('立ち絵を削除しました');return}
  const b=e.target.closest('[data-gap]');if(!b||b.disabled)return;
  const i=+b.dataset.gap,j=S.gaps.indexOf(i);
  if(j<0)S.gaps.push(i);else S.gaps.splice(j,1);
@@ -605,6 +723,7 @@ async function persistStored(){
  }
 }
 function save(){
+ if(!S.createdAt)S.createdAt=Date.now();S.updatedAt=Date.now();
  if(S.kind==='master'&& !S.master)S.master={role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''};
  const i=DB.sheets.findIndex(x=>x.id===S.id);if(i>=0)DB.sheets[i]=S;else if(DB.sheets.length)DB.sheets.push(S);
  DB.activeId=DB.sheets.some(x=>x.id===S.id)?S.id:null;
@@ -633,6 +752,7 @@ function normalizeSheet(raw){
  const base=kind==='master'?blankMaster():blank();
  const out=merge(base,raw||{});out.kind=kind;out.id=raw?.id||makeId();
  out.title=String(raw?.title|| (kind==='master'?'新規マスター':'新規サーヴァント'));
+ out.createdAt=raw?.createdAt||Date.now();out.updatedAt=raw?.updatedAt||out.createdAt;
  if(!Array.isArray(out.portraits))out.portraits=[null,null];
  out.portraits=[...out.portraits.slice(0,2),null,null].slice(0,2);
  return out;
@@ -643,12 +763,12 @@ function sheetLabel(x){
  return `${x.title||icon}｜${icon}｜${detail}`;
 }
 function refreshManager(){
- const picker=$('#sheetPicker');if(picker){picker.innerHTML=DB.sheets.length?DB.sheets.map(x=>`<option value="${esc(x.id)}">${esc(sheetLabel(x))}</option>`).join(''):'<option value="">未作成</option>';picker.value=DB.sheets.some(x=>x.id===S.id)?S.id:'';picker.disabled=!DB.sheets.length}
- const title=$('#sheetTitle');if(title&&document.activeElement!==title)title.value=DB.sheets.length?(S.title||''):'';if(title)title.disabled=!DB.sheets.length;
- const count=$('#sheetCount');if(count)count.textContent=`${DB.sheets.length} シート保存中`;
- ['bDuplicate','bSave','bShare','bCoco','bPrint'].forEach(id=>{const e=$('#'+id);if(e)e.disabled=!DB.sheets.length});
+ if(SCREEN==='editor'){
+  const title=$('#sheetTitle');if(title&&document.activeElement!==title)title.value=S.title||'';
+  $('#editorName').textContent=sheetDisplayName(S);$('#editorMode').textContent=VIEW_ONLY?'閲覧モード':'編集モード';
+ }
  const all=$('#bSaveAll');if(all)all.disabled=!DB.sheets.length;
- const del=$('#bDelete');if(del)del.disabled=DB.sheets.length<=1;
+ const load=$('#bLoad');if(load)load.disabled=false;
 }
 function downloadJSON(data,filename){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -657,15 +777,30 @@ function downloadJSON(data,filename){
 function safeFileName(s){return String(s||'sheet').replace(/[\\/:*?"<>|]/g,'_').slice(0,80)||'sheet'}
 function showNewDialog(){const d=$('#newDialog');d.style.display='block';d.setAttribute('aria-hidden','false');$('#newSheetTitle').value='';}
 function hideNewDialog(){const d=$('#newDialog');d.style.display='none';d.setAttribute('aria-hidden','true')}
-async function activateSheet(id){
+async function activateSheet(id,mode='edit'){
  const next=DB.sheets.find(x=>x.id===id);if(!next)return;
- await saveNow();S=next;DB.activeId=S.id;fix();await persistStored();history.replaceState(null,'',location.pathname+location.search);render();
+ if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();
+ S=next;DB.activeId=S.id;fix();SCREEN='editor';VIEW_ONLY=mode==='view';portraitIndex=0;
+ await persistStored();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render();window.scrollTo(0,0);
 }
 async function createSheet(kind,title=''){
- await saveNow();const item=kind==='master'?blankMaster():blank();
- if(title.trim())item.title=title.trim();
- DB.sheets.push(item);S=item;await persistStored();render();toast(`${kind==='master'?'マスター':'サーヴァント'}シートを作成しました`);
+ if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();
+ const item=kind==='master'?blankMaster():blank();if(title.trim())item.title=title.trim();
+ item.createdAt=Date.now();item.updatedAt=Date.now();DB.sheets.push(item);S=item;DB.activeId=item.id;SCREEN='editor';VIEW_ONLY=false;portraitIndex=0;
+ await persistStored();render();window.scrollTo(0,0);toast(`${kind==='master'?'マスター':'サーヴァント'}シートを作成しました`);
 }
+async function backToGallery(){if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();SCREEN='gallery';VIEW_ONLY=false;render();window.scrollTo(0,0)}
+async function duplicateSheet(id){
+ const source=DB.sheets.find(x=>x.id===id);if(!source)return;if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();
+ const dup=normalizeSheet(JSON.parse(JSON.stringify(source)));dup.id=makeId();dup.title=(source.title||'シート')+'（コピー）';dup.createdAt=Date.now();dup.updatedAt=Date.now();DB.sheets.push(dup);
+ if(SCREEN==='editor'){S=dup;VIEW_ONLY=false;portraitIndex=0}await persistStored();render();toast('シートを複製しました');
+}
+async function deleteSheet(id){
+ const target=DB.sheets.find(x=>x.id===id);if(!target)return;if(!confirm(`「${target.title||sheetDisplayName(target)}」を削除します。よろしいですか？`))return;
+ DB.sheets=DB.sheets.filter(x=>x.id!==id);if(S.id===id){S=DB.sheets[0]||blank();SCREEN='gallery';VIEW_ONLY=false}
+ await persistStored();render();toast('シートを削除しました');
+}
+function saveSheetJSON(sheet){downloadJSON(sheet,`ftn-${safeFileName(sheet.title)}.json`)}
 async function uploadPortrait(index,file){
  if(!file)return;if(!file.type.startsWith('image/')){toast('画像ファイルを選択してください');return}
  if(file.size>20*1024*1024){toast('画像は20MB以下のファイルを選択してください');return}
@@ -673,7 +808,7 @@ async function uploadPortrait(index,file){
  try{
   const data=await optimizeImage(file);
   if(!Array.isArray(target.portraits))target.portraits=[null,null];
-  target.portraits[index]={data,name:file.name};
+  target.portraits[index]={data,name:file.name};target.updatedAt=Date.now();portraitIndex=index;
   const at=DB.sheets.findIndex(x=>x.id===targetId);if(at>=0)DB.sheets[at]=target;
   if(S.id===targetId)render();
   await persistStored();toast('立ち絵を保存しました');
@@ -689,15 +824,22 @@ async function optimizeImage(file){
  let url=canvas.toDataURL('image/webp',0.84);if(!url.startsWith('data:image/webp'))url=canvas.toDataURL('image/png');return url;
 }
 $('#bNew').onclick=showNewDialog;
+$('#galleryNew').onclick=showNewDialog;
 $('#cancelNew').onclick=hideNewDialog;
 $('#confirmNew').onclick=()=>{const kind=document.querySelector('input[name="newSheetKind"]:checked')?.value||'servant';const title=$('#newSheetTitle').value;hideNewDialog();createSheet(kind,title)};
 $('#newDialog').addEventListener('click',e=>{if(e.target.id==='newDialog')hideNewDialog()});
-$('#sheetPicker').onchange=e=>activateSheet(e.target.value);
 $('#sheetTitle').addEventListener('input',e=>{S.title=e.target.value;refreshManager();save()});
-$('#bDuplicate').onclick=async()=>{await saveNow();const dup=normalizeSheet(JSON.parse(JSON.stringify(S)));dup.id=makeId();dup.title=(S.title||'シート')+'（コピー）';DB.sheets.push(dup);S=dup;await persistStored();render();toast('シートを複製しました')};
-$('#bDelete').onclick=async()=>{if(DB.sheets.length<=1){toast('最後の1枚は削除できません');return}if(!confirm(`「${S.title}」を削除します。よろしいですか？`))return;DB.sheets=DB.sheets.filter(x=>x.id!==S.id);S=DB.sheets[0];await persistStored();render();toast('シートを削除しました')};
-$('#bSave').onclick=()=>downloadJSON(S,`ftn-${safeFileName(S.title)}.json`);
-$('#bSaveAll').onclick=()=>{saveNow();downloadJSON({app:'FateTableNight',version:2,activeId:S.id,sheets:DB.sheets},'ftn-all-sheets.json')};
+$('#editorBack').onclick=backToGallery;
+$('#bEdit').onclick=()=>{VIEW_ONLY=false;render();window.scrollTo(0,0)};
+$('#bDuplicate').onclick=()=>duplicateSheet(S.id);$('#bDelete').onclick=()=>deleteSheet(S.id);
+$('#bSave').onclick=()=>saveSheetJSON(S);
+$('#bSaveAll').onclick=async()=>{await saveNow();downloadJSON({app:'FateTableNight',version:2,activeId:S.id,sheets:DB.sheets},'ftn-all-sheets.json')};
+$('#gallerySearch').addEventListener('input',renderGallery);$('#gallerySort').addEventListener('change',renderGallery);$('#galleryKind').addEventListener('change',renderGallery);
+$('#galleryGrid').addEventListener('click',async e=>{
+ const action=e.target.closest('[data-card-action]');
+ if(action){const id=action.dataset.id,act=action.dataset.cardAction;if(act==='edit')await activateSheet(id,'edit');else if(act==='view')await activateSheet(id,'view');else if(act==='duplicate')await duplicateSheet(id);else if(act==='delete')await deleteSheet(id);else if(act==='json'){const found=DB.sheets.find(x=>x.id===id);if(found)saveSheetJSON(found)}return}
+ const opener=e.target.closest('[data-open-id]');if(opener)await activateSheet(opener.dataset.openId,'view');
+});
 $('#bLoad').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
@@ -707,7 +849,7 @@ $('#file').onchange=async e=>{
   else if(raw&&Array.isArray(raw.sheets))imported=raw.sheets.map(x=>normalizeSheet(x));
   else imported=[normalizeSheet(raw)];
   if(!imported.length)throw new Error('No sheets');
-  await saveNow();imported.forEach(x=>{x.id=makeId();DB.sheets.push(x)});S=imported[0];await persistStored();render();toast(`${imported.length}枚のシートを読み込みました`);
+  if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();imported.forEach(x=>{x.id=makeId();x.createdAt=x.createdAt||Date.now();x.updatedAt=Date.now();DB.sheets.push(x)});S=imported[0];DB.activeId=S.id;SCREEN='editor';VIEW_ONLY=false;portraitIndex=0;await persistStored();render();toast(`${imported.length}枚のシートを読み込みました`);
  }catch(x){toast('読み込めませんでした。JSONファイルを確認してください')}
  e.target.value='';
 };
@@ -743,16 +885,18 @@ $('#bCoco').onclick=()=>{
   if(legacy){const first=normalizeSheet(legacy);DB={version:2,activeId:first.id,sheets:[first]}}
   else DB={version:2,activeId:null,sheets:[]};
  }
- const h=location.hash;
+ const h=location.hash;let openedFromShare=false;
  if(h.startsWith('#d=')){
   try{
    const decoded=dec(h.slice(3));const raw=decoded?.app==='FateTableNightShare'?decoded.sheet:decoded;
-   const shared=normalizeSheet(raw);shared.id=makeId();shared.title=(shared.title||'共有シート')+'（共有）';
-   DB.sheets.push(shared);DB.activeId=shared.id;history.replaceState(null,'',location.pathname+location.search);
+   const shared=normalizeSheet(raw);shared.id=makeId();shared.title=(shared.title||'共有シート')+'（共有）';shared.createdAt=Date.now();shared.updatedAt=Date.now();
+   DB.sheets.push(shared);DB.activeId=shared.id;openedFromShare=true;history.replaceState(null,'',location.pathname+location.search);
   }catch(e){}
  }
  S=DB.sheets.find(x=>x.id===DB.activeId)||DB.sheets[0]||blank();fix();
- await persistStored();render();if(!DB.sheets.length)showNewDialog();
+ SCREEN=openedFromShare?'editor':'gallery';VIEW_ONLY=openedFromShare;
+ if(!S.createdAt)S.createdAt=Date.now();if(DB.sheets.some(x=>x.id===S.id)&&!S.updatedAt)S.updatedAt=S.createdAt;
+ await persistStored();render();
 })();
 
 </script>
