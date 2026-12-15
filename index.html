@@ -120,6 +120,7 @@ body.readonly .portrait-actions{display:none}
 @media(max-width:760px){.gallery-tools{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr}.sheet-card{grid-template-columns:120px minmax(0,1fr);gap:10px}.sheet-card-cover{height:170px}.portrait-carousel{grid-template-columns:34px minmax(0,1fr) 34px;gap:5px}.portrait-nav{width:32px;height:32px;font-size:23px}.portrait-stage{min-height:350px;height:52vh}}
 @media(max-width:480px){.sheet-card{grid-template-columns:1fr}.sheet-card-cover{height:230px}.sheet-card-actions button{flex:1}.gallery-wrap{padding-inline:12px}}
 .master-intro{padding:8px 10px;background:#f5f7f9;border-left:3px solid var(--head);font-size:12px;color:#52606d}
+.master-profile-box textarea{min-height:11em}
 @media(max-width:620px){.manager-strip .sheet-title{max-width:none;flex-basis:100%}.bar .action-group{width:100%}}
 @media print{
  .bar,.manager-strip,#newDialog,#toast,#gallery,.editor-titlebar{display:none!important}
@@ -568,7 +569,6 @@ function renderMaster(){
    ${fld('方針',sel('master.policy',POL))}
    ${org?'':fld('精神',sel('master.spirit',SPI))}
   </div></section>
-  <section class="box"><h2>${org?'組織の概要':'プロフィール・設定'}</h2><div class="pad">${ta('master.notes')}</div></section>
  </div>
  <div class="col">
   <section class="box"><h2>シート情報</h2><div class="pad">
@@ -576,7 +576,8 @@ function renderMaster(){
    <div class="auto">${org?'組織のマスター：年齢・性別・職業・精神の記入欄はありません。':'個人のマスター：方針と精神をそれぞれ選択してください。'}</div>
    <div class="muted">このシートはサーヴァント用のスキル・宝具・特技取得条件を適用しません。</div>
   </div></section>
-  <section class="box"><h2>シートの使い方</h2><div class="pad"><div class="muted">上の基本情報とプロフィール欄を入力してください。立ち絵は左側から最大2枚登録できます。入力内容は自動保存されます。</div></div></section>
+  <section class="box"><h2>シートの使い方</h2><div class="pad"><div class="muted">基本情報とプロフィール欄を入力してください。立ち絵は左側から最大2枚登録できます。入力内容は自動保存されます。</div></div></section>
+  <section class="box master-profile-box"><h2>${org?'組織の概要':'プロフィール・設定'}</h2><div class="pad">${ta('master.notes')}</div></section>
  </div>`;
  window.scrollTo(0,y);
 }
