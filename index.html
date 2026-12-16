@@ -66,6 +66,8 @@ td input:not([type=checkbox]){border:0;background:transparent}
 .manager-strip .sheet-title{min-width:190px;flex:1}
 .manager-strip .sheet-count{font-size:12px;color:#536171;white-space:nowrap}
 .bar .action-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar .another-link{font:inherit;padding:6px 12px;border:1px solid #ffffff88;background:#ffffff12;color:#fff;border-radius:4px;text-decoration:none;cursor:pointer}
+.bar .another-link:hover{background:#ffffff22}
 .bar button.danger{border-color:#f2aaaa;color:#ffe1e1}
 .create-dialog{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;border:0;padding:0;background:transparent;max-width:min(92vw,520px);width:520px}
 .create-dialog[aria-hidden="false"]::before{content:"";position:fixed;inset:-100vh -100vw;background:#10182099;z-index:-1}
@@ -139,6 +141,7 @@ body.readonly .portrait-actions{display:none}
 <body>
 <header class="bar">
  <h1>Fate Table Night キャラクターシート</h1>
+ <a class="another-link" href="fate-another.html">Fate/TRPG another（TypeⅠ／TypeⅢ）</a>
  <div class="action-group">
   <button id="bNew">新規作成</button>
   <button id="bEdit" hidden>編集する</button>
