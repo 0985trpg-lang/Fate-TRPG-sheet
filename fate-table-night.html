@@ -60,6 +60,26 @@ td input:not([type=checkbox]){border:0;background:transparent}
 .adj{width:4em!important;text-align:center;font-size:13px!important}
 .gb button:disabled{opacity:.3;cursor:not-allowed}
 
+/* Fate Table Night: dropdowns and profile layout readability fixes */
+.skill-table{table-layout:fixed;min-width:760px}
+.skill-table th:nth-child(1),.skill-table td:nth-child(1){width:34%;min-width:250px}
+.skill-table th:nth-child(2),.skill-table td:nth-child(2){width:9%;min-width:76px}
+.skill-table th:nth-child(3),.skill-table td:nth-child(3){width:7%;min-width:58px}
+.skill-table th:nth-child(4),.skill-table td:nth-child(4){width:7%;min-width:58px}
+.skill-table th:nth-child(5),.skill-table td:nth-child(5){width:16%;min-width:132px}
+.skill-table th:nth-child(6),.skill-table td:nth-child(6){width:27%;min-width:210px}
+.skill-table td select{display:block;width:100%;min-width:0;max-width:100%;height:auto;min-height:34px;padding:5px 22px 5px 7px;white-space:normal;writing-mode:horizontal-tb;}
+.skill-table td.nm select{min-width:230px}
+.bond-table{table-layout:fixed;min-width:650px}
+.bond-table th:nth-child(1),.bond-table td:nth-child(1){width:24%;min-width:130px}
+.bond-table th:nth-child(7),.bond-table td:nth-child(7){width:76px;min-width:76px}
+.bond-table td select.bond-sign{display:block;width:64px;min-width:64px;max-width:100%;height:34px;padding:4px 18px 4px 8px;margin:auto;white-space:nowrap;writing-mode:horizontal-tb;font-size:14px}
+.true-profile-box .pad{gap:10px}
+.true-profile-box input{min-height:38px;font-size:15px;padding:7px 9px}
+.true-profile-box textarea{min-height:15em;height:15em;max-height:none;resize:vertical;padding:9px 10px;font-size:14px;line-height:1.65}
+.people-profile-column{display:grid;gap:12px;align-content:start;min-width:0}
+@media(max-width:1000px){.skill-table{min-width:720px}.true-profile-box textarea{height:12em;min-height:12em}}
+
 .manager-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:#d7dde3;border-bottom:1px solid var(--line)}
 .manager-strip label{font-size:12px;color:#43515f;font-weight:700}
 .manager-strip select,.manager-strip input{width:auto;min-width:150px;max-width:min(260px,45vw);background:#fff;border:1px solid var(--line);padding:6px 8px;border-radius:4px}
@@ -464,7 +484,7 @@ function renderServant(){
   <td>${inp(o.p+'.type',ro)}</td><td>${inp(o.p+'.cost',ro)}</td><td>${inp(o.p+'.range',ro)}</td>
   <td>${techSel(o.p,r,s,c)}</td><td>${ta(o.p+'.eff','sm')}</td></tr>`;
  }
- let bd='';S.bonds.forEach((b,i)=>{const p='bonds.'+i+'.';bd+=`<tr><td>${inp(p+'name')}</td><td>${cb(p+'sec')}</td><td>${cb(p+'loc')}</td><td>${cb(p+'n0')}${cb(p+'n1')}${cb(p+'n2')}</td><td>${cb(p+'tn')}</td><td>${cb(p+'bond')}</td><td><select data-k="${p}sign"><option${b.sign==='+'?' selected':''}>+</option><option${b.sign==='-'?' selected':''}>-</option></select></td><td>${inp(p+'pt','inputmode="numeric"')}</td></tr>`});
+ let bd='';S.bonds.forEach((b,i)=>{const p='bonds.'+i+'.';bd+=`<tr><td>${inp(p+'name')}</td><td>${cb(p+'sec')}</td><td>${cb(p+'loc')}</td><td>${cb(p+'n0')}${cb(p+'n1')}${cb(p+'n2')}</td><td>${cb(p+'tn')}</td><td>${cb(p+'bond')}</td><td><select class="bond-sign" data-k="${p}sign" aria-label="${i+1}人目の絆のプラス・マイナス"><option value="+"${b.sign==='+'?' selected':''}>＋</option><option value="-"${b.sign==='-'?' selected':''}>－</option></select></td><td>${inp(p+'pt','inputmode="numeric"')}</td></tr>`});
  const acq=new Set(c.specs.map(s=>s.name));
  let nps='';
  for(let i=0;i<c.npSlots;i++){
@@ -518,15 +538,16 @@ function renderServant(){
 <div class="col">
  <section class="box"><h2>ルールチェック</h2><ul class="chk" id="chk"></ul></section>
  <section class="box"><h2>特技表<span id="sc"></span></h2><div class="tw"><table><thead>${head}</thead><tbody>${body}</tbody></table></div></section>
- <section class="box"><h2>スキル<span>${c.slots}個</span></h2><div class="tw"><table><thead><tr><th>名称</th><th>種類</th><th>コスト</th><th>射程</th><th>指定特技</th><th>効果</th></tr></thead><tbody>${sk}</tbody></table></div></section>
+ <section class="box"><h2>スキル<span>${c.slots}個</span></h2><div class="tw"><table class="skill-table"><thead><tr><th>名称</th><th>種類</th><th>コスト</th><th>射程</th><th>指定特技</th><th>効果</th></tr></thead><tbody>${sk}</tbody></table></div></section>
  <div class="two">
-  <section class="box"><h2>人物・情報</h2><div class="tw"><table><thead><tr><th>名称</th><th>秘密</th><th>居所</th><th>宝具</th><th>真名</th><th>絆</th><th>±</th><th>絆点数</th></tr></thead><tbody>${bd}</tbody></table></div></section>
+  <div class="people-profile-column">
+   <section class="box"><h2>人物・情報</h2><div class="tw"><table class="bond-table"><thead><tr><th>名称</th><th>秘密</th><th>居所</th><th>宝具</th><th>真名</th><th>絆</th><th>±</th><th>絆点数</th></tr></thead><tbody>${bd}</tbody></table></div></section>
+   <section class="box true-profile-box"><h2>真名・プロフィール</h2><div class="pad">${fld('真名',inp('tn.name'))}${ta('tn.desc','profile-textarea')}</div></section>
+  </div>
   <section class="box"><h2>弱点スキル<span>最大3</span></h2>${wk}</section>
  </div>
 </div>
-<div class="col">${nps}
- <section class="box"><h2>真名</h2><div class="pad">${inp('tn.name')}${ta('tn.desc')}</div></section>
-</div>`;
+<div class="col">${nps}</div>`;
  derive();window.scrollTo(0,y);
 }
 function portraitData(pic){return typeof pic==='string'?pic:(pic&&typeof pic==='object'?pic.data||'':'')}
