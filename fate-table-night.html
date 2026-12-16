@@ -739,8 +739,12 @@ function merge(a,b){
  if(Array.isArray(a)&&Array.isArray(b))return a.map((x,i)=>i<b.length?merge(x,b[i]):x).concat(b.slice(a.length));
  if(a&&typeof a==='object'&&b&&typeof b==='object'){const o={...a};for(const k in b)o[k]=k in a?merge(a[k],b[k]):b[k];return o}
  return b===undefined||b===null?a:b}
-const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-const dec=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))};
+const toB64Url=bytes=>{let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const fromB64Url=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const binary=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0))};
+const enc=o=>toB64Url(new TextEncoder().encode(JSON.stringify(o)));
+const dec=s=>JSON.parse(new TextDecoder().decode(fromB64Url(s)));
+async function encodeShareToken(payload){const bytes=new TextEncoder().encode(JSON.stringify(payload));if('CompressionStream'in window){try{const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));const packed=new Uint8Array(await new Response(stream).arrayBuffer());return 'z.'+toB64Url(packed)}catch(e){console.warn('URL compression unavailable; using plain share data.',e)}}return 'b.'+toB64Url(bytes)}
+async function decodeShareToken(token){if(token.startsWith('z.')){if(!('DecompressionStream'in window))throw new Error('このブラウザは圧縮共有URLに対応していません。');const packed=fromB64Url(token.slice(2));const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate'));return JSON.parse(new TextDecoder().decode(new Uint8Array(await new Response(stream).arrayBuffer())))}if(token.startsWith('b.'))return JSON.parse(new TextDecoder().decode(fromB64Url(token.slice(2))));return dec(token)}
 let saveTimer=null;
 let idbPromise=null;
 function openStore(){
@@ -844,6 +848,27 @@ async function deleteSheet(id){
  await persistStored();render();toast('シートを削除しました');
 }
 function saveSheetJSON(sheet){downloadJSON(sheet,`ftn-${safeFileName(sheet.title)}.json`)}
+
+async function compactPortraitForShare(dataUrl){
+ if(!dataUrl||typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))return dataUrl||'';
+ const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('共有用画像を読み込めませんでした'));im.src=dataUrl;});
+ const attempts=[{max:560,q:.48},{max:460,q:.40},{max:380,q:.34},{max:300,q:.29}];
+ for(const a of attempts){
+  const scale=Math.min(1,a.max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
+  const w=Math.max(1,Math.round((img.naturalWidth||img.width)*scale)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*scale));
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
+  if(!ctx)break;ctx.drawImage(img,0,0,w,h);
+  let result='';
+  if(typeof canvas.toBlob==='function'){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',a.q));if(blob)result=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(blob);});}
+  if(!result&&typeof canvas.toDataURL==='function')result=canvas.toDataURL('image/webp',a.q);
+  if(!result)continue;
+  if(result.startsWith('data:image/webp')&&result.length<=58*1024)return result;
+  if(a===attempts[attempts.length-1])return result;
+ }
+ // Older browsers without canvas WebP export: keep the existing optimized data URL.
+ return dataUrl;
+}
+
 async function uploadPortrait(index,file){
  if(!file)return;if(!file.type.startsWith('image/')){toast('画像ファイルを選択してください');return}
  if(file.size>20*1024*1024){toast('画像は20MB以下のファイルを選択してください');return}
@@ -896,9 +921,16 @@ $('#file').onchange=async e=>{
  }catch(x){toast('読み込めませんでした。JSONファイルを確認してください')}
  e.target.value='';
 };
-$('#bShare').onclick=()=>{
- const shared=JSON.parse(JSON.stringify(S));const hasPortraits=(shared.portraits||[]).some(Boolean);shared.portraits=[null,null];
- copy(location.href.split('#')[0]+'#d='+enc({app:'FateTableNightShare',sheet:shared}),hasPortraits?'共有URLをコピーしました（立ち絵画像は含まれません。画像込みはJSON保存を利用してください）':'共有URLをコピーしました');
+$('#bShare').onclick=async()=>{
+ try{
+  await saveNow();
+  const shared=JSON.parse(JSON.stringify(S));let imageCount=0;
+  shared.portraits=await Promise.all((shared.portraits||[]).slice(0,2).map(async p=>{if(!p)return null;const data=portraitData(p);if(!data)return p;imageCount++;return {...(typeof p==='object'?p:{}),data:await compactPortraitForShare(data)}}));
+  const token=await encodeShareToken({app:'FateTableNightShare',sheet:shared});
+  const url=location.href.split('#')[0]+'#d='+token;
+  if(url.length>500000)throw new Error('共有URLが長すぎます。画像を小さくしてから再度お試しください。');
+  await copy(url,imageCount?`立ち絵${imageCount}枚を含む共有URLをコピーしました（共有用に画像を縮小しています）`:'共有URLをコピーしました');
+ }catch(e){console.error(e);toast(e.message||'共有URLを作成できませんでした')}
 };
 $('#bPrint').onclick=()=>window.print();
 $('#bCoco').onclick=()=>{
@@ -931,7 +963,7 @@ $('#bCoco').onclick=()=>{
  const h=location.hash;let openedFromShare=false;
  if(h.startsWith('#d=')){
   try{
-   const decoded=dec(h.slice(3));const raw=decoded?.app==='FateTableNightShare'?decoded.sheet:decoded;
+   const decoded=await decodeShareToken(h.slice(3));const raw=decoded?.app==='FateTableNightShare'?decoded.sheet:decoded;
    const shared=normalizeSheet(raw);shared.id=makeId();shared.title=(shared.title||'共有シート')+'（共有）';shared.createdAt=Date.now();shared.updatedAt=Date.now();
    DB.sheets.push(shared);DB.activeId=shared.id;openedFromShare=true;history.replaceState(null,'',location.pathname+location.search);
   }catch(e){}
