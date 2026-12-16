@@ -146,6 +146,8 @@ td input:not([type=checkbox]){border:0;background:transparent}
 .editor-titlebar button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:4px;cursor:pointer}
 .editor-titlebar .editor-name{font-weight:700;font-size:18px;flex:1;min-width:180px}
 body.readonly #sheet input:not([type=checkbox]),body.readonly #sheet select,body.readonly #sheet textarea{pointer-events:none;opacity:.78}
+.rule-effect{height:6.2em;min-height:6.2em;max-height:15em;overflow-y:auto;resize:vertical;white-space:pre-wrap;cursor:text}
+body.readonly #sheet textarea.rule-effect{pointer-events:auto;opacity:1;cursor:text}
 body.readonly #sheet input[type=checkbox]{pointer-events:none}
 body.readonly .portrait-actions{display:none}
 @media(max-width:760px){.gallery-tools{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr}.sheet-card{grid-template-columns:120px minmax(0,1fr);gap:10px}.sheet-card-cover{height:170px}.portrait-carousel{grid-template-columns:34px minmax(0,1fr) 34px;gap:5px}.portrait-nav{width:32px;height:32px;font-size:23px}.portrait-stage{min-height:350px;height:52vh}.weak-skills-box{grid-template-columns:1fr}.weak-skills-box>h2{grid-column:auto}.np-grid{grid-template-columns:1fr}}
@@ -178,6 +180,7 @@ body.readonly .portrait-actions{display:none}
  <nav class="system-switch-nav" aria-label="システム切り替え"><a href="index.html">全キャラクター一覧</a><a href="fate-another.html">Fate/TRPG another</a><a href="fate-another-type1.html">TypeⅠ</a><a href="fate-another-type3.html">TypeⅢ</a></nav>
  <div class="action-group">
   <button id="bNew">新規作成</button>
+  <button id="bView" hidden>閲覧</button>
   <button id="bEdit" hidden>編集する</button>
   <button id="bDuplicate" hidden>複製</button>
   <button id="bDelete" class="danger" hidden>削除</button>
@@ -270,6 +273,7 @@ const set=(p,v)=>{const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=
 const inp=(p,x='')=>`<input data-k="${p}" value="${esc(g(p)??'')}" ${x}>`;
 const cb=(p,c='')=>`<input type="checkbox" class="${c}" data-k="${p}" ${g(p)?'checked':''}>`;
 const ta=(p,c='')=>`<textarea class="${c}" data-k="${p}">${esc(g(p)??'')}</textarea>`;
+const effectTa=(p,c='')=>`<textarea class="${c} rule-effect" data-k="${p}" readonly aria-label="効果（読み取り専用）">${esc(g(p)??'')}</textarea>`;
 const sel=(p,o)=>`<select data-k="${p}">${o.map(v=>`<option${g(p)===v?' selected':''}>${v}</option>`).join('')}</select>`;
 const fld=(l,h)=>`<div class="f"><span>${l}</span>${h}</div>`;
 
@@ -491,7 +495,7 @@ function renderServant(){
   const o=skillRow(i,c,false),r=o.r,s=o.sk,ro=s?' readonly':'';
   sk+=`<tr><td class="nm">${o.sel}${o.w}${o.nm}</td>
   <td>${inp(o.p+'.type',ro)}</td><td>${inp(o.p+'.cost',ro)}</td><td>${inp(o.p+'.range',ro)}</td>
-  <td>${techSel(o.p,r,s,c)}</td><td>${ta(o.p+'.eff','sm')}</td></tr>`;
+  <td>${techSel(o.p,r,s,c)}</td><td>${effectTa(o.p+'.eff','sm')}</td></tr>`;
  }
  let bd='';S.bonds.forEach((b,i)=>{const p='bonds.'+i+'.';bd+=`<tr><td>${inp(p+'name')}</td><td>${cb(p+'sec')}</td><td>${cb(p+'loc')}</td><td>${cb(p+'n0')}${cb(p+'n1')}${cb(p+'n2')}</td><td>${cb(p+'tn')}</td><td>${cb(p+'bond')}</td><td><select class="bond-sign" data-k="${p}sign" aria-label="${i+1}人目の絆のプラス・マイナス"><option value="+"${b.sign==='+'?' selected':''}>＋</option><option value="-"${b.sign==='-'?' selected':''}>－</option></select></td><td>${inp(p+'pt','inputmode="numeric"')}</td></tr>`});
  const acq=new Set(c.specs.map(s=>s.name));
@@ -509,11 +513,11 @@ function renderServant(){
    ${fld('名称',inp(p+'.name'))}
    ${choice}
    ${fld('指定特技',`<select data-k="${p}.tech"><option value="">${tl.length?'選択':'特技を先に選択'}</option>${tl.map(t=>`<option${r.tech===t?' selected':''}>${t}</option>`).join('')}${r.tech&&!acq.has(r.tech)?`<option selected>${esc(r.tech)}</option>`:''}</select>`)}
-   ${ta(p+'.eff')}</div></section>`;
+   ${effectTa(p+'.eff')}</div></section>`;
  }
  let wk='';
  for(let i=0;i<3;i++){const o=skillRow(i,c,true);
-  wk+=`<div class="pad">${o.sel}${o.w}${o.nm}${ta(o.p+'.eff')}</div>`}
+  wk+=`<div class="pad">${o.sel}${o.w}${o.nm}${effectTa(o.p+'.eff')}</div>`}
  const clsOpts=`<option value=""></option><optgroup label="通常クラス">${R.classes.filter(k=>!k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup><optgroup label="エクストラクラス（GM許可）">${R.classes.filter(k=>k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup>`;
  $('#sheet').innerHTML=`
 <div class="col">
@@ -624,7 +628,7 @@ function setScreenChrome(){
  $('#gallery').hidden=!gallery;$('#sheet').hidden=gallery;$('#editorTitlebar').hidden=gallery;
  document.body.classList.toggle('readonly',!gallery&&VIEW_ONLY);
  const show=(id,v)=>{const e=$('#'+id);if(e)e.hidden=!v};
- show('bNew',!gallery);show('bEdit',!gallery&&VIEW_ONLY);
+ show('bNew',!gallery);show('bView',!gallery&&!VIEW_ONLY);show('bEdit',!gallery&&VIEW_ONLY);
  ['bDuplicate','bDelete','bSave','bShare','bCoco','bPrint'].forEach(id=>show(id,!gallery));
  show('bSaveAll',true);show('bLoad',true);
  if(!gallery){
@@ -674,7 +678,7 @@ function render(){
  if(!DB.sheets.some(x=>x.id===S.id))DB.sheets.push(S);
  root.hidden=false;root.classList.toggle('master-sheet',S.kind==='master');
  if(S.kind==='master')renderMaster();else renderServant();
- if(VIEW_ONLY){root.querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true});root.querySelectorAll('[data-gap]').forEach(e=>e.disabled=true)}
+ if(VIEW_ONLY){root.querySelectorAll('input,select,textarea').forEach(e=>{if(e.classList.contains('rule-effect')){e.disabled=false;e.readOnly=true}else e.disabled=true});root.querySelectorAll('[data-gap]').forEach(e=>e.disabled=true)}
  setScreenChrome();refreshManager();
 }
 function derive(){
@@ -869,7 +873,7 @@ $('#confirmNew').onclick=()=>{const kind=document.querySelector('input[name="new
 $('#newDialog').addEventListener('click',e=>{if(e.target.id==='newDialog')hideNewDialog()});
 $('#sheetTitle').addEventListener('input',e=>{S.title=e.target.value;refreshManager();save()});
 $('#editorBack').onclick=backToGallery;
-$('#bEdit').onclick=()=>{VIEW_ONLY=false;render();window.scrollTo(0,0)};
+$('#bView').onclick=async()=>{await saveNow();VIEW_ONLY=true;render();window.scrollTo(0,0)};$('#bEdit').onclick=()=>{VIEW_ONLY=false;render();window.scrollTo(0,0)};
 $('#bDuplicate').onclick=()=>duplicateSheet(S.id);$('#bDelete').onclick=()=>deleteSheet(S.id);
 $('#bSave').onclick=()=>saveSheetJSON(S);
 $('#bSaveAll').onclick=async()=>{await saveNow();downloadJSON({app:'FateTableNight',version:2,activeId:S.id,sheets:DB.sheets},'ftn-all-sheets.json')};
