@@ -1,0 +1,3725 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fate/TRPG another TypeⅢ キャラクターシート</title>
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #12151c;
+      --bg-panel: #1b202b;
+      --bg-card: #242b3a;
+      --bg-input: #141821;
+      --border: #343d52;
+      --text-main: #eef2f7;
+      --text-muted: #9aa6bc;
+      --accent: #4f8cff;
+      --accent-hover: #699fff;
+      --accent-soft: rgba(79, 140, 255, 0.16);
+      --danger: #e05260;
+      --success: #38b778;
+      --warn: #e5a93c;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(18, 21, 28, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .version-nav { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+    .version-nav a { color:var(--text-main); text-decoration:none; font-size:.82rem; padding:7px 10px; border:1px solid var(--border); border-radius:7px; background:var(--bg-panel); }
+    .version-nav a:hover { border-color:var(--accent); color:#fff; background:var(--accent-soft); }
+
+    button, select, input[type="text"], input[type="number"], textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+    }
+
+    button {
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #2e374a;
+      border-color: #4a5773;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover { background: var(--accent-hover); }
+
+    button.danger {
+      background: rgba(224, 82, 96, 0.15);
+      border-color: var(--danger);
+      color: #ff8c97;
+    }
+
+    button.danger:hover { background: rgba(224, 82, 96, 0.28); }
+
+    button.small { padding: 5px 9px; font-size: 0.8rem; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* 一覧画面 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .role-tabs {
+      display: inline-flex;
+      background: var(--bg-panel);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .role-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 6px;
+    }
+
+    .role-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .char-card {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      min-height: 270px;
+    }
+
+    .char-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      object-position: top;
+      background: #0e1117;
+      display: block;
+    }
+
+    .no-img {
+      width: 100%;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      background: repeating-linear-gradient(
+        -45deg,
+        #171b24,
+        #171b24 10px,
+        #1d222d 10px,
+        #1d222d 20px
+      );
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(18, 21, 28, 0.85);
+      border: 1px solid var(--border);
+    }
+
+    .card-badge.master { color: #7cb4ff; }
+    .card-badge.servant { color: #ff9aa5; }
+
+    .card-del {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      background: rgba(18, 21, 28, 0.82);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--text-muted);
+    }
+
+    .card-del:hover {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .card-bottom {
+      padding: 10px 12px;
+      margin-top: auto;
+      background: var(--bg-card);
+    }
+
+    .card-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-stripe {
+      height: 3px;
+      margin-top: 7px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .add-card {
+      background: rgba(27, 32, 43, 0.55);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .add-card:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* 編集画面 */
+    .editor-top {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .editor-top { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .portrait-box {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .portrait-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+    }
+    .portrait-carousel { display:flex; align-items:center; gap:7px; }
+    .portrait-carousel .portrait-box { flex:1; min-width:0; margin-bottom:10px; }
+    .portrait-nav { flex:0 0 34px; width:34px; height:42px; padding:0; font-size:1.35rem; line-height:1; }
+    .portrait-nav:disabled { opacity:.35; cursor:not-allowed; }
+    .portrait-tools { display:flex; gap:6px; }
+    .portrait-count { color:var(--text-muted); font-size:.78rem; text-align:center; padding:4px 0 8px; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .field, .editor-top > div, .row-2 > *, .stat-card { min-width: 0; }
+    .field input, .field select, .field textarea { width: 100%; max-width: 100%; }
+    .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+    .row-2 input { min-width: 0; width: 100%; }
+    .editor-top { min-width: 0; }
+
+    @media (max-width: 420px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .derived-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .derived-box .k { font-size: 0.75rem; color: var(--text-muted); }
+    .derived-box .v { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+    .derived-box .sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .stat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .stat-name { font-weight: 700; font-size: 0.95rem; }
+
+    .rank-pill {
+      background: var(--accent-soft);
+      color: #8cb8ff;
+      border: 1px solid rgba(79, 140, 255, 0.35);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-total {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .over-cap { color: #ff7b88 !important; font-weight: 700; }
+
+    .skill-adder {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.2fr 0.7fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .skill-adder { grid-template-columns: 1fr 1fr; }
+    }
+
+    .effect-preview {
+      background: var(--bg-input);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .added-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .added-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-title { font-weight: 700; font-size: 0.92rem; }
+    .item-meta { font-size: 0.78rem; color: var(--text-muted); }
+    .item-effect { font-size: 0.82rem; color: #c7d2e6; }
+
+    .btn-remove {
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      background: rgba(224, 82, 96, 0.14);
+      border-color: rgba(224, 82, 96, 0.5);
+      color: #ff949e;
+    }
+
+    .btn-remove:hover { background: var(--danger); color: #fff; }
+
+    .np-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-label input { margin: 0; accent-color: var(--accent); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99;
+      background: #1d2636;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Fate/TRPG another　TypeⅢ</span>
+    </div>
+
+    <nav class="version-nav" aria-label="システム切り替え">
+      <a href="fate-another.html">バージョン選択</a>
+      <a href="fate-another-type1.html">TypeⅠ</a>
+      <a href="index.html">Fate Table Night</a>
+    </nav>
+
+    <div id="galleryActions" class="header-actions">
+      <button class="primary" onclick="openNewCharacter('master')">＋ マスター作成</button>
+      <button class="primary" onclick="openNewCharacter('servant')">＋ サーヴァント作成</button>
+      <button onclick="document.getElementById('importFile').click()">JSON読込</button>
+      <button onclick="exportAllJSON()">全JSON保存</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)">
+    </div>
+
+    <div id="editorActions" class="header-actions hidden">
+      <button onclick="goToGallery()">← 一覧へ戻る</button>
+      <button class="primary" onclick="copyCcfoliaData()">ココフォリア駒コピー</button>
+      <button onclick="exportCurrentJSON()">JSON保存</button>
+      <button onclick="generateShareURL()">共有URLコピー</button>
+      <button class="danger" onclick="deleteCurrentCharacter()">削除</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 一覧画面 -->
+    <section id="galleryView">
+      <div class="toolbar">
+        <div class="role-tabs" id="galleryRoleTabs">
+          <button class="role-tab active" data-role="all" onclick="setRoleFilter('all')">すべて</button>
+          <button class="role-tab" data-role="master" onclick="setRoleFilter('master')">マスター</button>
+          <button class="role-tab" data-role="servant" onclick="setRoleFilter('servant')">サーヴァント</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="sortOrderBtn" class="small" onclick="setSortMode('order')">作成順</button>
+          <button id="sortNameBtn" class="small" onclick="setSortMode('name')">名前順</button>
+        </div>
+      </div>
+      <div id="cardGrid" class="card-grid"></div>
+    </section>
+
+    <!-- 編集画面 -->
+    <section id="editorView" class="hidden">
+      <div class="editor-top">
+        <!-- 左：立ち絵・現在値 -->
+        <div>
+          <div class="panel">
+            <div class="panel-title"><span id="roleBadgeTitle">立ち絵</span></div>
+            <div class="portrait-carousel">
+              <button class="small portrait-nav" id="portraitPrev" aria-label="前の立ち絵" onclick="movePortrait(-1)">‹</button>
+              <div class="portrait-box" id="portraitBox">画像未選択</div>
+              <button class="small portrait-nav" id="portraitNext" aria-label="次の立ち絵" onclick="movePortrait(1)">›</button>
+            </div>
+            <div id="portraitCount" class="portrait-count">0 / 2 枚</div>
+            <input type="file" id="portraitInput" accept="image/*" class="hidden" onchange="onImageSelect(event)">
+            <div class="portrait-tools">
+              <button class="small" style="flex:1;" id="portraitAdd" onclick="document.getElementById('portraitInput').click()">画像を追加</button>
+              <button class="small danger" id="portraitDelete" onclick="deleteCurrentPortrait()">表示中を削除</button>
+            </div>
+            <div class="muted" style="margin-top:6px;">立ち絵は1シートにつき最大2枚。左右の矢印で切り替えられます。</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>現在リソース</span></div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>現在HP</label>
+              <input type="number" id="hpCurrent" oninput="autoSave()">
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>現在ラック</label>
+              <input type="number" id="luckCurrent" oninput="autoSave()">
+            </div>
+
+            <div id="masterResourceBox">
+              <div class="field" style="margin-bottom:10px;">
+                <label>令呪（残数）</label>
+                <input type="number" id="commandSpell" min="0" max="3" oninput="autoSave()">
+              </div>
+              <div class="field">
+                <label>ラック発動力（手動/補正）</label>
+                <input type="number" id="masterLuckDrive" min="0" oninput="autoSave()">
+              </div>
+            </div>
+
+            <div id="servantResourceBox" class="hidden">
+              <div class="field" style="margin-bottom:10px;">
+                <label>ラック配分（幸運のうちラックへ振る値）</label>
+                <input type="number" id="luckAllocation" min="0" oninput="autoSave()">
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label>現在宝具カウンター</label>
+                <input type="number" id="npCounterCurrent" min="0" oninput="autoSave()">
+              </div>
+              <div class="field">
+                <label>魔力の器（算出最大値）</label>
+                <input type="text" id="vesselDisplay" readonly>
+              </div>
+            </div>
+
+            <div class="row-2" style="margin-top:10px;">
+              <div class="field">
+                <label>最大HP</label>
+                <input type="text" id="hpMaxDisplay" readonly>
+              </div>
+              <div class="field">
+                <label>ラック最大値</label>
+                <input type="text" id="luckMaxDisplay" readonly>
+              </div>
+            </div>
+            <div class="field" id="servantDriveRow" style="margin-top:10px;">
+              <label>ラック発動力（算出値）</label>
+              <input type="text" id="luckDriveDisplay" readonly>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：基本情報・自動算出ステータス -->
+        <div>
+          <div class="panel">
+            <div class="panel-title"><span>基本情報</span></div>
+            <div class="field-grid">
+              <div class="field">
+                <label>キャラクター名</label>
+                <input type="text" id="charName" placeholder="名前を入力" oninput="autoSave()">
+              </div>
+              <div class="field">
+                <label>プレイヤー名（PL）</label>
+                <input type="text" id="playerName" placeholder="PL名を入力" oninput="autoSave()">
+              </div>
+            </div>
+
+            <!-- マスター専用項目 -->
+            <div id="masterFields" class="field-grid" style="margin-top:12px;">
+              <div class="field">
+                <label>属性（方針・性格）</label>
+                <select id="masterAlignment" onchange="onMasterAlignmentChange()">
+                  <option value="秩序・善">秩序・善</option>
+                  <option value="秩序・中庸">秩序・中庸</option>
+                  <option value="秩序・悪">秩序・悪</option>
+                  <option value="中立・善">中立・善</option>
+                  <option value="中立・中庸">中立・中庸</option>
+                  <option value="中立・悪">中立・悪</option>
+                  <option value="混沌・善">混沌・善</option>
+                  <option value="混沌・中庸">混沌・中庸</option>
+                  <option value="混沌・悪">混沌・悪</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>性別</label>
+                <input type="text" id="masterGender" placeholder="例：男性 / 女性 / 不明" oninput="autoSave()">
+              </div>
+            </div>
+
+            <!-- サーヴァント専用項目 -->
+            <div id="servantFields" class="hidden" style="margin-top:12px;">
+              <div class="field-grid">
+                <div class="field">
+                  <label>クラス</label>
+                  <select id="svClass" onchange="onServantClassChange()">
+                    <option value="セイバー">セイバー</option>
+                    <option value="アーチャー">アーチャー</option>
+                    <option value="ランサー">ランサー</option>
+                    <option value="ライダー">ライダー</option>
+                    <option value="キャスター">キャスター</option>
+                    <option value="アサシン">アサシン</option>
+                    <option value="バーサーカー">バーサーカー</option>
+                    <option value="ルーラー">ルーラー</option>
+                    <option value="アヴェンジャー">アヴェンジャー</option>
+                    <option value="アルターエゴ">アルターエゴ</option>
+                    <option value="ムーンキャンサー">ムーンキャンサー</option>
+                    <option value="フォーリナー">フォーリナー</option>
+                    <option value="プリテンダー">プリテンダー</option>
+                    <option value="シールダー">シールダー</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>真名</label>
+                  <input type="text" id="svTrueName" placeholder="真名を入力" oninput="autoSave()">
+                </div>
+                <div class="field">
+                  <label>態度・信念属性</label>
+                  <select id="svPolicyAlign" onchange="autoSave()">
+                    <option value="秩序">秩序</option>
+                    <option value="中立">中立</option>
+                    <option value="混沌">混沌</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>性格・本性属性</label>
+                  <select id="svNatureAlign" onchange="autoSave()">
+                    <option value="善">善</option>
+                    <option value="中庸">中庸</option>
+                    <option value="悪">悪</option>
+                    <option value="狂">狂</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:12px;">
+                <label>英霊属性（複数選択可：2つで+1スロット、3つ以上で+3スロット）</label>
+                <div class="chip-row" id="mythicAttrChips" onchange="autoSave()">
+                  <label class="chip-label"><input type="checkbox" value="英雄">英雄</label>
+                  <label class="chip-label"><input type="checkbox" value="神性">神性</label>
+                  <label class="chip-label"><input type="checkbox" value="怪物">怪物</label>
+                  <label class="chip-label"><input type="checkbox" value="精霊">精霊</label>
+                </div>
+              </div>
+
+              <div class="field-grid" style="margin-top:12px;">
+                <div class="field">
+                  <label>遭遇キーワード</label>
+                  <input type="text" id="kwEncounter" oninput="autoSave()">
+                </div>
+                <div class="field">
+                  <label>真名看破キーワード①</label>
+                  <input type="text" id="kwReveal1" oninput="autoSave()">
+                </div>
+                <div class="field">
+                  <label>真名看破キーワード②</label>
+                  <input type="text" id="kwReveal2" oninput="autoSave()">
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:12px;">
+                <label>プロフィール仕様・制限メモ</label>
+                <input type="text" id="svProfileSpec" placeholder="例：対英雄特効あり、特定条件で能力変動など" oninput="autoSave()">
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>自動算出ステータス・スロット状況</span></div>
+            <div id="summaryCards" class="summary-strip"></div>
+            <div id="statCards" class="stat-cards"></div>
+            <div id="masterSkillBonusPanel" class="panel hidden" style="margin-top:14px; margin-bottom:0;">
+              <div class="panel-title"><span>スキルによる上昇値（マスター）</span><span class="item-meta" id="masterSkillBonusSummary"></span></div>
+              <div class="item-meta" style="margin-bottom:10px;">マスタースキルで得た固定上昇値と、任意能力値へ割り振れるポイントを分けて表示します。割り振りは合計ポイント以内で調整できます。</div>
+              <div id="masterSkillBonusFixed" class="item-meta" style="margin-bottom:10px;"></div>
+              <div id="masterSkillBonusControls" class="field-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- スキル取得パネル -->
+      <div class="panel">
+        <div class="panel-title">
+          <span id="skillPanelTitle">スキル取得</span>
+          <span class="item-meta" id="skillCountInfo"></span>
+        </div>
+
+        <div class="skill-adder">
+          <div class="field">
+            <label>スキル選択</label>
+            <select id="skillPresetSelect" onchange="onSkillPresetChange()"></select>
+          </div>
+          <div class="field">
+            <label>ランク</label>
+            <select id="skillRankSelect"></select>
+          </div>
+          <div class="field">
+            <label>対象・補足指定</label>
+            <input type="text" id="skillOptionInput" placeholder="例：筋力 / 秩序 / 炎">
+          </div>
+          <div class="field">
+            <label>追加枠</label>
+            <input type="number" id="skillExtraSlotInput" value="0" min="0">
+          </div>
+          <button class="primary" onclick="addSelectedSkill()">追加</button>
+        </div>
+
+        <div class="effect-preview" id="skillEffectPreview"></div>
+        <div class="added-list" id="acquiredSkillsList"></div>
+      </div>
+
+      <!-- サーヴァント専用：宝具カウンタースキル＆宝具 -->
+      <div id="servantNpSection" class="hidden">
+        <div class="panel">
+          <div class="panel-title">
+            <span>宝具カウンタースキル（最大5つ）</span>
+            <span class="item-meta" id="counterSkillCount">0/5</span>
+          </div>
+          <div class="row-2" style="margin-bottom:10px;">
+            <div class="field">
+              <label>カウンタースキル選択</label>
+              <select id="counterSkillSelect"></select>
+            </div>
+            <div class="field">
+              <label>スロット追加強化（+1/+2等）</label>
+              <div style="display:flex; gap:8px;">
+                <input type="number" id="counterSkillSlotAdd" value="0" min="0" max="5">
+                <button class="primary" onclick="addCounterSkill()">追加</button>
+              </div>
+            </div>
+          </div>
+          <div class="added-list" id="counterSkillsList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>宝具（ノーブル・ファンタズム）</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="item-meta" id="npSlotsInfo"></span>
+              <button class="primary small" onclick="addNoblePhantasm()">＋ 宝具を追加</button>
+            </div>
+          </div>
+          <div id="npList"></div>
+        </div>
+      </div>
+
+      <!-- 設定・チャットパレット -->
+      <div class="panel">
+        <div class="panel-title"><span>願い事・背景・チャットパレット</span></div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>聖杯への願い事</label>
+          <input type="text" id="wishText" oninput="autoSave()">
+        </div>
+
+        <div id="masterStoryFields" class="row-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label>オープニング</label>
+            <textarea id="openingText" oninput="autoSave()"></textarea>
+          </div>
+          <div class="field">
+            <label>グッドエンド / バッドエンド</label>
+            <textarea id="goodEndText" placeholder="グッドエンド" style="margin-bottom:6px;" oninput="autoSave()"></textarea>
+            <textarea id="badEndText" placeholder="バッドエンド" oninput="autoSave()"></textarea>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>設定・履歴メモ</label>
+          <textarea id="profileMemo" oninput="autoSave()"></textarea>
+        </div>
+
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <label>チャットパレット（自動生成）</label>
+            <button class="small" onclick="copyText('chatPalette')">パレットをコピー</button>
+          </div>
+          <textarea id="chatPalette" rows="8"></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'fate_another_type3_chars_v1';
+    const STATS = ['筋力', '耐久', '敏捷', '魔力', '幸運'];
+
+    // 数値→ランク変換（上限突破EX対応）
+    function numToRank(n) {
+      if (n >= 12) return 'EX';
+      if (n >= 10) return 'A';
+      if (n >= 8) return 'B';
+      if (n >= 6) return 'C';
+      if (n >= 4) return 'D';
+      return 'E';
+    }
+
+    // クラス基礎データ（スキル枠・宝具枠・基礎能力値・クラススキル）
+    const CLASS_DATA = {
+      'セイバー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 6, 耐久: 6, 敏捷: 6, 魔力: 4, 幸運: 4 },
+        classSkills: [
+          { name: '対魔力', rank: 'C' },
+          { name: '騎乗', rank: 'C' }
+        ]
+      },
+      'アーチャー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 4, 耐久: 4, 敏捷: 6, 魔力: 6, 幸運: 6 },
+        classSkills: [
+          { name: '対魔力', rank: 'D' },
+          { name: '単独行動', rank: 'C' }
+        ]
+      },
+      'ランサー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 6, 耐久: 6, 敏捷: 8, 魔力: 4, 幸運: 2 },
+        classSkills: [
+          { name: '対魔力', rank: 'C' }
+        ]
+      },
+      'ライダー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 6, 耐久: 4, 敏捷: 8, 魔力: 4, 幸運: 4 },
+        classSkills: [
+          { name: '対魔力', rank: 'D' },
+          { name: '騎乗', rank: 'A' }
+        ]
+      },
+      'キャスター': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 2, 耐久: 4, 敏捷: 4, 魔力: 8, 幸運: 6 },
+        classSkills: [
+          { name: '陣地作成', rank: 'A' },
+          { name: '魔術', rank: 'A' }
+        ]
+      },
+      'アサシン': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 4, 耐久: 4, 敏捷: 8, 魔力: 4, 幸運: 6 },
+        classSkills: [
+          { name: '気配遮断', rank: 'C' }
+        ]
+      },
+      'バーサーカー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 8, 耐久: 6, 敏捷: 6, 魔力: 4, 幸運: 2 },
+        classSkills: [
+          { name: '狂化', rank: 'E' }
+        ]
+      },
+      'ルーラー': {
+        skillSlot: 12, npSlot: 6,
+        base: { 筋力: 6, 耐久: 6, 敏捷: 6, 魔力: 6, 幸運: 6 },
+        classSkills: [
+          { name: '対魔力', rank: 'A' },
+          { name: '真名看破', rank: 'なし' }
+        ]
+      },
+      'アヴェンジャー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 6, 耐久: 6, 敏捷: 6, 魔力: 6, 幸運: 2 },
+        classSkills: [
+          { name: '復讐者', rank: 'C' },
+          { name: '忘却補正', rank: 'C' }
+        ]
+      },
+      'アルターエゴ': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 6, 耐久: 6, 敏捷: 6, 魔力: 6, 幸運: 4 },
+        classSkills: [
+          { name: '対魔力', rank: 'C' },
+          { name: '狂化', rank: 'E' }
+        ]
+      },
+      'ムーンキャンサー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 4, 耐久: 6, 敏捷: 6, 魔力: 8, 幸運: 4 },
+        classSkills: [
+          { name: '対魔力', rank: 'C' },
+          { name: '陣地作成', rank: 'B' }
+        ]
+      },
+      'フォーリナー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 4, 耐久: 6, 敏捷: 6, 魔力: 8, 幸運: 4 },
+        classSkills: [
+          { name: '領域外の生命', rank: 'なし' }
+        ]
+      },
+      'プリテンダー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 4, 耐久: 4, 敏捷: 6, 魔力: 6, 幸運: 6 },
+        classSkills: [
+          { name: '気配遮断', rank: 'C' }
+        ]
+      },
+      'シールダー': {
+        skillSlot: 10, npSlot: 6,
+        base: { 筋力: 4, 耐久: 8, 敏捷: 4, 魔力: 4, 幸運: 6 },
+        classSkills: [
+          { name: '対魔力', rank: 'C' },
+          { name: '守護騎士', rank: 'C' }
+        ]
+      }
+    };
+
+    // マスタースキル一覧（初期自動所持＋マスタースキル＋ネガティブ）
+    const MASTER_SKILLS = [
+  {
+    "name": "個性",
+    "category": "初期自動所持",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "最初から所持している。任意のステータスに＋１するか、クリティカルとファンブルの修正点数に＋１のボーナスを得る。",
+        "freeStatPoints": 1
+      }
+    },
+    "autoOwn": true
+  },
+  {
+    "name": "秩序",
+    "category": "初期自動所持",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "最初から所持している。自身の方針属性が【秩序】の場合のみ効果を発揮される。【混沌】属性を持たない自身の契約するサーヴァントの【耐久】【幸運】以外の任意の【能力値】ひとつを＋１する。 |"
+      }
+    },
+    "autoOwn": true
+  },
+  {
+    "name": "混沌",
+    "category": "初期自動所持",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "最初から所持している。自身の方針属性が【混沌】の場合のみ効果を発揮される。【秩序】属性を持たない自身の契約するサーヴァントの【魔力の器】＋４。 |"
+      }
+    },
+    "autoOwn": true
+  },
+  {
+    "name": "変装技術",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 1,
+        "effect": "自身は任意の姿でシーンに登場して良い。ただし、このスキルを所持するマスター、〈人間観察〉を持つサーヴァントには自身がこのスキルを所持する事が把握される。 |"
+      }
+    }
+  },
+  {
+    "name": "才能",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 1,
+        "effect": "取得する度に任意の能力ひとつを選択する。選択した能力の最大値を上げる（本ツールでは能力値上限B(8)を優先）。このスキルは、能力毎に別のスキルとして取得でき、〈才能：筋力〉の様に記述する。 |"
+      }
+    },
+    "allowDuplicate": true
+  },
+  {
+    "name": "訓練",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身の【筋力】の能力値に＋１する。",
+        "statAdd": {
+          "筋力": 1
+        }
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身の【筋力】の能力値に＋３する。",
+        "statAdd": {
+          "筋力": 3
+        }
+      },
+      "Ⅲ": {
+        "slot": 3,
+        "effect": "自身の【筋力】の能力値に＋５する。  ",
+        "statAdd": {
+          "筋力": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "頑強",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身の【耐久】の能力値に＋１する。",
+        "statAdd": {
+          "耐久": 1
+        }
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身の【耐久】の能力値に＋３する。",
+        "statAdd": {
+          "耐久": 3
+        }
+      },
+      "Ⅲ": {
+        "slot": 3,
+        "effect": "自身の【耐久】の能力値に＋５する。",
+        "statAdd": {
+          "耐久": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "先制",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身の【敏捷】の能力値に＋１する。",
+        "statAdd": {
+          "敏捷": 1
+        }
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身の【敏捷】の能力値に＋３する。",
+        "statAdd": {
+          "敏捷": 3
+        }
+      },
+      "Ⅲ": {
+        "slot": 3,
+        "effect": "自身の【敏捷】の能力値に＋５する。  ",
+        "statAdd": {
+          "敏捷": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "魔力保持",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身の【魔力】の能力値に＋１する。",
+        "statAdd": {
+          "魔力": 1
+        }
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身の【魔力】の能力値に＋３する。",
+        "statAdd": {
+          "魔力": 3
+        }
+      },
+      "Ⅲ": {
+        "slot": 3,
+        "effect": "自身の【魔力】の能力値に＋５する。     ",
+        "statAdd": {
+          "魔力": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "運命の輪",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身の【幸運】の能力値に＋１する。",
+        "statAdd": {
+          "幸運": 1
+        }
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身の【幸運】の能力値に＋２する。",
+        "statAdd": {
+          "幸運": 2
+        }
+      },
+      "Ⅲ": {
+        "slot": 3,
+        "effect": "自身の【幸運】の能力値に＋３する。",
+        "statAdd": {
+          "幸運": 3
+        }
+      },
+      "Ⅳ": {
+        "slot": 4,
+        "effect": "自身の【幸運】の能力値に＋４する。",
+        "statAdd": {
+          "幸運": 4
+        }
+      }
+    }
+  },
+  {
+    "name": "魔術師",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "自身の【魔力】の能力値に＋２し、自身の契約するサーヴァントのスキルスロットに＋１する。",
+        "statAdd": {
+          "魔力": 2
+        }
+      }
+    }
+  },
+  {
+    "name": "星のくじ引き",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身の【ラック】の最大値に＋２する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身の【ラック】の最大値に＋３する。                              |"
+      }
+    }
+  },
+  {
+    "name": "解放者",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身の【ラック発動力】の最大値に＋２する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身の【ラック発動力】の最大値に＋３する。 |"
+      }
+    }
+  },
+  {
+    "name": "現代魔術",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身が行うダメージ判定以外の［魔術判定］時に発動する。その判定の補正値に＋４する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身が行うダメージ判定以外の［魔術判定］時に発動する。その判定の補正値に＋６する。 |"
+      }
+    }
+  },
+  {
+    "name": "現代武術",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身が行うダメージ判定以外の［物理判定］時に発動する。その判定の補正値に＋４する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身が行うダメージ判定以外の［物理判定］時に発動する。その判定の補正値に＋６する。                              |"
+      }
+    }
+  },
+  {
+    "name": "魔術浸透",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身が行う《魔術攻撃》のダメージ判定直前に発動する。そのダメージに＋６する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身が行う《魔術攻撃》のダメージ判定直前に発動する。そのダメージに＋８する。  |"
+      }
+    }
+  },
+  {
+    "name": "護身武術",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身が行う《物理攻撃》のダメージ判定直前に発動する。そのダメージに＋６する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身が行う《物理攻撃》のダメージ判定直前に発動する。そのダメージに＋８する。                                      |"
+      }
+    }
+  },
+  {
+    "name": "対魔術",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": ""
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身がダメージを受けた時に使用する。自身が受ける《魔術攻撃》のダメージを６点軽減する。 |"
+      }
+    }
+  },
+  {
+    "name": "物理軽減",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": ""
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身がダメージを受けた時に使用する。自身が受ける《物理攻撃》のダメージを６点軽減する。 |"
+      }
+    }
+  },
+  {
+    "name": "疾駆襲術",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身が行う［先手判定］時と［逃走判定］時に発動する。その判定の補正値に＋４する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身が行う［先手判定］時と［逃走判定］時に発動する。その判定の補正値に＋６する。       |"
+      }
+    }
+  },
+  {
+    "name": "暗殺術",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "自身が行うダメージ判定以外の［奇襲判定］時に発動する。その判定の補正値に＋３する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "自身が行うダメージ判定以外の［奇襲判定］時に発動する。その判定の補正値に＋５する。 |"
+      }
+    }
+  },
+  {
+    "name": "龍武",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 2,
+        "effect": "自身が行う移動フェイズ終了時に発動する。コストとして【ＨＰ】を６点まで消費し、このシーン中、《物理攻撃》のダメージに＋『消費したＨＰ』する。 |"
+      }
+    }
+  },
+  {
+    "name": "儀式強化",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 2,
+        "effect": "自身の契約するサーヴァントのスキルスロット＋１。 |"
+      },
+      "Ⅱ": {
+        "slot": 4,
+        "effect": "自身の契約するサーヴァントのスキルスロット＋２。                                      |"
+      }
+    }
+  },
+  {
+    "name": "贄の血",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "移動フェイズ終了時に宣言。自身の最大【ＨＰ】を―１０までの任意の点数減少させる。このシーン中、自身の契約するサーヴァントの行うダメージ判定に＋『減少させた数値の半分(切り捨て)』する。 |"
+      }
+    }
+  },
+  {
+    "name": "起源覚醒者",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 5,
+        "effect": "なんらかの判定が行われる時に発動する。【筋力】【耐久】【敏捷】【魔力】【幸運】の能力値の内、ひとつを選択する。その判定の間、選択した能力の能力値を２倍(上限無視)にする。このスキルを一度使った場合、次のシーンから数えて４シーン後にまた使用可能となる。 |"
+      }
+    }
+  },
+  {
+    "name": "ロングレンジ",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 5,
+        "effect": "自身は隣接する戦闘エリアのキャラクターを行動の対象とする事ができる。ただし、『同一の戦闘エリア内』などの、対象との距離が明記されてる行動は不可。 |"
+      }
+    }
+  },
+  {
+    "name": "チャージャー",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 5,
+        "effect": "自身が後衛に存在する時のみ、メイン行動を消費して発動できる。『前衛』『中衛』『後衛』からひとつ選択する。自身は次の自陣営の行動手番終了時まで、戦闘フェイズ中に存在する全ての選択した『前衛』『中衛』『後衛』の戦闘エリアを自身と同じ戦闘エリアとして扱って良い。 |"
+      }
+    }
+  },
+  {
+    "name": "シューティングマイン",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 4,
+        "effect": "メイン行動を消費して発動できる。戦闘フェイズ中のシーンに存在する戦闘エリアをひとつ選択する。このターン終了時、選択した戦闘エリアに存在するキャラクター全てに５点のダメージを与える。このダメージはあらゆる手段で増加や軽減、減少されない。 |"
+      }
+    }
+  },
+  {
+    "name": "スキルジャミング",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 2,
+        "effect": "戦闘フェイズ中、任意のタイミングで発動する。対象１体が次に行うサーヴァントスキル、または宣言が必要なステータススキルひとつを、そのスキルが発動されたターン中無効にする。あくまで『次に行う』スキルを無効化するものであるため、対象が既に宣言したスキルや常時発動のスキルを無効には出来ない。このスキルは対象が自身と同じエリアに存在しなくても発動できる。 |"
+      }
+    }
+  },
+  {
+    "name": "スキルスタン",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 4,
+        "effect": "戦闘フェイズ中、対象がサーヴァントスキルを発動した直後に使用する。発動された対象のサーヴァントスキルを、このターン中無効にする。このスキルは対象が自身と同じエリアに存在しなくても発動できる。常時発動のスキルは無効に出来ない。 |"
+      }
+    }
+  },
+  {
+    "name": "ヒール",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 3,
+        "effect": "戦闘フェイズ中はメイン行動を消費して味方陣営の対象１体のＨＰを６点回復する、それ以外は任意のタイミングで発動し味方陣営の対象１体のＨＰを９点回復する。このスキルは対象が自身と同じエリアに存在しなくても発動でき、コストとして追加で【ラック】１点を支払う事で回復量に＋３する。 |"
+      }
+    }
+  },
+  {
+    "name": "ディスタブサポート",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 4,
+        "effect": "敵対するキャラクターが《援護》を宣言したときに発動する。対象１体の『援護体勢』を解除する。対象は《援護》以外の行動を選択し直すこと。このスキルは対象が自身と同じエリアに存在しなくても発動できる。 |"
+      }
+    }
+  },
+  {
+    "name": "アゲイン",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 4,
+        "effect": "味方陣営が行った判定直後に発動する。もう１度その判定を行い、任意の結果を採用する(判定者が選択)。このスキルは対象が自身と同じエリアに存在しなくても発動できる。 |"
+      }
+    }
+  },
+  {
+    "name": "ムーブスタック",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "敵対するキャラクターが《移動》を宣言したときに発動する。対象１体の《移動》一回を無効化し、対象はこの行動(サブまたはメイン)の間、《移動》を選択出来なくなる。対象は《移動》以外の行動を選択し直すこと。このスキルは対象が自身と同じエリアに存在しなくても発動できる。 |"
+      }
+    }
+  },
+  {
+    "name": "リィンフォース：物理",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 2,
+        "effect": "［物理攻撃判定］、［物理防御判定］時のいずれかの時に発動する。その《物理攻撃》が終了するまで、味方陣営のサーヴァント一体の【筋力】に＋２される。上限突破可能。このスキルは対象が自身と同じエリアに存在しなくても発動できる。また、このスキルの効果によって一時的な追加【ＨＰ】は取得されない。",
+        "statAdd": {
+          "筋力": 2
+        }
+      }
+    }
+  },
+  {
+    "name": "リィンフォース：魔術",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 2,
+        "effect": "［魔術攻撃判定］、［魔術防御判定］時のいずれかの時に発動する。その《魔術攻撃》が終了するまで、味方陣営のサーヴァント一体の【魔力】に＋２される。上限突破可能。このスキルは対象が自身と同じエリアに存在しなくても発動できる。また、このスキルの効果によって一時的な追加【ＨＰ】は取得されない。",
+        "statAdd": {
+          "魔力": 2
+        }
+      }
+    }
+  },
+  {
+    "name": "デコイアンドスルー",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 5,
+        "effect": "常時発動。自身と契約するサーヴァントが同じシーンに存在する場合、自身は同じ戦闘エリアに敵対するキャラクターが存在していたとしても対抗判定を行わず戦闘エリアの《移動》を行える。 |"
+      }
+    }
+  },
+  {
+    "name": "エリアシールディング",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "戦闘エリア配置時にコストとして【ラック】1点を消費するか、戦闘フェイズ中の自陣営の行動手番時にサブ行動を消費して発動する。自身のキャラクターが現在位置する戦闘エリアに存在する敵味方全てのキャラクターは、別の戦闘エリアから行われる、あらゆる行動の効果を受けない（単体ではなく戦闘エリアそのものを対象とするスキルの効果は受ける）。ただし、このスキルの効果中は自身は戦闘エリアを《移動》出来なくなり、自身がダメージを受けた時にそのダメージが５点増加する。なんらかの効果で移動、あるいは再びサブ行動を消費して宣言する事で、このスキルの効果を解除する。また、このスキルの効果中に、なんらかの効果でこのスキルの効果が消滅した場合、コストとして【ラック】1点を消費する事で即座に再発動できる。 |"
+      }
+    }
+  },
+  {
+    "name": "バレットプルーフ",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 1,
+        "effect": "常時発動。自身は隣の戦闘エリアから数えて２つ以上離れたエリアから自身が受けるダメージを常に６点軽減する。また、自身は隣接したエリアから自身が受けるダメージを常に３点軽減する。 |"
+      },
+      "Ⅱ": {
+        "slot": 2,
+        "effect": "常時発動。自身は隣の戦闘エリアから数えて２つ以上離れたエリアから自身が受けるダメージを常に１２点軽減する。また、自身は隣接したエリアから自身が受けるダメージを常に６点軽減する。 |"
+      },
+      "Ⅲ": {
+        "slot": 3,
+        "effect": "常時発動。自身は隣の戦闘エリアから数えて２つ以上離れたエリアから自身が受けるダメージを常に１８点軽減する。また、自身は隣接したエリアから自身が受けるダメージを常に９点軽減する。 |"
+      }
+    }
+  },
+  {
+    "name": "セットカバー",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "メイン行動を消費して発動する。自身が存在する戦闘エリアに『セットカバー』を設置する。『セットカバー』が設置された戦闘エリアに存在する自陣営は、同一の戦闘エリアではない戦闘エリアから行われる行動によるダメージを常に５点軽減し、《移動》を宣言した場合に行われる判定に＋３する。『セットカバー』が設置された戦闘エリアに存在する自陣営が行う、あるいは設置された戦闘エリアに存在する自陣営に対して行われる《援護》の数値の最大値は－３される。 |"
+      }
+    }
+  },
+  {
+    "name": "オブストラクションシフト",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "メイン行動を消費して発動する。自身が存在する戦闘エリアに『オブストラクションシフト』を設置する。『オブストラクションシフト』に存在する全てのキャラクターは、戦闘エリアから移動する場合、メイン行動とサブ行動の両方を消費しなければ移動できなくなる。この時、メイン行動を消費した《移動》と同じ効果として扱う。また、『オブストラクションシフト』の設置された戦闘エリアでは〈デコイアンドスルー〉の効果が発揮されなくなる。 |"
+      }
+    }
+  },
+  {
+    "name": "サバイバビリティ",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 3,
+        "effect": "常時発動。自身の死亡する【ＨＰ】が０ではなく―１５になる。【ＨＰ】がマイナスのまま次のシーンの終了を迎えると自身は死亡する(なんらかの効果でＨＰ１以上になった場合、死亡は回避される)。 |"
+      },
+      "Ⅱ": {
+        "slot": 4,
+        "effect": "常時発動。自身の死亡する【ＨＰ】が０ではなく―２０になる。【ＨＰ】がマイナスのまま次のシーンの終了を迎えると自身は死亡する(なんらかの効果でＨＰ１以上になった場合、死亡は回避される)。 |"
+      },
+      "Ⅲ": {
+        "slot": 5,
+        "effect": "常時発動。自身の死亡する【ＨＰ】が０ではなく―２５になる。【ＨＰ】がマイナスのまま次のシーンの終了を迎えると自身は死亡する(なんらかの効果でＨＰ１以上になった場合、死亡は回避される)。 |"
+      }
+    }
+  },
+  {
+    "name": "無色の令呪",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 4,
+        "effect": "自身の所持する令呪の効果を、サーヴァントだけではなく自身にも適用できる。 |"
+      }
+    }
+  },
+  {
+    "name": "愉悦",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 1,
+        "effect": "何らかの直接戦闘に影響の無い『ランダム表』を作成し、キャラクター作成時に指定したタイミングで『ランダム表』の効果を適用する。効果はＧＭと要相談。この『ランダム表』は、１ＰＬにつきひとつのみしか作成できず、他の『ランダム表』を作成する効果と組み合わせる事は出来ない。 |"
+      }
+    }
+  },
+  {
+    "name": "短命",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "自身はシナリオ終了時までにＧＭの許可を得た救済手段を見つけなければ、シナリオ終了時に必ず死亡する。また、自身は何らかの直接戦闘に影響の無い『ランダム表』を作成し、キャラクター作成時に指定したタイミングで『ランダム表』の効果を適用しても良い。効果はＧＭと相談すること。この『ランダム表』は、１ＰＬにつきひとつのみしか作成できず、他の『ランダム表』を作成する効果と組み合わせる事は出来ない。 |"
+      }
+    }
+  },
+  {
+    "name": "龍脈",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 6,
+        "effect": "常時発動。取得時にＨＰ回復フィールド、ラック回復フィールド、霊地回復フィールドの３種類のフィールドからひとつの種類を指定する。自身が選択したフィールドに存在する間のみ効果が発揮される。自身の判定に＋１し、自陣営が許可した陣営以外はそのフィールドの効果を行えない。 |"
+      }
+    }
+  },
+  {
+    "name": "得意地形",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "常時発動。取得時に霊地以外のフィールドひとつを指定する。自身がそのフィールドに存在する間、自身の受けるダメージは５点軽減され、[物理攻撃判定][魔術攻撃判定]に＋４する。このスキルは、フィールド毎に別のスキルとして取得でき、スキル名を〈得意地形：繁華街〉の様に記述する。 |"
+      }
+    },
+    "allowDuplicate": true
+  },
+  {
+    "name": "サボチュアーアタック",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 4,
+        "effect": "移動フェイズ終了時、自身のいるフィールドと隣接するフィールドをひとつ(自身の存在するフィールドは不可)選択する。そのフィールドにキャラクターが存在した場合、自身は【ラック】１点を消費して『【敏捷】＋【幸運】＋１０（最大２４）』点のダメージをそのフィールドに存在するキャラクターに与える。キャラクターが複数存在した場合、ダメージをキャラクターの数だけ均等に割った数値(切り上げ)を各キャラクターに適用する。このダメージは、例外的に【ラック】で減少できるとする。また、対象となったフィールドはそのシーン中、フィールド効果による【ＨＰ】と【ラック】の回復が発揮されなくなる。このスキルの効果が同じフィールドに重なった場合、最大の数値のダメージのみを適用する事。 |"
+      }
+    }
+  },
+  {
+    "name": "精密行動",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "Ⅰ": {
+        "slot": 2,
+        "effect": "自身がなんらかの判定を行う直前に使用する。通常通り２Ｄ８の判定を行い、その判定がファンブルで無かった場合、出目を『９』として扱う。この時、クリティカルは発生しない。 |"
+      },
+      "Ⅱ": {
+        "slot": 3,
+        "effect": "自身がなんらかの判定を行う直前に使用する。通常通り２Ｄ８の判定を行い、その判定がファンブルで無かった場合、出目を『１０』として扱う。この時、クリティカルは発生しない。 |"
+      }
+    }
+  },
+  {
+    "name": "不幸中の幸い",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 1,
+        "effect": "自陣営のキャラクターがファンブルを出した時に発動する。そのファンブルを打ち消し普通の出目として扱う。このスキルは対象が自身と同じエリアに存在しなくても発動できる。また、自身は〈不幸〉を自動的に取得する。 |"
+      }
+    }
+  },
+  {
+    "name": "不幸",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "〈不幸中の幸い〉を取得した場合に自動的に取得する。このスキルを所持するキャラクターは判定時、２回判定を行い、必ず結果の悪い方を採用する。また、自身はクリティカルが発生しなくなる。 |"
+      }
+    }
+  },
+  {
+    "name": "底力",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 6,
+        "effect": "自身の【ＨＰ】が５以下になった時に効果が発揮される。自身の受けるダメージを２０点軽減し、全ての判定に＋１する。【ＨＰ】が６以上になれば効果は解除される。 |"
+      }
+    }
+  },
+  {
+    "name": "起死回生",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "dynamicSlot": "scene1Skills",
+        "effect": "このスキルの消費スロットは自身の所持する『制限：１シーン１回』のスキルの数と同じ数値となる。自身の【ＨＰ】が５以下になった時、自身の所持する『制限：１シーン１回』のスキルの使用制限を『制限：１シーン２回』に変更する。【ＨＰ】が６以上になれば効果は解除される。 |"
+      }
+    }
+  },
+  {
+    "name": "霊告令呪",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "drainAllSlots": true,
+        "effect": "保有するスキルスロットの最大値まで全てを消費して取得する。自身の契約するサーヴァントが既に脱落し、他に契約しているサーヴァントがいない間のみ発動できる。任意のタイミングで令呪１画を消費する。このシーン中、自身のキャラデータを、脱落した自身の契約していたサーヴァントの作成時のデータと同じ物に変更し、自身は自身が契約したサーヴァントとしても扱われる。【ＨＰ】【ラック】【魔力の器】【宝具カウンター】、さらにシナリオ回数制限のあるスキルは、スキル発動可能となったタイミングから、サーヴァントとマスター、それぞれのデータで個別に管理を開始する事 |"
+      }
+    }
+  },
+  {
+    "name": "狂化制御",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "自身は、自身が契約してかつ同じシーンに存在するサーヴァントが所持するスキル〈狂化〉の効果を常に発動していない状態として扱う（〈狂化〉の効果を打ち消す）。その場合、〈狂化〉が適用されない状態の【ＨＰ】の最大値となり現在の【ＨＰ】が失われる。また、このスキルによって非発動状態となった〈狂化〉は任意のタイミングで発動状態にして良い。〈狂化〉を発動した場合、失われた分の【ＨＰ】を再び現在の【ＨＰ】に上乗せする。ただし、その場合次のシーン開始時まで〈狂化〉をこのスキルで非発動状態に出来なくなる。 |"
+      }
+    }
+  },
+  {
+    "name": "巻き込まれ体質",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 2,
+        "effect": "常時発動。自身の【ＨＰ】最大値に＋８する。ＰＬはクリティカルとファンブルの修正点数が３以下の場合、４点まで修正できる様になる。また、自身の行う《物理攻撃》《魔術攻撃》のダメージ以外の判定に―２され、自身の与えるダメージに―３、自身が《物理攻撃》《魔術攻撃》で受けるダメージに＋３する。 |"
+      }
+    }
+  },
+  {
+    "name": "イチかバチか",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 4,
+        "effect": "なんらかの判定の時に使用する。自身が行うその判定の間、クリティカル値を『２、７、９、１６』にし、それ以外がファンブル値になる。この時、振り直しは可能だが、判定で行われたダイスの出目を変更する事は出来ない。 |"
+      }
+    }
+  },
+  {
+    "name": "日常生活",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 5,
+        "effect": "判定直後に使用する。シーン内のキャラクターの達成値にプラスマイナス４点する（ＰＬが選択）。このスキルは対象が自身と同じエリアに存在しなくても発動できる。自身は日常生活に通じている。 |"
+      }
+    }
+  },
+  {
+    "name": "勇猛果敢",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 6,
+        "effect": "サブ行動を消費して発動する。次の自陣営の行動手番が来るまで、自身が同じ戦闘エリアの対象に与えるダメージ判定に＋『５×経過ターン』し、自身を対象とした行動によるダメージを２倍にする（《庇う》などで移し替えたダメージも２倍となる）。また、効果中は自身はステータスと判定に補正を加えるマイナスな効果(ＧＭが裁定)を受けない。ただし、ダメージやコスト、弱点系ステータススキルを含む常時効果は無効化の対象にはならない。 |"
+      }
+    }
+  },
+  {
+    "name": "運命存在",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 2,
+        "effect": "自身の【幸運】がＢ(８)なければ発動できない。コストとして自身の全ての能力値をＥ(１)にして宣言する。特殊型宝具スキル〈小さな奇跡〉を自身が使用する。効果はＧＭと相談すること。このスキルの発動は、あらゆる効果で無効化されず、必ず発動する（発動された効果を〈小さな奇跡〉などで打ち消す事は出来る）。 |"
+      }
+    }
+  },
+  {
+    "name": "ポーカーフェイス",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 1,
+        "effect": "自身は、サーヴァントスキル〈人間観察〉を無効化する。 |"
+      }
+    }
+  },
+  {
+    "name": "知識の宝庫",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "自身は、同じ対象に対して１シーンに２回《真名看破》を宣言しても良い。ただし、２回行う場合は２回とも必ず相手の真名を宣言し、【幸運】を使用する《真名看破》を行ってはいけない。 |"
+      }
+    }
+  },
+  {
+    "name": "ホムンクルス",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "任意の能力値に２点を振り分ける。《物理攻撃》か《魔術攻撃》のどちらかを選択する。選択した行動でダメージを受けた場合、追加で〔２Ｄ６〕点のダメージを受ける。また、自身は【耐久】の最大値がＣ(６)となり、《物理攻撃》を選択していた場合は【筋力】の最大値がＥ(２)に、《魔術攻撃》を選択していた場合は【魔力】の最大値がＥ(２)となる。この最大値は、あらゆる効果で上限突破しない",
+        "freeStatPoints": 2
+      }
+    }
+  },
+  {
+    "name": "召喚干渉",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 3,
+        "effect": "コストとして令呪を２画消費する（このコストはシナリオ開始時に適用される）。エクストラクラスではない自身の契約するサーヴァントの作成時に『【最大ＨＰ】＋１５』『最大【ラック】＋３』『【ラック発動力】＋３』『初期宝具カウンタ－＋１２』『【魔力の器】＋１２』『スキル〈限界突破〉を２つ取得』『[攻撃判定]常に＋２』の効果のうちからひとつを選び、そのサーヴァントに選択した効果を与える。 |"
+      }
+    }
+  },
+  {
+    "name": "運命の天秤",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 2,
+        "effect": "常時発動。クリティカルとファンブルを決定後、決定されたクリティカル値の数以下の数値を宣言する。クリティカル値の中から宣言した数だけ値を選択する。その後、決定されたファンブル値の中から宣言した数だけ値を選択する。選択されたクリティカル値とファンブル値は、シナリオ中通常の出目として扱い、クリティカルもファンブルも発生しなくなる。 |"
+      }
+    }
+  },
+  {
+    "name": "弱点（ダメージ増加）",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "常時発動。取得する時に任意の【属性】【英霊属性】、【性別】、スキル、《物理攻撃》《魔術攻撃》《奇襲攻撃》、または任意の事柄を選択する(複数選択可能)。『３、６、１０』から数値を選択する(複数選択可能)。選択した属性を所持、またはスキルを使用してきた相手からのダメージに＋『選択した数値』される。このスキルは複数取得でき、〈弱点：怪物〉の様に記述する。 |"
+      }
+    },
+    "allowDuplicate": true
+  },
+  {
+    "name": "弱点（判定減少）",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "常時発動。取得する時に任意の【属性】【英霊属性】、【性別】、スキル、《物理攻撃》《魔術攻撃》《奇襲攻撃》、または任意の事柄を選択する(複数選択可能)。『１、２、３』から数値を選択する(複数選択可能)。選択した属性を所持、またはスキル使用してきた相手との判定に－『選択した数値』される。このスキルは複数取得でき、〈弱点：怪物〉の様に記述する。 |"
+      }
+    },
+    "allowDuplicate": true
+  },
+  {
+    "name": "トラウマ",
+    "category": "マスタースキル",
+    "isStatusSkill": true,
+    "ranks": {
+      "なし": {
+        "slot": 0,
+        "effect": "常時発動。取得する時に任意の条件を選択する(複数選択可能)。『１、２、３』から数値を選択する(複数選択可能)。選択した条件の相手、またはスキルを使用された時の判定に－『選択した数値』される。このスキルは複数取得でき、〈トラウマ：呪運〉の様に記述する。 |"
+      }
+    },
+    "allowDuplicate": true
+  },
+  // 属性専用マスタースキル（マスターの属性に応じて取得候補を制限）
+  { name: '異端者', category: '属性専用マスタースキル', isStatusSkill: false, requiredAlignment: ['秩序', '混沌'], ranks: { 'なし': { slot: 2, effect: '【秩序】または【混沌】属性の場合のみ取得可能。自身は【秩序】属性でも【混沌】属性と、【混沌】属性でも【秩序】属性と【同盟】状態になれる。ただし、【中立】属性とは【同盟】状態になれなくなる。' } } },
+  { name: '秩序の凡人', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '秩序', ranks: { 'なし': { slot: 2, effect: '自身が【秩序】属性の場合のみ取得可能。全スキル取得後、能力値がD(3)以下ならD(4)へ、B(7)以上ならC(6)へ調整する。能力値の最低値はD(4)、最大値はC(6)。あらゆる効果で最低値がD未満にならない。ステータスを再計算する。' } } },
+  { name: '秩序の押し付け', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '秩序', ranks: { 'なし': { slot: 2, effect: '自身が【秩序】属性の場合のみ取得可能。制限：シナリオ2回。シーン内のいずれかのキャラクターの全効果適用後の判定終了直後に使用。その判定の5以下のダイス出目を6に、13以上を12に変更し、対象の達成値を再計算する。' } } },
+  { name: '混沌の天災', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '混沌', ranks: { 'なし': { slot: 2, effect: '自身が【混沌】属性の場合のみ取得可能。クリティカルとファンブルをそれぞれ追加で1つずつ決定する。クリティカル値・ファンブル値を修正できない。' } } },
+  { name: '混沌の振る舞い', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '混沌', ranks: { 'なし': { slot: 2, effect: '自身が【混沌】属性の場合のみ取得可能。制限：シナリオ2回。シーン内のいずれかのキャラクターの判定直後に使用し、その判定を振り直させる。振り直し後の達成値を必ず採用する。' } } },
+  { name: '中立の達者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '中立', ranks: { 'なし': { slot: 2, effect: '自身が【中立】属性の場合のみ取得可能。【ラック】の効果に「判定直後に使用。ダイス出目を±1する。ファンブル時は使用不可」を追加する。' } } },
+  { name: '中立の裁定', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '中立', ranks: { 'なし': { slot: 2, effect: '自身が【中立】属性の場合のみ取得可能。制限：シナリオ2回。シーン内のいずれかのキャラクターの判定直後に使用。クリティカルまたはファンブルが出ていた場合、そのクリティカル／ファンブルを打ち消し通常の出目として扱う。' } } },
+  { name: '聖戦なす者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '秩序・善', ranks: { 'なし': { slot: 2, effect: '自身が【秩序・善】属性の場合のみ取得可能。判定直前に、その判定へ+1するか選択できる。使用した判定ではクリティカルは発生しない。元々クリティカルが発生しない判定には使用不可。' } } },
+  { name: '恩恵なす者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '中立・善', ranks: { 'なし': { slot: 2, effect: '自身が【中立・善】属性の場合のみ取得可能。自身の【ラック】の効果を味方陣営のキャラクターにも適用できる。' } } },
+  { name: '至福の者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '混沌・善', ranks: { 'なし': { slot: 2, effect: '自身が【混沌・善】属性の場合のみ取得可能。戦闘フェイズ開始前にラック2点を消費して宣言。自陣営の決闘参加可能キャラクター1体ごとに、敵陣営の決闘参加可能キャラクター1体以上を割り当て強制的に決闘状態にする。敵側対象全員が各ラック1点を消費すれば拒否可能。対象の決闘が終了した場合、生存者はこのスキルで発生中の別の決闘に参戦可能。' } } },
+  { name: '規律ある者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '秩序・中庸', ranks: { 'なし': { slot: 2, effect: '自身が【秩序・中庸】属性の場合のみ取得可能。自身のいるシーンで奇襲攻撃が行われた場合、ラック1点またはHP5点を消費して強制中止できる。奇襲を行う対象はラック1点を消費してこの効果を無効化できる。' } } },
+  { name: '選ばざる者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '中立・中庸', ranks: { 'なし': { slot: 2, effect: '自身が【中立・中庸】属性の場合のみ取得可能。同盟不可。シーン内の任意の陣営をいつでも味方陣営として扱える。ラック3点を消費すると同じフィールド内の全陣営の同盟を解除し、そのシーン終了まで再同盟を禁止できる。' } } },
+  { name: '自由なる者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '混沌・中庸', ranks: { 'なし': { slot: 2, effect: '自身が【混沌・中庸】属性の場合のみ取得可能。シーン内に自身以外の味方陣営が存在しない場合、あらゆる判定を最も高い能力値で行える。' } } },
+  { name: '悪逆の如き者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '秩序・悪', ranks: { 'なし': { slot: 2, effect: '自身が【秩序・悪】属性の場合のみ取得可能。制限：1シーン1回。自身と相手1人の対抗判定の達成値比較直後に使用。自身のダイス出目を相手と同じ値に変更し、達成値を再比較する。変更後の出目がクリティカル値／ファンブル値なら発動する。' } } },
+  { name: '罪なす者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '中立・悪', ranks: { 'なし': { slot: 2, effect: '自身が【中立・悪】属性の場合のみ取得可能。死亡するダメージを受けた際、ラック1点を消費して同じ戦闘エリアの味方陣営キャラクター1人にそのダメージを移し替えられる。' } } },
+  { name: '破壊する者', category: '属性専用マスタースキル', isStatusSkill: true, requiredAlignment: '混沌・悪', ranks: { 'なし': { slot: 2, effect: '自身が【混沌・悪】属性の場合のみ取得可能。遭遇フェイズ開始直前、ラック1点とラック最大値1点を減らしてシーン参加を拒否できる。その場合、遭遇していない扱いとなりフィールド効果も使用できない。フィールドでラックを回復する効果を使うと最大値は元に戻る。' } } },
+];
+
+    // サーヴァントスキル（ステータススキル＋サーヴァントスキル全9系統）
+const SERVANT_SKILLS = [
+  // ステータススキル：能力値系
+  { name: '限界突破', category: 'ステータススキル（能力値系）', isStatusSkill: true, allowDuplicate: true, ranks: { 'なし': { slot: 1, capEx: true, effect: '取得ごとに任意能力1つを選択し、最大値をEX(12)にする（例：限界突破：筋力）。' } } },
+  { name: '剛力', category: 'ステータススキル（能力値系）', isStatusSkill: true, ranks: {
+    'E': { slot: 1, statAdd: { 筋力: 1 }, effect: '【筋力】+1。' },
+    'D': { slot: 2, statAdd: { 筋力: 2 }, effect: '【筋力】+2。' },
+    'C': { slot: 3, statAdd: { 筋力: 3 }, effect: '【筋力】+3。' },
+    'B': { slot: 4, statAdd: { 筋力: 4 }, effect: '【筋力】+4。' },
+    'A': { slot: 5, statAdd: { 筋力: 5 }, effect: '【筋力】+5。' },
+    'EX': { slot: 6, statAdd: { 筋力: 6 }, effect: '【筋力】+6。' }
+  }},
+  { name: '頑健', category: 'ステータススキル（能力値系）', isStatusSkill: true, ranks: {
+    'E': { slot: 1, statAdd: { 耐久: 1 }, effect: '【耐久】+1。' },
+    'D': { slot: 2, statAdd: { 耐久: 2 }, effect: '【耐久】+2。' },
+    'C': { slot: 3, statAdd: { 耐久: 3 }, effect: '【耐久】+3。' },
+    'B': { slot: 4, statAdd: { 耐久: 4 }, effect: '【耐久】+4。' },
+    'A': { slot: 5, statAdd: { 耐久: 5 }, effect: '【耐久】+5。' },
+    'EX': { slot: 6, statAdd: { 耐久: 6 }, effect: '【耐久】+6。' }
+  }},
+  { name: '俊敏', category: 'ステータススキル（能力値系）', isStatusSkill: true, ranks: {
+    'E': { slot: 1, statAdd: { 敏捷: 1 }, effect: '【敏捷】+1。' },
+    'D': { slot: 2, statAdd: { 敏捷: 2 }, effect: '【敏捷】+2。' },
+    'C': { slot: 3, statAdd: { 敏捷: 3 }, effect: '【敏捷】+3。' },
+    'B': { slot: 4, statAdd: { 敏捷: 4 }, effect: '【敏捷】+4。' },
+    'A': { slot: 5, statAdd: { 敏捷: 5 }, effect: '【敏捷】+5。' },
+    'EX': { slot: 6, statAdd: { 敏捷: 6 }, effect: '【敏捷】+6。' }
+  }},
+  { name: '魔炉', category: 'ステータススキル（能力値系）', isStatusSkill: true, ranks: {
+    'E': { slot: 1, statAdd: { 魔力: 1 }, effect: '【魔力】+1。' },
+    'D': { slot: 2, statAdd: { 魔力: 2 }, effect: '【魔力】+2。' },
+    'C': { slot: 3, statAdd: { 魔力: 3 }, effect: '【魔力】+3。' },
+    'B': { slot: 4, statAdd: { 魔力: 4 }, effect: '【魔力】+4。' },
+    'A': { slot: 5, statAdd: { 魔力: 5 }, effect: '【魔力】+5。' },
+    'EX': { slot: 6, statAdd: { 魔力: 6 }, effect: '【魔力】+6。' }
+  }},
+  { name: '運命の環', category: 'ステータススキル（能力値系）', isStatusSkill: true, ranks: {
+    'E': { slot: 1, statAdd: { 幸運: 1 }, effect: '【幸運】+1。' },
+    'D': { slot: 2, statAdd: { 幸運: 2 }, effect: '【幸運】+2。' },
+    'C': { slot: 3, statAdd: { 幸運: 3 }, effect: '【幸運】+3。' },
+    'B': { slot: 4, statAdd: { 幸運: 4 }, effect: '【幸運】+4。' },
+    'A': { slot: 5, statAdd: { 幸運: 5 }, effect: '【幸運】+5。' },
+    'EX': { slot: 6, statAdd: { 幸運: 6 }, effect: '【幸運】+6。' }
+  }},
+  { name: '特殊体', category: 'ステータススキル（能力値系）', isStatusSkill: true, ranks: {
+    'E': { slot: 1, effect: '任意能力3点減少し、他任意能力に2点振り分け。' },
+    'D': { slot: 2, effect: '任意能力4点減少し、他任意能力に3点振り分け。' },
+    'C': { slot: 3, effect: '任意能力5点減少し、他任意能力に4点振り分け。' },
+    'B': { slot: 4, effect: '任意能力6点減少し、他任意能力に5点振り分け。' },
+    'A': { slot: 5, effect: '任意能力7点減少し、他任意能力に6点振り分け。' },
+    'EX': { slot: 6, effect: '任意能力8点減少し、他任意能力に7点振り分け。' }
+  }},
+  { name: '無辜の怪物', category: 'ステータススキル（能力値系）', isStatusSkill: true, ranks: { 'なし': { slot: 2, statAdd: { 幸運: -3 }, effect: '幸運C以上条件。【幸運】-3、任意能力に5点振り分け。【怪物】属性を強制取得。' } } },
+  { name: 'プラス補正', category: 'ステータススキル（能力値系）', isStatusSkill: true, allowDuplicate: true, ranks: {
+    'B': { slot: 4, effect: '1シナリオ1回。EX以外能力1つ選択し判定時2倍（上限無視）。表記「C+」等。' },
+    'A': { slot: 6, effect: '1シナリオ1回。EX以外能力1つ選択し判定時3倍（上限無視）。表記「C++」等。' }
+  }},
+  { name: 'マイナス補正', category: 'ステータススキル（能力値系）', isStatusSkill: true, allowDuplicate: true, ranks: { 'なし': { slot: 1, effect: 'EX以外能力1つ選択（プラス補正と同能力不可）。該当判定+1、クリティカルがファンブル化。' } } },
+  { name: '英霊補正', category: 'ステータススキル（能力値系）', isStatusSkill: true, ranks: { 'なし': { slot: 0, effect: '作成時、任意能力を任意の数だけ減少させる。' } } },
+
+  // ステータススキル：特性系
+  { name: '知名度補正', category: 'ステータススキル（特性系）', isStatusSkill: true, ranks: {
+    'C': { slot: 2, effect: '常時。【看破キーワード】を4つ設定。' },
+    'B': { slot: 1, effect: '常時。【看破キーワード】を3つ設定。' },
+    'A': { slot: 0, effect: '常時。真名看破成功時、任意能力2つ+1＆選択条件相手への被ダメ+5または判定-1。' },
+    'EX': { slot: 0, effect: '常時。真名看破成功時、任意能力2つ+2＆選択条件相手への被ダメ+10または判定-2。' }
+  }},
+  { name: '高名の英霊', category: 'ステータススキル（特性系）', isStatusSkill: true, ranks: { 'なし': { slot: 0, effect: '〈知名度補正〉前提。シナリオ開始時に真名看破成功状態となり全データ公開・知名度補正適用。' } } },
+  { name: 'デミ・サーヴァント', category: 'ステータススキル（特性系）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '常時。〈単独行動〉所持扱い。宝具1つ制限・霊体化不可・シナリオ終了後も現世残存。' } } },
+  { name: 'クラススキルランクダウン', category: 'ステータススキル（特性系）', isStatusSkill: true, ranks: { 'なし': { slot: 0, effect: '作成時、クラススキルランクをダウンまたは消失（〈スキル損失〉化、枠・スロット増減なし）。' } } },
+  { name: '燃え尽きる霊基', category: 'ステータススキル（特性系）', isStatusSkill: true, ranks: { 'なし': { slot: 0, vesselAdd: -1, effect: '常時・解除不可。全判定+2。1シーン終了ごとに最大HP-6、魔力の器最大値-1。' } } },
+  { name: '変装変化', category: 'ステータススキル（特性系）', isStatusSkill: true, ranks: { 'なし': { slot: 1, effect: '任意の姿でシーンに登場可。' } } },
+  { name: '愉悦', category: 'ステータススキル（特性系）', isStatusSkill: true, ranks: { 'なし': { slot: 1, effect: '戦闘外ランダム表を1PL1つ作成し指定タイミングで適用（GM要相談）。' } } },
+  { name: 'ステータス観察', category: 'ステータススキル（特性系）', isStatusSkill: true, ranks: { 'なし': { slot: 1, effect: '常時。視認したサーヴァントのクラス・属性・英霊属性・性別・HP・ラック・魔力の器・宝具カウンター・能力値開示を要求可。' } } },
+
+  // ステータススキル：属性専用
+  { name: '秩序の凡人', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【秩序】専用。能力値最低D(4)・最大B(8)に調整。' } } },
+  { name: '混沌の天災', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【混沌】専用。クリティカル・ファンブルを各+1追加（修正不可）。' } } },
+  { name: '中立の達者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【中立】専用。ラック効果に「判定直後ダイス出目±1（ファンブル時不可）」追加。' } } },
+  { name: '意思なき殺戮', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【狂】専用。25点以上ダメで死亡HP+10効果付与。クリティカル値がファンブル化。' } } },
+  { name: '思考なき人形', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【狂】専用。同シーンにマスター不在で行動不能。魅了・風乙女の呪歌無効、狂化防御ペナなし。' } } },
+  { name: '理性なき狂人', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【狂】専用。防御型宝具不可・防御判定自動失敗、対象ランダム選択。' } } },
+  { name: '聖戦なす者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【秩序・善】専用。判定直前+1選択可（クリティカル発生なし）。' } } },
+  { name: '恩恵なす者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【中立・善】専用。自身のラック効果を味方陣営にも適用可。' } } },
+  { name: '至福の者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【混沌・善】専用。戦闘開始前ラック2消費で強制決闘宣言可。' } } },
+  { name: '規律ある者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【秩序・中庸】専用。シーン内奇襲攻撃をラック1またはHP5消費で中止可。' } } },
+  { name: '選ばざる者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【中立・中庸】専用。同盟不可、任意陣営を味方扱い可、ラック3で同盟解除。' } } },
+  { name: '自由なる者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【混沌・中庸】専用。シーン内味方が自身のみなら全判定を最高能力値で実行可。' } } },
+  { name: '悪逆の如き者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【秩序・悪】専用。1シーン1回。対抗判定達成値比較直後、自ダイス出目を相手と同じに変更。' } } },
+  { name: '罪なす者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【中立・悪】専用。死亡ダメ時、ラック1消費で同エリア味方1人にダメ移し替え可。' } } },
+  { name: '破壊する者', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 2, effect: '【混沌・悪】専用。遭遇開始直前、ラック1＆最大ラック-1で参加拒否可。' } } },
+  { name: '全たる英霊', category: 'ステータススキル（属性専用）', isStatusSkill: true, ranks: { 'なし': { slot: 0, effect: '4英霊属性全所持時のみ。他サーヴァント真名看破成功ごとに相手知名度補正分の能力ボーナス獲得。' } } },
+
+  // サーヴァントスキル：能力値操作系
+  { name: '黄金律', category: '能力値操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, luckMaxAdd: 2, effect: '【ラック】最大値+2。' },
+    'B': { slot: 2, luckMaxAdd: 3, effect: '【ラック】最大値+3。' },
+    'A': { slot: 3, luckMaxAdd: 4, effect: '【ラック】最大値+4。' },
+    'EX': { slot: 4, luckMaxAdd: 5, effect: '【ラック】最大値+5。' }
+  }},
+  { name: '奇蹟', category: '能力値操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, luckDriveAdd: 2, effect: '【ラック発動力】+2。' },
+    'B': { slot: 2, luckDriveAdd: 3, effect: '【ラック発動力】+3。' },
+    'A': { slot: 3, luckDriveAdd: 4, effect: '【ラック発動力】+4。' },
+    'EX': { slot: 4, luckDriveAdd: 5, effect: '【ラック発動力】+5。' }
+  }},
+  { name: '精霊の加護', category: '能力値操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 3, statAdd: { 幸運: 1 }, luckMaxAdd: 1, luckDriveAdd: 1, effect: '【幸運】+1、【ラック】最大値+1、【ラック発動力】+1。' },
+    'B': { slot: 5, statAdd: { 幸運: 2 }, luckMaxAdd: 2, luckDriveAdd: 2, effect: '【幸運】+2、【ラック】最大値+2、【ラック発動力】+2。' },
+    'A': { slot: 7, statAdd: { 幸運: 3 }, luckMaxAdd: 3, luckDriveAdd: 3, effect: '【幸運】+3、【ラック】最大値+3、【ラック発動力】+3。' }
+  }},
+  { name: '一意専心', category: '能力値操作系', isStatusSkill: false, ranks: { 'なし': { slot: 3, luckDriveAdd: 1, effect: '【ラック発動力】+1。クリティカル時「判定値+出目+15」（振り足しなし）。' } } },
+  { name: '技量安定', category: '能力値操作系', isStatusSkill: false, ranks: { 'なし': { slot: 3, vesselAdd: 2, effect: '【魔力の器】+2。クリティカル値によるクリティカル時「判定値+出目+クリティカル回数×10」。' } } },
+  { name: '悪運', category: '能力値操作系', isStatusSkill: false, ranks: { 'なし': { slot: 3, vesselAdd: 2, effect: '【魔力の器】+2。ファンブル時達成値「判定値-5」。' } } },
+  { name: '魔力の大器', category: '能力値操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, vesselAdd: 6, effect: '【魔力の器】+6。' },
+    'B': { slot: 2, vesselAdd: 12, effect: '【魔力の器】+12。' },
+    'A': { slot: 3, vesselAdd: 20, effect: '【魔力の器】+20。' }
+  }},
+  { name: '技能変化', category: '能力値操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: '移動終了時、幸運以外任意能力2点を他能力2点へ変更（HP連動増減・魔力の器不変）。' },
+    'B': { slot: 3, effect: '移動終了時、幸運以外任意能力3点を他能力3点へ変更。' },
+    'A': { slot: 4, effect: '移動終了時、幸運以外任意能力4点を他能力4点へ変更。' }
+  }},
+  { name: '怪力', category: '能力値操作系', isStatusSkill: false, ranks: {
+    'B': { slot: 2, effect: '【怪物】属性条件。1ターン1回、物理攻撃/防御判定時【筋力】+2（上限突破可・追加HPなし）。' },
+    'A': { slot: 3, effect: '【怪物】属性条件。1ターン1回、物理攻撃/防御判定時【筋力】+3（上限突破可・追加HPなし）。' }
+  }},
+  { name: '星の開拓者', category: '能力値操作系', isStatusSkill: false, ranks: { 'EX': { slot: 3, effect: '1シナリオ1回。怪物・神性なし条件。判定時ラックまたはラック発動力+6。' } } },
+  { name: '限定狂化', category: '能力値操作系', isStatusSkill: false, ranks: { 'なし': { slot: 4, effect: '戦闘開始時発動可（サブで解除）。能力上限EX(11)、幸運以外全能力+2。1ターン終了毎魔力の器最大-2。' } } },
+
+  // 攻撃判定操作系
+  { name: '宗和の心得', category: '攻撃判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1ターン1回。[物理攻撃判定]補正+3。' },
+    'B': { slot: 3, effect: '1ターン1回。[物理攻撃判定]補正+4。' },
+    'A': { slot: 5, effect: '1ターン1回。[物理攻撃判定]補正+6。' }
+  }},
+  { name: '無窮の武練', category: '攻撃判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: '1シーン1回。物理攻撃/防御ファンブル打ち消し（ラック1消費でクリティカル化可）。' },
+    'B': { slot: 4, effect: '1シーン2回。物理攻撃/防御ファンブル打ち消し（ラック1消費でクリティカル化可）。' },
+    'A': { slot: 6, effect: '1シーン3回。物理攻撃/防御ファンブル打ち消し（ラック1消費でクリティカル化可）。' }
+  }},
+  { name: '魔眼', category: '攻撃判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1シーン3回。敵の[物理攻撃判定]補正-1。' },
+    'B': { slot: 2, effect: '1シーン3回。敵の[物理攻撃判定]補正-2。' },
+    'A': { slot: 3, effect: '1シーン3回。敵の[物理攻撃判定]補正-3（ラック1消費で制限無視発動可）。' }
+  }},
+  { name: '戦技', category: '攻撃判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1シーン3回。敵の[物理防御判定]補正-1。' },
+    'B': { slot: 2, effect: '1シーン3回。敵の[物理防御判定]補正-2。' },
+    'A': { slot: 3, effect: '1シーン3回。敵の[物理防御判定]補正-3（ラック1消費で制限無視発動可）。' }
+  }},
+  { name: '心眼', category: '攻撃判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1シーン1回。戦闘中[物理判定]直後ダイス1個振り直し＋達成値+1（ファンブル時不可）。' },
+    'B': { slot: 3, effect: '1シーン2回。戦闘中[物理判定]直後ダイス1個振り直し＋達成値+1。' },
+    'A': { slot: 5, effect: '1シーン3回。戦闘中[物理判定]直後ダイス1個振り直し＋達成値+1。' }
+  }},
+  { name: '先駆け', category: '攻撃判定操作系', isStatusSkill: false, ranks: { 'なし': { slot: 1, effect: '[先手判定]最高達成値時、次に行う[物理攻撃判定]補正・ダメ+3。' } } },
+
+  // 防御判定操作系
+  { name: '魔術', category: '防御判定操作系', isStatusSkill: false, ranks: {
+    'E': { slot: 1, effect: '常時。[魔術判定]ダメ+3。' },
+    'D': { slot: 2, effect: '常時。[魔術判定]ダメ+4。' },
+    'C': { slot: 4, effect: '常時。[魔術判定]ダメ+6。' },
+    'B': { slot: 6, effect: '常時。[魔術判定]ダメ+8。' },
+    'A': { slot: 8, effect: '常時。[魔術判定]ダメ+10。' },
+    'EX': { slot: 10, effect: '常時。[魔術判定]ダメ+15。' }
+  }},
+  { name: '詠唱妨害', category: '防御判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 3, effect: '1シーン1回。敵[魔術判定]ダメ処理時ダメ-8。' },
+    'B': { slot: 4, effect: '1シーン1回。敵[魔術判定]ダメ処理時ダメ-10。' },
+    'A': { slot: 5, effect: '1シーン1回。敵[魔術判定]ダメ処理時ダメ-15（ラック1で制限無視）。' }
+  }},
+  { name: '呪術', category: '防御判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1シーン3回。敵[魔術防御判定]補正-1。' },
+    'B': { slot: 2, effect: '1シーン3回。敵[魔術防御判定]補正-2。' },
+    'A': { slot: 3, effect: '1シーン3回。敵[魔術防御判定]補正-3（ラック1で制限無視）。' }
+  }},
+  { name: '転換魔術', category: '防御判定操作系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '常時。[魔術判定]時、判定補助でラック1消費ごとに追加達成値+1。' } } },
+  { name: 'チャージスペル', category: '防御判定操作系', isStatusSkill: false, ranks: { 'なし': { slot: 1, effect: '[先手判定]時宣言で自陣営最低達成値となり、次[魔術攻撃判定]補正・ダメ+3。' } } },
+
+  // 特殊判定操作系
+  { name: '仕切り直し', category: '特殊判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: '1シーン1回。サブ消費＆ラック3で継続効果消滅（一部除く）。' },
+    'B': { slot: 4, effect: '1ターン1回。[逃走判定]直前+3。シーン1回サブ＆ラック3で継続効果消滅。' },
+    'A': { slot: 6, effect: '1ターン1回。[逃走判定]直前+3（ラック2でクリティカル化可）。シーン1回継続効果消滅。' }
+  }},
+  { name: '縮地', category: '特殊判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1ターン1回。[先手判定]・[奇襲判定]+2。' },
+    'B': { slot: 3, effect: '1ターン1回。[先手判定]・[奇襲判定]+3。' },
+    'A': { slot: 5, effect: '1ターン1回。[先手判定]・[奇襲判定]+4。' }
+  }},
+  { name: '用兵の才', category: '特殊判定操作系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1ターン1回。敏捷B(8)以上。同意味方の[先手判定]達成値を自陣営と同値にし行動順選択可。' } } },
+  { name: '戦術的待機', category: '特殊判定操作系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1ターン1回。[先手判定]直後、達成値を自身【敏捷】値までの任意値に下げられる。' } } },
+  { name: '代償儀式', category: '特殊判定操作系', isStatusSkill: false, ranks: {
+    'B': { slot: 2, effect: '判定直前HP3消費で補正+3（戦闘中1ターン1回/外1シーン1回）。' },
+    'A': { slot: 3, effect: '判定直前HP6消費で補正+6（戦闘中1ターン1回/外1シーン1回）。' }
+  }},
+  { name: '魔力放出', category: '特殊判定操作系', isStatusSkill: false, ranks: { 'なし': { slot: 4, effect: '判定時宝具カウンター1消費で+「ラック発動力または魔力の低い方（最大6）」' } } },
+  { name: '軍略', category: '特殊判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: '1シーン3回。攻撃型宝具対抗/ダメ判定達成値-2。' },
+    'B': { slot: 3, effect: '1シーン3回。攻撃型宝具対抗/ダメ判定達成値-3。' },
+    'A': { slot: 4, effect: '1シーン3回。攻撃型宝具対抗/ダメ判定達成値-4。' }
+  }},
+  { name: '連続攻撃', category: '特殊判定操作系', isStatusSkill: false, ranks: { 'なし': { slot: 1, effect: '直前攻撃と同対象へ攻撃時、物理/魔術攻撃判定+1（累積最大+4）。' } } },
+  { name: '精密行動', category: '特殊判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 3, effect: '1ターン1回。ファンブルでなければ2D8出目「9」扱い（クリティカルなし）。' },
+    'B': { slot: 5, effect: '1ターン1回。ファンブルでなければ2D8出目「10」扱い（クリティカルなし）。' },
+    'A': { slot: 7, effect: '1ターン1回。ファンブルでなければ2D8出目「11」扱い（クリティカルなし）。' }
+  }},
+  { name: '狩りの嗜み', category: '特殊判定操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1ターン1回。援護体勢時、逃走移行時に[追跡者判定]可。' },
+    'B': { slot: 2, effect: '1ターン1回。援護体勢時、[追跡者判定]+3。' },
+    'A': { slot: 3, effect: '1ターン1回。援護体勢時、[追跡者判定]+3（ラック1でクリティカル化可）。' }
+  }},
+
+  // 特殊効果系
+  { name: '騎乗', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '援護体勢時、被ダメ「敏捷-4」軽減（最大12）。' },
+    'B': { slot: 2, effect: '援護体勢時、被ダメ「敏捷-2」軽減（最大12）。' },
+    'A': { slot: 3, effect: '援護体勢時、被ダメ「敏捷」軽減（最大12）。' }
+  }},
+  { name: '諜報', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '移動終了時、フィールド1つ指定し在籍マスター名把握後、再移動宣言可（気配遮断入替時スロット+2）。' } } },
+  { name: '直感', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1シーン1回。判定直後振り直し、任意結果採用。' },
+    'B': { slot: 3, effect: '1シーン2回。判定直後振り直し、任意結果採用。' },
+    'A': { slot: 5, effect: '1シーン3回。判定直後振り直し、任意結果採用。' }
+  }},
+  { name: '追い込みの美学', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1シーン1回。敵スキル発動直後ラック3消費でターン中無効化。先手同値優遇。' } } },
+  { name: '人間観察', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1シーン1回。真名看破【幸運】判定+4、遭遇マスター1人の全データ要求可。' } } },
+  { name: '認識阻害', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1シーン1回。被真名看破【幸運】判定+4、ラック1消費でシーン中知名度ダメ増無効。' } } },
+  { name: 'ステータス偽装', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'B': { slot: 3, effect: '1シーン1回。被真名看破時強制失敗化＆視認時ステータス非開示可。' },
+    'A': { slot: 4, effect: '1シーン1回。被真名看破時強制失敗化＆視認時偽ステータス/クラス/属性開示可。' }
+  }},
+  { name: '単独行動', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: 'マスター不在ペナルティなし。契約切れ後もシナリオ終了時まで存続可。' } } },
+  { name: '気配遮断', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 5, effect: '1シーン1回。遭遇フェイズまたは戦闘開始時に奇襲攻撃（ダメ上限15）。' } } },
+  { name: '治癒の廻り環', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'B': { slot: 5, effect: 'メイン消費で同エリア味方HPを【魔力】点回復（最大6）。サブ放棄で持続（メイン放棄で魔力×2・最大12）。' },
+    'A': { slot: 7, effect: 'メイン消費で同エリア味方HPを【魔力】点回復（最大10）。サブ放棄で持続（メイン放棄で魔力×2・最大20）。' }
+  }},
+  { name: '恐慌の声', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 9, effect: 'サブ＆ラック3消費。対象1体はラック3払わなければ次手番不能・スキル不可・援護解除。' } } },
+  { name: '信仰の加護', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'B': { slot: 7, effect: '常時。自身対象判定へのマイナス効果無効（一部除く）。' },
+    'A': { slot: 7, effect: '常時。自身対象ステータス変動マイナス効果無効（一部除く）。' },
+    'A+++': { slot: 12, effect: '常時。自身対象マイナス効果無効（一部除く）。' }
+  }},
+  { name: '鍔迫り合い', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: 'サブ＆HP5消費。同エリア敵1体と自身を相互隔離・移動不可状態にする。' } } },
+  { name: '後の先', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '奇襲判定+2。被奇襲時ラック2消費で攻撃側と攻守逆転。' } } },
+  { name: '魅了', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1シーン1回。対象1体に簡単命令1つ（対魔力B以上・魔術師持ちには無効）。' } } },
+  { name: '医術', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: '1シーン1回。味方1体HP「max(幸運,敏捷)-4（最大10）」回復、衰弱ダメ-2継続。' },
+    'B': { slot: 4, effect: '1シーン1回。味方2体HP「max(幸運,敏捷)（最大10）」回復、衰弱ダメ-2継続。' },
+    'A': { slot: 5, effect: '1シーン1回。味方2体HP「max(幸運,敏捷)+2（最大10）」回復、衰弱/極毒ダメ-2継続。' }
+  }},
+  { name: '騎士の武略', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 1, effect: '1ターン1回。対抗判定同値時、能動側を勝利とする。' } } },
+  { name: '吸血', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: '1シーン1回。メイン消費で敵1体の宝具カウンター-1し、減らした分自身+1。' },
+    'B': { slot: 4, effect: '1シーン1回。メイン消費で敵1体の宝具カウンター-2し、減らした分自身+1。' },
+    'A': { slot: 6, effect: '1シーン1回。メイン消費で敵1体の宝具カウンター-3し、減らした分自身+1。' }
+  }},
+  { name: '神性', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'C': { slot: 4, effect: '【神性】条件。常時。信仰の加護B無効、ダメ判定+2、軽減2無視。' },
+    'B': { slot: 4, effect: '【神性】条件。常時。信仰の加護A無効、ダメ判定+2、軽減2無視。' },
+    'A': { slot: 8, effect: '【神性】条件。常時。信仰の加護全無効、ダメ判定+4、軽減4無視。' }
+  }},
+  { name: '風乙女の呪歌', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: '常時。同シーン他キャラの[逃亡者判定]-2。' },
+    'B': { slot: 3, effect: '常時。同シーン他キャラの[逃亡者判定]-4。' },
+    'A': { slot: 5, effect: '常時。同シーン他キャラの[逃亡者判定]-6。' }
+  }},
+  { name: 'マルチタスク', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 2, effect: '1シーン1回。メイン消費で追加サブ行動1回。' } } },
+  { name: '搭載', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 6, effect: '戦闘開始時。同意味方1体を同行移動状態にする。' } } },
+  { name: '魔力集積', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 4, effect: '1シーン1回。メイン消費で宝具カウンター+1（追加サブ消費で制限無視）。' } } },
+  { name: '泥沼', category: '特殊効果系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: 'メイン消費で現エリアに『泥沼』設置。移動にメイン＋サブ両方必要。' } } },
+  { name: '皇帝特権', category: '特殊効果系', isStatusSkill: false, ranks: {
+    'B': { slot: 6, effect: '1シーン1回。ラック1＆対象スキル枠分カウンター消費で物理/魔術/特殊判定系スキル1つシーン中獲得（6枠超過可）。' },
+    'A': { slot: 8, effect: '1シーン1回。ラック1＆対象スキル枠分カウンター消費で対象6系統からスキル1つシーン中獲得（6枠超過可）。' },
+    'EX': { slot: 10, effect: '1シーン1回。ラック1＆対象スキル枠分カウンター消費で宝具スロット系以外からスキル1つシーン中獲得（6枠超過可）。' }
+  }},
+
+  // 防御系
+  { name: '対魔力', category: '防御系', isStatusSkill: false, ranks: {
+    'E': { slot: 1, effect: '常時。魔力A以下からの魔術攻撃ダメ2軽減（ラック1でEXも軽減）。' },
+    'D': { slot: 2, effect: '常時。魔力A以下からの魔術攻撃ダメ3軽減（ラック1でEXも軽減）。' },
+    'C': { slot: 4, effect: '常時。魔力A以下からの魔術攻撃ダメ6軽減（ラック1でEXも軽減）。' },
+    'B': { slot: 6, effect: '常時。魔力A以下からの魔術攻撃ダメ10軽減（ラック1でEXも軽減）。' },
+    'A': { slot: 8, effect: '常時。魔力A以下からの魔術攻撃ダメ15軽減（ラック1またはカウンター3でEXも軽減）。' },
+    'EX': { slot: 9, effect: '常時。魔術攻撃ダメ17軽減。' }
+  }},
+  { name: 'ルアーリング', category: '防御系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1シーン1回。同エリア他キャラ対象行動のタゲを自身へ変更。' },
+    'B': { slot: 3, effect: '1シーン2回。同エリア他キャラ対象行動のタゲを自身へ変更。' },
+    'A': { slot: 5, effect: '1シーン3回。同エリア他キャラ対象行動のタゲを自身へ変更。' },
+    'EX': { slot: 8, effect: '1シーン5回。同エリア他キャラ対象行動のタゲを自身へ変更。' }
+  }},
+  { name: '守護騎士', category: '防御系', isStatusSkill: false, ranks: {
+    'E': { slot: 1, effect: '1シーン1回。他者防御失敗時ダメ肩代わり＆4軽減。' },
+    'D': { slot: 2, effect: '1シーン1回。他者防御失敗時ダメ肩代わり＆6軽減。' },
+    'C': { slot: 3, effect: '1シーン2回。他者防御失敗時ダメ肩代わり＆6軽減。' },
+    'B': { slot: 4, effect: '1シーン2回。他者防御失敗時ダメ肩代わり＆8軽減。' },
+    'A': { slot: 5, effect: '1シーン2回。他者防御失敗時ダメ肩代わり＆10軽減。' },
+    'EX': { slot: 7, effect: '1シーン3回。他者防御失敗時ダメ肩代わり＆12軽減。' }
+  }},
+  { name: '戦闘続行', category: '防御系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: '常時。死亡HPが0ではなく-10（次シーン終了時マイナスHPなら死亡）。' },
+    'B': { slot: 4, effect: '常時。死亡HPが0ではなく-20。' },
+    'A': { slot: 6, effect: '常時。死亡HPが0ではなく-30。' }
+  }},
+  { name: '鎧纏い', category: '防御系', isStatusSkill: false, ranks: { 'なし': { slot: 1, effect: '戦闘開始時ラック1消費で一時HP+10（戦闘終了時まで）。' } } },
+  { name: '騎士鎧の装備者', category: '防御系', isStatusSkill: false, ranks: { 'なし': { slot: 1, effect: '魔力または筋力B(7)以上。戦闘開始時発動、被ダメ6軽減・与ダメ-6。' } } },
+  { name: '矢避けの加護', category: '防御系', isStatusSkill: false, ranks: { 'なし': { slot: 2, effect: '常時。別エリア対象ダメ・同エリアスキルダメを6軽減（一部対象外）。' } } },
+  { name: '風除けの加護', category: '防御系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1シーン2回。サブ消費で次自陣営手番まで被ダメ5軽減。' } } },
+  { name: '被虐体質', category: '防御系', isStatusSkill: false, ranks: {
+    'C': { slot: 3, effect: '常時。自身を含まない敵攻撃判定-2、自身防御判定-2。' },
+    'B': { slot: 4, effect: '常時。自身を含まない敵攻撃判定-3、自身防御判定-3。' },
+    'A': { slot: 5, effect: '常時。自身を含まない敵攻撃判定-4、自身防御判定-4。' }
+  }},
+  { name: 'セットカバー', category: '防御系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1シーン1回。メイン消費で現エリアに『セットカバー』設置。' } } },
+
+  // 攻撃系
+  { name: '投擲', category: '攻撃系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: 'メイン消費。敵1体に5物理ダメ（ラック1毎に+5ダメ・最大2点、最大5体分割可）。' },
+    'B': { slot: 4, effect: 'メイン消費。敵1体に10物理ダメ（ラック1毎に+5ダメ・最大2点）。' },
+    'A': { slot: 6, effect: 'メイン消費。敵1体に15物理ダメ（ラック1毎に+5ダメ・最大2点）。' }
+  }},
+  { name: '魔弾', category: '攻撃系', isStatusSkill: false, ranks: {
+    'C': { slot: 2, effect: 'メイン消費。敵1体に5魔術ダメ（ラック1毎に+5ダメ・最大2点、サブ消費で同エリア2体可）。' },
+    'B': { slot: 4, effect: 'メイン消費。敵1体に10魔術ダメ。' },
+    'A': { slot: 6, effect: 'メイン消費。敵1体に15魔術ダメ。' }
+  }},
+  { name: '衰弱攻撃', category: '攻撃系', isStatusSkill: false, ranks: {
+    'C': { slot: 3, effect: '1シーン1回。サブ消費＆敏捷対抗成功でターン終了時2固定ダメ（耐久で持続ターン変動）。' },
+    'B': { slot: 4, effect: '1シーン1回。サブ消費＆敏捷対抗成功でターン終了時4固定ダメ。' },
+    'A': { slot: 5, effect: '1シーン1回。サブ消費＆敏捷対抗成功でターン終了時8固定ダメ。' }
+  }},
+  { name: '反撃', category: '攻撃系', isStatusSkill: false, ranks: { 'なし': { slot: 2, effect: '攻撃対象になった直後、攻撃終了後に攻撃元へ軽減不可5ダメ。' } } },
+  { name: '側面攻撃', category: '攻撃系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '常時。援護体勢対象への与ダメ+6。' },
+    'B': { slot: 2, effect: '常時。援護体勢対象への与ダメ+9。' },
+    'A': { slot: 3, effect: '常時。援護体勢対象への与ダメ+12。' }
+  }},
+  { name: '重ね切り', category: '攻撃系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1シーン1回。物理攻撃ダメ与時+（1D8+1）。' },
+    'B': { slot: 2, effect: '1シーン2回。物理攻撃ダメ与時+（1D8+1）。' },
+    'A': { slot: 3, effect: '1シーン3回。物理攻撃ダメ与時+（1D8+1）。' }
+  }},
+  { name: '範囲魔術', category: '攻撃系', isStatusSkill: false, ranks: {
+    'C': { slot: 1, effect: '1シーン1回。魔術攻撃判定成功時、全エリア敵陣営に1D8固定ダメ。' },
+    'B': { slot: 3, effect: '1シーン2回（1ターン1回）。全エリア敵陣営に1D8固定ダメ。' },
+    'A': { slot: 5, effect: '1シーン3回（1ターン1回）。全エリア敵陣営に1D8固定ダメ。' }
+  }},
+  { name: 'カリスマ', category: '攻撃系', isStatusSkill: false, ranks: {
+    'D': { slot: 2, effect: '1シーン1回。サブ消費、1ターン味方与ダメ判定+1D6。' },
+    'C': { slot: 4, effect: '1シーン1回。サブ消費、2ターン味方与ダメ判定+1D6。' },
+    'B': { slot: 6, effect: '1シーン1回。サブ消費、1ターン味方与ダメ判定+2D6。' },
+    'A': { slot: 8, effect: '1シーン1回。サブ消費、2ターン味方与ダメ判定+2D6。' }
+  }},
+  { name: 'オーバーロード', category: '攻撃系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '1シーン1回。HP5＆サブ消費で次攻撃型宝具ダメ判定+2D6。' } } },
+  { name: '壊れた幻想', category: '攻撃系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '宝具ダメ判定時+（使用宝具スキル数×10・最大30）。使用宝具はシナリオ中再使用不可（トレース系除く）。' } } },
+  { name: '加虐体質', category: '攻撃系', isStatusSkill: false, ranks: {
+    'C': { slot: 5, effect: '常時。ターン開始時同エリア敵1体と自身に5ダメ、経過ターン毎逃走-5。' },
+    'B': { slot: 6, effect: '常時。ターン開始時同エリア敵1体と自身に7ダメ、経過ターン毎逃走-7。' },
+    'A': { slot: 7, effect: '常時。ターン開始時同エリア敵1体と自身に10ダメ、経過ターン毎逃走-10。' }
+  }},
+  { name: '勇猛', category: '攻撃系', isStatusSkill: false, ranks: { 'なし': { slot: 7, effect: '常時。戦闘中自身対象判定の宝具以外マイナス効果無効。同エリア物理ダメ判定+1D6。' } } },
+  { name: '最後の輝き', category: '攻撃系', isStatusSkill: false, ranks: { 'なし': { slot: 2, effect: '死亡直前宣言可。同エリア全対象に【魔力】点固定ダメ（必中）。' } } },
+  { name: '制圧攻撃', category: '攻撃系', isStatusSkill: false, ranks: { 'なし': { slot: 2, effect: '『トルーパーサモン』召喚体命中時、ダメ移し替え不可。' } } },
+  { name: '一騎当千', category: '攻撃系', isStatusSkill: false, ranks: {
+    'B': { slot: 1, effect: '『トルーパーサモン』召喚体を追加1体まで対象選択可。' },
+    'A': { slot: 3, effect: '『トルーパーサモン』召喚体を追加3体まで対象選択可。' },
+    'EX': { slot: 6, effect: '『トルーパーサモン』召喚体を追加3体まで対象選択可＆ダメ移し替え不可。' }
+  }},
+  { name: 'セットトラップ', category: '攻撃系', isStatusSkill: false, ranks: { 'なし': { slot: 2, effect: '1シーン1回。サブ消費でエリアに罠設置。敵侵入時5軽減不可ダメ（最大3個重複）。' } } },
+  { name: 'パワーリロード', category: '攻撃系', isStatusSkill: false, ranks: { 'なし': { slot: 2, effect: 'メイン＋サブ消費で次ダメ判定+10。' } } },
+
+  // 射程操作系
+  { name: '遠距離', category: '射程操作系', isStatusSkill: false, ranks: { 'なし': { slot: 7, effect: '常時。隣接戦闘エリアのキャラを行動対象に可。' } } },
+  { name: '狙撃', category: '射程操作系', isStatusSkill: false, ranks: {
+    'C': { slot: 3, effect: '常時。敵後衛を物理/魔術攻撃対象に可（ダメ上限15・サブ＆ラック1で上限解除）。' },
+    'B': { slot: 4, effect: '常時。敵後衛を物理/魔術攻撃対象に可（ダメ上限20・サブ＆カウンター1で上限解除）。' },
+    'A': { slot: 5, effect: '常時。敵後衛を物理/魔術攻撃対象に可（ダメ上限25・サブ消費で上限解除）。' }
+  }},
+
+  // 陣地系
+  { name: '陣地作成', category: '陣地系', isStatusSkill: false, ranks: {
+    'B': { slot: 6, effect: 'シナリオ1回。移動終了時現フィールドに陣地設置（自身・呼出キャラ攻撃/防御+2・被ダメ4軽減）。' },
+    'A': { slot: 9, effect: 'シナリオ1回。移動終了時現フィールドに陣地設置（自陣営攻撃/防御+2・被ダメ4軽減）。' },
+    'EX': { slot: 12, effect: 'シナリオ1回。陣地内自陣営補正＋陣地が自身フィールドへ常時追従。' }
+  }},
+  { name: '陣地拡大', category: '陣地系', isStatusSkill: false, ranks: {
+    'A': { slot: 2, effect: '〈陣地作成〉時、隣接フィールド1つ追加設置可（スロット+2毎に1つ増）。' },
+    'EX': { slot: 12, effect: '〈陣地作成〉時、全フィールドに陣地設置可。' }
+  }},
+  { name: '陣地縛呪', category: '陣地系', isStatusSkill: false, ranks: { 'なし': { slot: 5, effect: '陣地内限定。移動開始時ラック2消費で陣地内対象を他フィールド移動不可にできる。' } } },
+  { name: '陣地装備', category: '陣地系', isStatusSkill: false, ranks: { 'なし': { slot: 6, effect: '〈陣地作成〉〈陣地地形〉と同時取得不可。常時全判定+1・被ダメ4軽減。' } } },
+  { name: '陣地地形', category: '陣地系', isStatusSkill: false, ranks: { 'なし': { slot: 3, effect: '〈陣地作成〉〈陣地装備〉と同時取得不可。指定フィールド内で非単独行動SVへ攻撃+3等。' } } },
+
+  // 宝具スロット系
+  { name: '強種の宝具', category: '宝具スロット系', isStatusSkill: false, ranks: {
+    'C': { slot: 6, npSlotAdd: 3, effect: '保有宝具スロット+3。' },
+    'B': { slot: 7, npSlotAdd: 4, effect: '保有宝具スロット+4。' },
+    'A': { slot: 8, npSlotAdd: 5, effect: '保有宝具スロット+5。' }
+  }}
+];
+
+// 宝具カウンタースキル一覧（最大5つ）
+const COUNTER_SKILLS = [
+  { name: 'オートチャージ', slot: 1, counterAdd: 2, effect: '1シーン終了ごとに宝具カウンター+2。' },
+  { name: '歩法術', slot: 1, counterAdd: 1, effect: '移動フェイズ終了後に宝具カウンター+1。' },
+  { name: '警戒時応変', slot: 1, counterAdd: 2, effect: '参加する遭遇フェイズ開始時、宝具カウンター+2。' },
+  { name: '戦意高揚', slot: 1, counterAdd: 3, effect: '戦闘フェイズ終了後に宝具カウンター+3。' },
+  { name: '戦儀式', slot: 1, counterAdd: 1, effect: '戦闘フェイズ中、1ターン経過で宝具カウンター+1。' },
+  { name: '士気向上', slot: 3, counterAdd: 1, effect: '自身がダメージを与える度、宝具カウンター+1。' },
+  { name: 'サクリファイス', slot: 3, counterAdd: 1, effect: '自身がダメージを受ける度、宝具カウンター+1。' },
+  { name: 'ブラッドリリース', slot: 1, counterAdd: 3, effect: '敵を『死亡』させた数1体につき宝具カウンター+3。' },
+  { name: '運命転換', slot: 1, counterAdd: 1, effect: 'クリティカルまたはファンブルを出す度、宝具カウンター+1（1判定1回）。' },
+  { name: '逆境獣', slot: 1, counterAdd: 2, effect: '自身HP1桁以下の時、移動終了後宝具カウンター+2。' },
+  { name: '幸運の欠片', slot: 1, counterAdd: 1, effect: '判定補助でラック3点以上同時使用直後、宝具カウンター+1。' },
+  { name: '幻素保有', slot: 1, effect: 'シナリオ開始時カウンター5点（スロット+1で11点、+2で18点）。' },
+  { name: '魔力貯蔵炉', slot: 1, effect: 'シナリオ開始時『魔力の器』点まで取得（他カウンタースキルでの増加不可）。' },
+  { name: '瞬発精製', slot: 1, effect: 'シナリオ1回任意時カウンター3点（スロット+1で7点、+2で12点）。幻素保有・魔力貯蔵炉と併用不可。' },
+  { name: '魂喰い', slot: 2, counterAdd: 3, effect: '移動終了後宣言でカウンター+3、幸運で難易度（15+使用回数）判定。失敗で討伐対象。' },
+  { name: '祈祷行脚', slot: 2, counterAdd: 3, effect: '移動終了後宣言、幸運で難易度（15+使用回数）判定成功でカウンター+3（魂喰いと併用不可）。' },
+  { name: '宝具干渉', slot: 2, effect: '移動終了時宣言、カウンター4＆任意ラック消費で同シーン遭遇中のカウンター消費へ追加コスト付与。' }
+];
+
+// 宝具スキル一覧（汎用 + 5系統）
+const NP_SKILLS = [
+  // 汎用
+  { name: '複数取得', type: '汎用', slot: 1, counter: 0, vesselCost: 0, multi: true, effect: '宝具作成可能数を+1（宝具スロットは全宝具で共有・複数取得可）。' },
+  { name: '霊基昇華', type: '汎用', slot: 0, counter: 0, vesselCost: 0, effect: '常時型以外で取得可。カウンター消費なしで発動（組み込みスキル分消費扱い）し、行動処理後シナリオ除外。' },
+  { name: '発動条件', type: '汎用', slot: 0, counter: 0, vesselCost: 0, effect: '常時型以外で取得可。任意の発動条件を設定し、満たさない限り発動不可。' },
+  { name: '使用後消滅', type: '汎用', slot: 0, counter: 0, vesselCost: 0, effect: '常時型以外で取得可。使用後消滅・再使用不可。専用カウンター5点（+1スロットで11、+2で18）。' },
+
+  // 攻撃型
+  { name: '物理命中強化', type: '攻撃型', slot: 1, counter: 2, vesselCost: 0, effect: '次[物理攻撃判定]補正+4（追加カウンター1毎に+1・最大+2）。' },
+  { name: '魔術命中強化', type: '攻撃型', slot: 1, counter: 2, vesselCost: 0, effect: '次[魔術攻撃判定]補正+4（追加カウンター1毎に+1・最大+2）。' },
+  { name: '奇襲命中強化', type: '攻撃型', slot: 1, counter: 2, vesselCost: 0, effect: '次[奇襲攻撃判定]補正+6（追加カウンター1毎に+1・最大+2）。' },
+  { name: '大威力攻撃', type: '攻撃型', slot: 1, counter: 6, vesselCost: 0, effect: 'このターン《物理攻撃》ダメ+2D8（追加カウンター1毎に+1D8・最大2点）。' },
+  { name: '大威力魔術', type: '攻撃型', slot: 1, counter: 6, vesselCost: 0, effect: 'このターン《魔術攻撃》ダメ+2D8（追加カウンター1毎に+1D8・最大2点）。' },
+  { name: '英霊属性特効攻撃', type: '攻撃型', slot: 1, counter: 4, vesselCost: 0, effect: '選択英霊属性対象へダメ+2D8（追加カウンター1毎に+1D8・最大2点）。' },
+  { name: '大物狩り', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '自身EX(11)以上能力なし条件。【筋力】EX(11)以上対象へダメ+3D8。' },
+  { name: '幻想殺し', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '自身EX(11)以上能力なし条件。【魔力】EX(11)以上対象へダメ+3D8。' },
+  { name: '手負いの獣', type: '攻撃型', slot: 2, counter: 4, vesselCost: 0, effect: '最大HP20以上条件。発動時HP10以下+1D8 / 5以下+2D8 / 1以下+4D8。' },
+  { name: '属性特効攻撃', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '【秩序】または【混沌】選択対象へダメ+2D8（追加カウンター1毎に+1D8・最大2点）。' },
+  { name: 'スキル特効攻撃', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '選択サーヴァントスキル所持対象へダメ+2D8（追加カウンター1毎に+1D8・最大2点）。' },
+  { name: '性別特効攻撃', type: '攻撃型', slot: 3, counter: 2, vesselCost: 0, effect: '選択性別対象へダメ+3D8。' },
+  { name: '性格属性特効攻撃', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '【善】または【悪】対象へダメ+2D8（追加カウンター1毎に+1D8・最大2点）。' },
+  { name: 'サーヴァントクラス特効攻撃', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '選択クラス対象へダメ+3D8。' },
+  { name: '弱点攻撃', type: '攻撃型', slot: 2, counter: 3, vesselCost: 0, effect: '対象弱点効果を強制発揮（SV相手は詳細宣言必須）。' },
+  { name: 'テクニカルストライク', type: '攻撃型', slot: 1, counter: 3, vesselCost: 0, effect: '攻撃達成値が相手防御達成値を10上回る毎に軽減1D8無視（最大3D8）。' },
+  { name: 'ピアシングインパクト', type: '攻撃型', slot: 1, counter: 2, vesselCost: 0, effect: '命中時、固定5ダメ（追加4カウンターで10ダメ・増減軽減不可）。' },
+  { name: '命の刃', type: '攻撃型', slot: 3, counter: 8, vesselCost: 0, effect: '自身HPを最大30消費し、与ダメ+消費HP。' },
+  { name: '犠牲の一矢', type: '攻撃型', slot: 2, counter: 8, vesselCost: 0, effect: '同意味方1体を死亡させ、与ダメ+減少HP（最大+20）。' },
+  { name: '重傷化', type: '攻撃型', slot: 3, counter: 4, vesselCost: 0, effect: '次ダメ判定達成値を「対象最大HP-現在HP」に変更（増減軽減不可）。' },
+  { name: '呪い', type: '攻撃型', slot: 2, counter: 3, vesselCost: 0, effect: '命中時、対象最大HP-6（使用SV死亡/消滅まで累積）。' },
+  { name: '呪運', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '命中時、対象ラックまたはラック発動力最大値-1（使用SV死亡/消滅まで累積）。' },
+  { name: '回復力ダウン付与', type: '攻撃型', slot: 1, counter: 5, vesselCost: 0, effect: '命中時、対象HP回復量を自身【魔力】分減少（シナリオ中）。' },
+  { name: '牽制攻撃', type: '攻撃型', slot: 2, counter: 5, vesselCost: 0, effect: '命中時、対象は《援護》を受けられなくなる（次援護受領まで）。' },
+  { name: '能力干渉', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '命中時、次手番終了まで対象全判定-1（重複不可）。' },
+  { name: '不運招来', type: '攻撃型', slot: 1, counter: 2, vesselCost: 0, effect: '命中時、戦闘終了まで対象はファンブル毎にラック-1。' },
+  { name: '運命固定', type: '攻撃型', slot: 2, counter: 4, vesselCost: 0, effect: '次攻撃・防御判定中、全キャラ【ラック】効果使用不可。' },
+  { name: '変幻自在', type: '攻撃型', slot: 3, counter: 4, vesselCost: 0, effect: '対象物理/魔術防御判定をファンブル化。' },
+  { name: '貫通', type: '攻撃型', slot: 1, counter: 5, vesselCost: 0, effect: 'このターン宝具以外でのダメ軽減不可（追加3カウンターで宝具軽減も不可）。' },
+  { name: '絶破', type: '攻撃型', slot: 2, counter: 5, vesselCost: 0, effect: '命中時、ダメ移し替え不可。' },
+  { name: '与ダメージアップ', type: '攻撃型', slot: 1, counter: 4, vesselCost: 0, effect: 'ダメ与時、3ターン対象への味方被ダメ+7。' },
+  { name: '攻撃力ダウン付与', type: '攻撃型', slot: 1, counter: 4, vesselCost: 0, effect: 'ダメ与時、3ターン対象与ダメ-5（ターン更新）。' },
+  { name: '効果付与スタン', type: '攻撃型', slot: 2, counter: 3, vesselCost: 0, effect: '命中時、対象次メイン行動喪失（サブ消費で解除可）。' },
+  { name: 'ダウンスピード', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '命中時、対象次【敏捷】判定達成値-3（重複不可）。' },
+  { name: '二連撃', type: '攻撃型', slot: 2, counter: 5, vesselCost: 0, effect: '《物理攻撃》を2回行う（追加カウンター1で+2 / 2で+5ダメ・筋力+追加上限15）。' },
+  { name: '双魔撃', type: '攻撃型', slot: 2, counter: 5, vesselCost: 0, effect: '《魔術攻撃》を2回行う（追加カウンター1で+2 / 2で+5ダメ・魔力+追加上限15）。' },
+  { name: '２体同時攻撃', type: '攻撃型', slot: 2, counter: 3, vesselCost: 0, effect: '攻撃対象を2体まで選択可（1判定で両方適用）。' },
+  { name: '３体同時攻撃', type: '攻撃型', slot: 3, counter: 4, vesselCost: 0, effect: '攻撃対象を3体まで選択可（1判定で3体適用）。' },
+  { name: '拡散攻撃', type: '攻撃型', slot: 2, counter: 2, vesselCost: 0, effect: '同エリア全敵対キャラ対象、複数命中時ダメ半減（切り上げ）。' },
+  { name: '回復支援攻撃', type: '攻撃型', slot: 2, counter: 8, vesselCost: 0, effect: '与ダメ時、同エリア味方全HPを「魔力×2（最大20）」回復。' },
+  { name: 'バスターチャージ', type: '攻撃型', slot: 1, counter: 0, vesselCost: 0, effect: '前ターン全行動《何もしない》時発動可。物理/魔術攻撃ダメ+15。' },
+  { name: 'エイムチャージ', type: '攻撃型', slot: 1, counter: 0, vesselCost: 0, effect: '前ターン全行動《何もしない》時発動可。対象物理/魔術防御判定ファンブル化。' },
+  { name: 'ラッシュチャージ', type: '攻撃型', slot: 1, counter: 0, vesselCost: 0, effect: '前ターン全行動《何もしない》時発動可。命中対象を隣接エリアへ移動。' },
+  { name: 'バレルチャージ', type: '攻撃型', slot: 1, counter: 0, vesselCost: 0, effect: '前ターン全行動《何もしない》時発動可。隣接エリアキャラを対象可。' },
+  { name: '宝具制限強化', type: '攻撃型', slot: 0, counter: 0, vesselCost: 0, effect: 'GM許可要。設定条件達成で攻撃/ダメ補正やクリティカル効果。' },
+  { name: '大型宝具', type: '攻撃型', slot: 0, counter: 0, vesselCost: 0, effect: '消費カウンター15以上時発動。15点以上与ダメで隣接エリアへ移動。' },
+  { name: '強大な宝具', type: '攻撃型', slot: 0, counter: 0, vesselCost: 0, effect: '消費カウンター10以上＆他スキル数に応じ相手防御判定-1/-3/-5。' },
+  { name: '対軍宝具', type: '攻撃型', slot: 1, counter: 2, vesselCost: 0, effect: '〈トルーパーサモン〉召喚体対象、防御判定必ず失敗。' },
+  { name: '概念宝具', type: '攻撃型', slot: 0, counter: 2, vesselCost: 0, effect: 'ダメ与えない代わりに「ダメを与えた」時効果を発動。' },
+
+  // 防御型
+  { name: '回避強化', type: '防御型', slot: 1, counter: 6, vesselCost: 0, effect: '[物理防御判定]補正+6。' },
+  { name: '抵抗強化', type: '防御型', slot: 1, counter: 6, vesselCost: 0, effect: '[魔術防御判定]補正+6。' },
+  { name: '物理防御', type: '防御型', slot: 1, counter: 6, vesselCost: 0, effect: 'このターン《物理攻撃》ダメ15軽減。' },
+  { name: '魔術防御', type: '防御型', slot: 1, counter: 6, vesselCost: 0, effect: 'このターン《魔術攻撃》ダメ15軽減。' },
+  { name: '大防御', type: '防御型', slot: 2, counter: 6, vesselCost: 0, effect: 'この攻撃の被ダメを5D8軽減。' },
+  { name: '紙一重', type: '防御型', slot: 3, counter: 10, vesselCost: 0, effect: '次被ダメ0にし、その後自身HP1D8減少。' },
+  { name: '魔術裂き', type: '防御型', slot: 2, counter: 4, vesselCost: 0, effect: '[魔術防御判定]の代わりに[物理攻撃判定]使用（追加4カウンターで同エリア攻撃元へ【敏捷】ダメ）。' },
+  { name: '相殺', type: '防御型', slot: 1, counter: 4, vesselCost: 0, effect: '被攻撃自動命中、ダメ判定後任意能力値分被ダメ軽減。' },
+  { name: 'ストロングフォース', type: '防御型', slot: 2, counter: 5, vesselCost: 0, effect: '単一防御スキル。攻撃型宝具（8カウンター以上）と同時宣言しダメ判定対決。' },
+  { name: '高速回復', type: '防御型', slot: 2, counter: 8, vesselCost: 0, effect: 'このターン被ダメ直後、HPを「魔力+5」まで回復。' },
+  { name: '反骨', type: '防御型', slot: 1, counter: 2, vesselCost: 0, effect: '被ダメ時、次判定+5（先手判定除く）。' },
+  { name: '逆襲', type: '防御型', slot: 1, counter: 1, vesselCost: 0, effect: '5点以上被ダメ時、次与ダメ判定+6（累積・次攻撃後解除）。' },
+  { name: '魔術破り', type: '防御型', slot: 3, counter: 6, vesselCost: 0, effect: '【魔力】A(9)以上条件。味方1体の非宝具《魔術攻撃》ダメ0。' },
+  { name: '対武具結界', type: '防御型', slot: 3, counter: 6, vesselCost: 0, effect: '【魔力】A(9)以上条件。味方1体の宝具《物理攻撃》ダメ半減（切り捨て）。' },
+  { name: '幻惑分身', type: '防御型', slot: 1, counter: 8, vesselCost: 0, effect: '同エリアに分身2体配置。1体につき物理/魔術防御判定+3（シーン終了まで）。' },
+  { name: '命中阻止', type: '防御型', slot: 3, counter: 12, vesselCost: 0, effect: 'この手番中、味方対象物理/魔術攻撃判定ファンブル化。' },
+  { name: '奇襲対応', type: '防御型', slot: 0, counter: 2, vesselCost: 0, effect: '[奇襲防御判定]でも使用可能になる。' },
+  { name: 'マスターアヴォイド', type: '防御型', slot: 2, counter: 6, vesselCost: 0, effect: 'この手番中、マスターの物理/魔術防御判定+5。' },
+  { name: 'マスターディフェンスアップ', type: '防御型', slot: 2, counter: 6, vesselCost: 0, effect: 'この手番中、マスターの被ダメ-20。' },
+
+  // 特殊型
+  { name: '回復', type: '特殊型', slot: 2, counter: 8, vesselCost: 0, effect: '任意時、対象1体HPを「魔力×3（最大30）」回復。' },
+  { name: '強化支援', type: '特殊型', slot: 2, counter: 3, vesselCost: 0, effect: '任意時、対象次判定+4。' },
+  { name: '後手逆転', type: '特殊型', slot: 3, counter: 6, vesselCost: 0, effect: '判定直後、敵対キャラ1体の判定を-6。' },
+  { name: '極暗殺', type: '特殊型', slot: 3, counter: 6, vesselCost: 0, effect: '[奇襲攻撃判定]時発動。成功時ダメの代わりに現在HP半減（切り捨て）。' },
+  { name: '極毒殺', type: '特殊型', slot: 3, counter: 8, vesselCost: 0, effect: '[奇襲攻撃判定]時発動。命中時、各フェイズ/ターン終了毎に「12-対象耐久」固定ダメ。' },
+  { name: '治癒阻害の毒', type: '特殊型', slot: 2, counter: 2, vesselCost: 0, effect: '敏捷対抗勝利時、対象HP回復量を自身【敏捷】分減少（累積）。' },
+  { name: '復活', type: '特殊型', slot: 2, counter: 12, vesselCost: 0, effect: '1シーン1回。死亡時HP1で蘇生（ランクBで最大HP半分、Aで全快）。' },
+  { name: '契約破りの術', type: '特殊型', slot: 4, counter: 8, vesselCost: 0, effect: '【魔力】A(9)以上条件。攻撃命中対象の契約を戦闘終了時まで解除。' },
+  { name: '障壁展開', type: '特殊型', slot: 4, counter: 12, vesselCost: 0, effect: '味方HP2D8回復＆被ダメ0（次ターン同先手値到達時解除、自身2ターン行動不能）。' },
+  { name: '放出防御', type: '特殊型', slot: 1, counter: 3, vesselCost: 0, effect: '被ダメ直前、カウンター3/6/10消費で5/12/25軽減（軽減不可ダメも軽減可）。' },
+  { name: 'カウンターチャージ', type: '特殊型', slot: 1, counter: 2, vesselCost: 0, effect: '任意時、対象1体の宝具カウンター+1。' },
+  { name: 'チャージダウン', type: '特殊型', slot: 1, counter: 2, vesselCost: 0, effect: '相手宝具宣言直後、対象カウンター-1（不足時不発・宣言やり直し）。' },
+  { name: '判定変更', type: '特殊型', slot: 1, counter: 4, vesselCost: 0, effect: '判定直前、任意【能力値】で判定可能。' },
+  { name: '多重分身', type: '特殊型', slot: 1, counter: 8, vesselCost: 0, effect: '味方対象選択直後、分身2体配置しタゲをランダム分散。' },
+  { name: 'ステータスアップ', type: '特殊型', slot: 2, counter: 8, vesselCost: 0, effect: '戦闘中任意発動/解除。全能力+2（ラック除く・他宝具/スキル併用不可）。' },
+  { name: 'ステータスダウン', type: '特殊型', slot: 2, counter: 10, vesselCost: 0, effect: '戦闘中任意発動/解除。対象1体全能力ランク1段階低下（3ターン）。' },
+  { name: '常時宝具停止', type: '特殊型', slot: 3, counter: 3, vesselCost: 0, effect: '【魔力】B(8)以上条件。ターン開始時、対象1体の常時型宝具を1ターン停止。' },
+  { name: 'ダメージ補正無効', type: '特殊型', slot: 1, counter: 0, vesselCost: 0, effect: '【魔力】B(8)以上条件。対象1体の常時外ダメ増減効果を1判定分無効化。' },
+  { name: '判定補正無効', type: '特殊型', slot: 1, counter: 0, vesselCost: 0, effect: '【魔力】B(8)以上条件。対象1体の常時外攻撃/防御判定増減を1判定分無効化。' },
+  { name: '状態回復', type: '特殊型', slot: 2, counter: 4, vesselCost: 0, effect: '同意対象1体のサブ消費解除効果を終了（追加カウンターで上位解除可）。' },
+  { name: 'ヒットポイントアップ', type: '特殊型', slot: 1, counter: 4, vesselCost: 0, effect: 'ラック最大2消費で「消費ラック×10+10」の一時HP獲得（シーン終了まで）。' },
+  { name: 'ターゲット集中', type: '特殊型', slot: 2, counter: 3, vesselCost: 0, effect: '同エリア複数対象攻撃のタゲを自身のみに変更（追加2カウンターで単体攻撃も可）。' },
+  { name: 'チャージアップ', type: '特殊型', slot: 1, counter: 8, vesselCost: 0, effect: 'サブ消費で次ターン「前ターン何もしない」条件を満たした扱い。' },
+  { name: 'オラクル', type: '特殊型', slot: 3, counter: 8, vesselCost: 0, effect: 'GMに1つ質問可（拒否時はカウンター消費なし）。' },
+  { name: '小さな奇跡', type: '特殊型', slot: 4, counter: 20, vesselCost: 0, effect: 'GM相談の上、サーヴァント可能な範囲で願い1つ実現（以後宝具使用不可）。' },
+  { name: 'トレース：ノウブルファンタズム', type: '特殊型', slot: 5, counter: 0, vesselCost: 0, effect: 'シナリオ中見た宝具（常時型除く）をコピー発動（各1回）。' },
+  { name: 'トレース：アタック', type: '特殊型', slot: 5, counter: 0, vesselCost: 0, effect: 'シナリオ中見た攻撃型宝具をコピー発動。' },
+  { name: 'トレース：ディフェンス', type: '特殊型', slot: 5, counter: 0, vesselCost: 0, effect: 'シナリオ中見た防御型宝具をコピー発動。' },
+  { name: 'トレース：スペシャル', type: '特殊型', slot: 5, counter: 0, vesselCost: 0, effect: 'シナリオ中見た特殊型宝具をコピー発動。' },
+  { name: 'マスターパワーアップ', type: '特殊型', slot: 2, counter: 8, vesselCost: 0, effect: '戦闘中任意発動/解除。マスター全能力+2（ラック除く・戦闘終了まで）。' },
+
+  // 常時型（消費カウンターの代わりに魔力の器最大値低下）
+  { name: '霊基補強', type: '常時型', slot: 1, counter: 0, vesselCost: 0, effect: '筋力/耐久/敏捷/魔力/幸運から1つ+1（1体1つまで）。' },
+  { name: '黒の幻想', type: '常時型', slot: 3, counter: 0, vesselCost: 8, effect: '【筋力】初期値がEX(12)となる（上限突破）。魔力の器-8。' },
+  { name: '灰の幻想', type: '常時型', slot: 3, counter: 0, vesselCost: 8, effect: '【敏捷】初期値がEX(12)となる（上限突破）。魔力の器-8。' },
+  { name: '白の幻想', type: '常時型', slot: 3, counter: 0, vesselCost: 12, effect: '【魔力】初期値がEX(12)となる（上限突破）。魔力の器-12。' },
+  { name: '軍陣', type: '常時型', slot: 2, counter: 0, vesselCost: 5, effect: '味方陣営の全判定+1。魔力の器-5。' },
+  { name: '真名隠蔽', type: '常時型', slot: 2, counter: 0, vesselCost: 2, effect: '幸運判定以外での真名看破不可・視認時開示任意（ランクAはスロット3・魔力の器-3・偽装可）。' },
+  { name: '英霊の武具', type: '常時型', slot: 2, counter: 0, vesselCost: 12, effect: '選択攻撃方法与ダメ+6（ランクAはスロット3・魔力の器-20・+10）。' },
+  { name: '英霊の防具', type: '常時型', slot: 2, counter: 0, vesselCost: 12, effect: '選択攻撃方法被ダメ6軽減（ランクAはスロット3・魔力の器-20・10軽減）。' },
+  { name: '骨切肉断', type: '常時型', slot: 2, counter: 0, vesselCost: 8, effect: '防御判定自動失敗。攻撃終了後、攻撃元へ「相手カウンター+5（最大15）」固定ダメ。魔力の器-8。' },
+  { name: '封印具', type: '常時型', slot: 2, counter: 0, vesselCost: 0, effect: '選択宝具を1ターン経過まで封印し、解放時ターン数分任意能力ボーナス。' },
+  { name: '魔力拡散', type: '常時型', slot: 4, counter: 0, vesselCost: 8, effect: '自身および同エリア全キャラのカウンター増加不可。魔力の器-8。' },
+  { name: '断絶障壁', type: '常時型', slot: 2, counter: 0, vesselCost: 10, effect: '耐久C(6)以上条件（呪的防御と排他）。最大HP1となり常時「耐久×2+魔力×2」軽減。魔力の器-10。' },
+  { name: '呪的防御', type: '常時型', slot: 4, counter: 0, vesselCost: 12, effect: '断絶障壁と排他。カウンター4以下宝具追加ダメ0、5〜7半減。魔力の器-12。' },
+  { name: '宝具スキル無効化', type: '常時型', slot: 3, counter: 0, vesselCost: 6, effect: 'GM許可要。指定宝具スキル1種の効果を無効化。魔力の器-6。' },
+  { name: '発動制限', type: '常時型', slot: 0, counter: 0, vesselCost: 0, effect: '任意条件を設定し、条件該当時プラス効果不可・マイナス/コストのみ発動。' },
+  { name: '一心同体', type: '常時型', slot: 7, counter: 0, vesselCost: 0, effect: '二人一組召喚データ作成（1体1つまで・スキルスロット共有・連動死亡）。' },
+  { name: '常時宝具破棄', type: '常時型', slot: 0, counter: 0, vesselCost: 0, effect: '任意または条件で当該常時宝具を聖杯戦争終了まで永続無効化。' },
+
+  // 召喚型
+  { name: 'トルーパーサモン：ポーン', type: '召喚型', slot: 1, counter: 8, vesselCost: 4, effect: 'HP10・ラック5・発動力1・他C(6)召喚（援護体勢/庇う可・召喚毎魔力の器一時-4）。' },
+  { name: 'トルーパーサモン：ナイト', type: '召喚型', slot: 1, counter: 8, vesselCost: 4, effect: 'HP20・ラック0・発動力4・敏捷C(6)・他D(4)・騎乗A召喚（援護体勢可・召喚毎魔力の器一時-4）。' },
+  { name: 'トルーパーサモン：ルーク', type: '召喚型', slot: 1, counter: 8, vesselCost: 4, effect: 'HP20・ラック1・発動力1・他E(2)・守護騎士A召喚（召喚毎魔力の器一時-4）。' },
+  { name: 'トルーパーサモン：ビショップ', type: '召喚型', slot: 1, counter: 8, vesselCost: 4, effect: 'HP20・ラック4・発動力2・魔力C(6)・他E(2)・治癒の廻り環A召喚（召喚毎魔力の器一時-4）。' },
+  { name: 'トルーパーサモン：クイーン', type: '召喚型', slot: 2, counter: 8, vesselCost: 4, effect: 'HP30・ラック6・発動力2・他B(8)召喚（召喚毎魔力の器一時-4）。' },
+  { name: 'トルーパーサモン：スーサイドソルジャー', type: '召喚型', slot: 1, counter: 5, vesselCost: 2, effect: 'HP5・ラック1・発動力1・他E(1)自爆兵召喚（死亡時同エリア1体に5固定ダメ・召喚毎魔力の器一時-2）。' },
+  { name: 'プロモーション：アーム', type: '召喚型', slot: 0, counter: 1, vesselCost: 0, effect: 'トルーパーサモン併用。召喚体HP+5・判定+1・同時維持上限2体（他プロモーション排他）。' },
+  { name: 'プロモーション：ヘッド', type: '召喚型', slot: 0, counter: 2, vesselCost: 0, effect: 'トルーパーサモン併用。召喚体HP+10・判定+2・同時維持上限1体（他プロモーション排他）。' },
+  { name: 'プロモーション：ソード', type: '召喚型', slot: 0, counter: 1, vesselCost: 0, effect: 'トルーパーサモン併用。召喚体【魔力】-2（最低0）し【筋力】へ加算（他プロモーション排他）。' },
+  { name: 'プロモーション：ワンド', type: '召喚型', slot: 0, counter: 1, vesselCost: 0, effect: 'トルーパーサモン併用。召喚体【筋力】-2（最低0）し【魔力】へ加算（他プロモーション排他）。' },
+  { name: 'サモン：ソルジャー', type: '召喚型', slot: 2, counter: 10, vesselCost: 4, effect: 'HP20・ラック4・発動力2・全C(6)・戦闘続行C召喚（同時1体・ダイス判定[クリ13/ファン7]・一時-4）。' },
+  { name: 'サモン：ヴォーパル', type: '召喚型', slot: 2, counter: 12, vesselCost: 0, effect: '戦闘開始時発動。HP50・ラック8・発動力2・他A(10)召喚（同時1体・シーン終了消滅・ダイス判定[クリ13/ファン7]）。' },
+  { name: 'サモン：ジャバウォック', type: '召喚型', slot: 4, counter: 12, vesselCost: 0, effect: '取得時自身能力上限C(6)固定。移動時発動。HP80・ラック10・発動力2・他EX(12)召喚（同時1体・ダイス判定[クリ13/ファン7]）。' },
+  { name: 'サモン：チャリオット', type: '召喚型', slot: 2, counter: 10, vesselCost: 4, effect: 'HP40・ラック2・発動力2・筋力C・耐久C・敏捷B・魔力C・幸運D召喚（同時1体・騎乗連動・一時-4）。' }
+];
+
+let characters = [];
+let editingId = null;
+let roleFilter = 'all';
+let sortMode = 'order';
+let portraitData = '';
+let portraitImages = [];
+let portraitIndex = 0;
+
+window.onload = () => {
+  loadStorage();
+  if (characters.length === 0) {
+    characters.push(makeDefaultChar('master', '初期マスター'));
+    characters.push(makeDefaultChar('servant', '初期サーヴァント'));
+    saveStorage();
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const shared = params.get('d');
+  if (shared) {
+    try {
+      const dec = JSON.parse(LZString.decompressFromEncodedURIComponent(shared));
+      const imported = { ...makeDefaultChar(dec.role || 'servant', dec.charName || '共有キャラ'), ...dec, id: 'c_' + Date.now() };
+      characters.unshift(imported);
+      saveStorage();
+      openEditor(imported.id);
+      showToast('共有URLからキャラクターを読み込みました');
+      return;
+    } catch (e) { console.error(e); }
+  }
+
+  renderGallery();
+};
+
+function makeDefaultChar(role = 'servant', name = '') {
+  const isMaster = role === 'master';
+  const defaultSkills = isMaster
+    ? [
+        { name: '個性', rank: 'なし', option: '任意ステータス+1', extraSlot: 0, autoOwn: true },
+        { name: '秩序', rank: 'なし', option: '', extraSlot: 0, autoOwn: true },
+        { name: '混沌', rank: 'なし', option: '', extraSlot: 0, autoOwn: true }
+      ]
+    : [
+        { name: '対魔力', rank: 'C', option: '', extraSlot: 0, isClassSkill: true },
+        { name: '騎乗', rank: 'C', option: '', extraSlot: 0, isClassSkill: true }
+      ];
+
+  return {
+    id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+    createdAt: Date.now(),
+    role,
+    charName: name,
+    playerName: '',
+    hpCurrent: isMaster ? 15 : 66,
+    luckCurrent: isMaster ? 2 : 4,
+    luckAllocation: 2,
+    masterLuckDrive: 0,
+    commandSpell: 3,
+    npCounterCurrent: 0,
+    masterAlignment: '秩序・中庸',
+    masterGender: '',
+    svClass: 'セイバー',
+    svTrueName: '',
+    svProfileSpec: '',
+    svPolicyAlign: '秩序',
+    svNatureAlign: '善',
+    mythicAttrs: ['英雄'],
+    kwEncounter: '',
+    kwReveal1: '',
+    kwReveal2: '',
+    manualAdjust: { 筋力: 0, 耐久: 0, 敏捷: 0, 魔力: 0, 幸運: 0 },
+    masterSkillAllocation: { 筋力: 0, 耐久: 0, 敏捷: 0, 魔力: 0, 幸運: 0 },
+    skills: defaultSkills,
+    counterSkills: [],
+    nps: isMaster ? [] : [{ name: '約束された勝利の剣', system: '攻撃型', skillNames: ['大威力攻撃'] }],
+    wishText: '',
+    openingText: '',
+    goodEndText: '',
+    badEndText: '',
+    profileMemo: '',
+    portrait: '',
+    portraits: []
+  };
+}
+
+function loadStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    characters = raw ? JSON.parse(raw) : [];
+  } catch { characters = []; }
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(characters));
+  } catch {
+    showToast('ブラウザ保存容量の上限に達しました。画像サイズを縮小してください');
+  }
+}
+
+function setRoleFilter(r) {
+  roleFilter = r;
+  document.querySelectorAll('#galleryRoleTabs .role-tab').forEach(b => b.classList.toggle('active', b.dataset.role === r));
+  renderGallery();
+}
+
+function setSortMode(m) {
+  sortMode = m;
+  document.getElementById('sortOrderBtn').classList.toggle('active', m === 'order');
+  document.getElementById('sortNameBtn').classList.toggle('active', m === 'name');
+  renderGallery();
+}
+
+function goToGallery() {
+  if (editingId) {
+    autoSave();
+    editingId = null;
+  }
+  document.getElementById('editorView').classList.add('hidden');
+  document.getElementById('editorActions').classList.add('hidden');
+  document.getElementById('galleryView').classList.remove('hidden');
+  document.getElementById('galleryActions').classList.remove('hidden');
+  renderGallery();
+}
+
+function openNewCharacter(role) {
+  const targetRole = role || (roleFilter === 'master' ? 'master' : 'servant');
+  const ch = makeDefaultChar(targetRole, '');
+  characters.unshift(ch);
+  saveStorage();
+  openEditor(ch.id);
+}
+
+function openEditor(id) {
+  const ch = characters.find(c => c.id === id);
+  if (!ch) return;
+  editingId = ch.id;
+
+  document.getElementById('galleryView').classList.add('hidden');
+  document.getElementById('galleryActions').classList.add('hidden');
+  document.getElementById('editorView').classList.remove('hidden');
+  document.getElementById('editorActions').classList.remove('hidden');
+
+  if (ch.role === 'master') {
+    const seenMasterSkills = new Set();
+    ch.skills = (ch.skills || []).filter(s => { if (seenMasterSkills.has(s.name)) return false; seenMasterSkills.add(s.name); return true; });
+  }
+  applyCharacterToForm(ch);
+}
+
+function renderGallery() {
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+
+  let list = characters.filter(c => roleFilter === 'all' || c.role === roleFilter);
+  if (sortMode === 'name') {
+    list = [...list].sort((a, b) => (a.charName || '名称未設定').localeCompare(b.charName || '名称未設定', 'ja'));
+  }
+
+  list.forEach(ch => {
+    const card = document.createElement('div');
+    card.className = 'char-card';
+    card.onclick = () => openEditor(ch.id);
+
+    const isMaster = ch.role === 'master';
+    const titleName = ch.charName || (isMaster ? '名称未設定マスター' : `${ch.svClass || 'SV'}（真名未設定）`);
+    const badgeText = isMaster ? 'マスター' : `SV / ${ch.svClass || 'セイバー'}`;
+
+    card.innerHTML = `
+      <button class="card-del" title="削除" onclick="deleteChar(event, '${ch.id}')">×</button>
+      ${(ch.portraits?.[0] || ch.portrait) ? `<img class="card-img" src="${ch.portraits?.[0] || ch.portrait}" alt="${esc(titleName)}">` : `<div class="no-img">NO IMAGE</div>`}
+      <div class="card-badge ${ch.role}">${badgeText}</div>
+      <div class="card-bottom">
+        <div class="card-name">${esc(titleName)}</div>
+        <div class="card-stripe"></div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  const addCard = document.createElement('div');
+  addCard.className = 'add-card';
+  addCard.textContent = '＋';
+  addCard.title = '新規キャラクター作成';
+  addCard.onclick = () => openNewCharacter(roleFilter === 'master' ? 'master' : 'servant');
+  grid.appendChild(addCard);
+}
+
+function deleteChar(e, id) {
+  e.stopPropagation();
+  if (!confirm('このキャラクターを削除しますか？')) return;
+  characters = characters.filter(c => c.id !== id);
+  saveStorage();
+  renderGallery();
+  showToast('削除しました');
+}
+
+function deleteCurrentCharacter() {
+  if (!editingId) return;
+  if (!confirm('このキャラクターを削除しますか？')) return;
+  characters = characters.filter(c => c.id !== editingId);
+  saveStorage();
+  editingId = null;
+  goToGallery();
+  showToast('削除しました');
+}
+
+function onServantClassChange() {
+  const ch = getCurrentChar();
+  if (!ch || ch.role !== 'servant') return;
+  const cls = document.getElementById('svClass').value;
+  const cData = CLASS_DATA[cls];
+  // クラススキルを新クラスのものへ入替（既存選択スキルは維持）
+  const nonClass = (ch.skills || []).filter(s => !s.isClassSkill);
+  const newClassSkills = cData.classSkills.map(cs => ({
+    name: cs.name,
+    rank: cs.rank,
+    option: '',
+    extraSlot: 0,
+    isClassSkill: true
+  }));
+  ch.skills = [...newClassSkills, ...nonClass];
+  ch.luckAllocation = cData.base.幸運;
+  saveStorage();
+  renderAcquiredSkills(ch);
+  recalcAll();
+  autoSave();
+}
+
+function normalizeMasterAlignment(value) {
+  const valid = ['秩序・善','秩序・中庸','秩序・悪','中立・善','中立・中庸','中立・悪','混沌・善','混沌・中庸','混沌・悪'];
+  if (valid.includes(value)) return value;
+  if (['秩序','中立','混沌'].includes(value)) return `${value}・中庸`;
+  return '秩序・中庸';
+}
+
+function getMasterPolicyAlignment(ch) {
+  return normalizeMasterAlignment(ch?.masterAlignment).split('・')[0];
+}
+
+function isMasterSkillEligible(skill, ch) {
+  if (!skill.requiredAlignment) return true;
+  const alignment = normalizeMasterAlignment(ch?.masterAlignment);
+  const policy = alignment.split('・')[0];
+  const required = Array.isArray(skill.requiredAlignment)
+    ? skill.requiredAlignment
+    : [skill.requiredAlignment];
+  return required.includes(policy) || required.includes(alignment);
+}
+
+function onMasterAlignmentChange() {
+  autoSave();
+  populateSkillPresets('master');
+}
+
+function populateSkillPresets(role) {
+  const ch = getCurrentChar();
+  const pool = role === 'master' ? MASTER_SKILLS.filter(sk => isMasterSkillEligible(sk, ch)) : SERVANT_SKILLS;
+  const sel = document.getElementById('skillPresetSelect');
+  sel.innerHTML = '';
+  pool.forEach((sk, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `[${sk.category}] ${sk.name}`;
+    sel.appendChild(opt);
+  });
+  onSkillPresetChange();
+
+  if (role === 'servant') {
+    const cSel = document.getElementById('counterSkillSelect');
+    cSel.innerHTML = '';
+    COUNTER_SKILLS.forEach((cs, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${cs.name}（基本消費:${cs.slot}）`;
+      cSel.appendChild(opt);
+    });
+  }
+}
+
+function onSkillPresetChange() {
+  const ch = getCurrentChar();
+  if (!ch) return;
+  const pool = ch.role === 'master' ? MASTER_SKILLS.filter(item => isMasterSkillEligible(item, ch)) : SERVANT_SKILLS;
+  const sk = pool[Number(document.getElementById('skillPresetSelect').value) || 0];
+  const rankSel = document.getElementById('skillRankSelect');
+  rankSel.innerHTML = '';
+  Object.entries(sk.ranks).forEach(([rKey, rInfo]) => {
+    const opt = document.createElement('option');
+    opt.value = rKey;
+    opt.textContent = `ランク: ${rKey}（消費枠:${rInfo.slot}）`;
+    rankSel.appendChild(opt);
+  });
+  rankSel.onchange = updateSkillPreview;
+  updateSkillPreview();
+}
+
+function updateSkillPreview() {
+  const ch = getCurrentChar();
+  if (!ch) return;
+  const pool = ch.role === 'master' ? MASTER_SKILLS.filter(item => isMasterSkillEligible(item, ch)) : SERVANT_SKILLS;
+  const sk = pool[Number(document.getElementById('skillPresetSelect').value) || 0];
+  const rKey = document.getElementById('skillRankSelect').value;
+  const rInfo = sk.ranks[rKey];
+  const tag = sk.isStatusSkill ? 'ステータススキル（6枠制限外）' : '通常スキル';
+  document.getElementById('skillEffectPreview').innerHTML =
+    `<strong>${esc(sk.name)}</strong> [${tag}] ／ 効果: ${esc(rInfo ? rInfo.effect : '')}`;
+}
+
+function addSelectedSkill() {
+  const ch = getCurrentChar();
+  if (!ch) return;
+  const pool = ch.role === 'master' ? MASTER_SKILLS.filter(item => isMasterSkillEligible(item, ch)) : SERVANT_SKILLS;
+  const sk = pool[Number(document.getElementById('skillPresetSelect').value) || 0];
+  const rank = document.getElementById('skillRankSelect').value;
+  const option = document.getElementById('skillOptionInput').value.trim();
+  const extraSlot = Number(document.getElementById('skillExtraSlotInput').value) || 0;
+
+  if (ch.role === 'master' && ch.skills.some(s => s.name === sk.name)) {
+    showToast(`マスタースキル「${sk.name}」は同じ名前を2つ以上取得できません`);
+    return;
+  }
+  if (!sk.allowDuplicate && ch.skills.some(s => s.name === sk.name)) {
+    showToast(`「${sk.name}」は既に取得済みです`);
+    return;
+  }
+
+  ch.skills.push({
+    name: sk.name,
+    rank,
+    option,
+    extraSlot,
+    isClassSkill: false
+  });
+
+  document.getElementById('skillOptionInput').value = '';
+  document.getElementById('skillExtraSlotInput').value = '0';
+  renderAcquiredSkills(ch);
+  recalcAll();
+  autoSave();
+  showToast(`「${sk.name}」を追加しました`);
+}
+
+function removeSkillAt(index) {
+  const ch = getCurrentChar();
+  if (!ch) return;
+  ch.skills.splice(index, 1);
+  renderAcquiredSkills(ch);
+  recalcAll();
+  autoSave();
+}
+
+function renderAcquiredSkills(ch) {
+  const list = document.getElementById('acquiredSkillsList');
+  list.innerHTML = '';
+  const pool = ch.role === 'master' ? MASTER_SKILLS : SERVANT_SKILLS;
+
+  ch.skills.forEach((s, idx) => {
+    const def = pool.find(p => p.name === s.name) || { category: 'カスタム', isStatusSkill: false, ranks: {} };
+    const rInfo = def.ranks[s.rank] || Object.values(def.ranks)[0] || { slot: 0, effect: '' };
+    const totalSlot = (s.isClassSkill || s.autoOwn) ? 0 : (rInfo.slot + (s.extraSlot || 0));
+    const eligibilityWarning = ch.role === 'master' && !isMasterSkillEligible(def, ch) ? '現在の属性では取得条件外' : '';
+
+    const div = document.createElement('div');
+    div.className = 'added-item';
+    div.innerHTML = `
+      <div class="item-top">
+        <div>
+          <span class="item-title">${esc(s.name)}${s.option ? `：${esc(s.option)}` : ''}</span>
+          <span class="item-meta"> [ランク:${esc(s.rank)} / 消費枠:${totalSlot} / ${s.autoOwn ? '初期自動所持' : (s.isClassSkill ? 'クラススキル' : (def.isStatusSkill ? 'ステータススキル' : '通常スキル'))}] ${eligibilityWarning ? `<strong class=\"over-cap\">${eligibilityWarning}</strong>` : ''}</span>
+        </div>
+        ${s.autoOwn ? '' : `<button class="btn-remove" onclick="removeSkillAt(${idx})">削除</button>`}
+      </div>
+      <div class="item-effect">${esc(rInfo.effect || '')}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addCounterSkill() {
+  const ch = getCurrentChar();
+  if (!ch || ch.role !== 'servant') return;
+  if ((ch.counterSkills || []).length >= 5) {
+    showToast('宝具カウンタースキルは最大5つまでです');
+    return;
+  }
+  const cs = COUNTER_SKILLS[Number(document.getElementById('counterSkillSelect').value) || 0];
+  const addSlot = Number(document.getElementById('counterSkillSlotAdd').value) || 0;
+  if (ch.counterSkills.some(x => x.name === cs.name)) {
+    showToast(`「${cs.name}」は既に取得済みです`);
+    return;
+  }
+  ch.counterSkills.push({ name: cs.name, addSlot });
+  renderCounterSkills(ch);
+  recalcAll();
+  autoSave();
+}
+
+function removeCounterSkillAt(idx) {
+  const ch = getCurrentChar();
+  if (!ch) return;
+  ch.counterSkills.splice(idx, 1);
+  renderCounterSkills(ch);
+  recalcAll();
+  autoSave();
+}
+
+function renderCounterSkills(ch) {
+  const list = document.getElementById('counterSkillsList');
+  list.innerHTML = '';
+  (ch.counterSkills || []).forEach((item, idx) => {
+    const def = COUNTER_SKILLS.find(c => c.name === item.name);
+    if (!def) return;
+    const div = document.createElement('div');
+    div.className = 'added-item';
+    div.innerHTML = `
+      <div class="item-top">
+        <div>
+          <span class="item-title">${esc(def.name)}</span>
+          <span class="item-meta"> [消費宝具枠:${def.slot + (item.addSlot || 0)}]</span>
+        </div>
+        <button class="btn-remove" onclick="removeCounterSkillAt(${idx})">削除</button>
+      </div>
+      <div class="item-effect">${esc(def.effect)}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addNoblePhantasm() {
+  const ch = getCurrentChar();
+  if (!ch || ch.role !== 'servant') return;
+  ch.nps = ch.nps || [];
+  ch.nps.push({ name: '新規宝具', system: '攻撃型', skillNames: [] });
+  renderNps(ch);
+  recalcAll();
+  autoSave();
+}
+
+function removeNpAt(idx) {
+  const ch = getCurrentChar();
+  if (!ch) return;
+  ch.nps.splice(idx, 1);
+  renderNps(ch);
+  recalcAll();
+  autoSave();
+}
+
+function renderNps(ch) {
+  const wrap = document.getElementById('npList');
+  wrap.innerHTML = '';
+  const nps = ch.nps || [];
+
+  nps.forEach((np, nIdx) => {
+    const available = NP_SKILLS.filter(s => s.type === '汎用' || s.type === np.system);
+    let sumSlot = 0;
+    let sumCounter = 0;
+    let sumVesselCost = 0;
+    (np.skillNames || []).forEach(sn => {
+      const sk = NP_SKILLS.find(x => x.name === sn);
+      if (sk) {
+        sumSlot += sk.slot;
+        sumCounter += sk.counter;
+        sumVesselCost += sk.vesselCost;
+      }
+    });
+
+    const div = document.createElement('div');
+    div.className = 'np-card';
+    div.innerHTML = `
+      <div class="item-top">
+        <div class="row-2" style="flex: 1; margin-right: 8px;">
+          <input type="text" value="${esc(np.name)}" placeholder="宝具名" oninput="updateNpName(${nIdx}, this.value)">
+          <select onchange="updateNpSystem(${nIdx}, this.value)">
+            ${['攻撃型', '防御型', '特殊型', '常時型', '召喚型'].map(sys =>
+              `<option value="${sys}" ${np.system === sys ? 'selected' : ''}>${sys}宝具</option>`
+            ).join('')}
+          </select>
+        </div>
+        <span class="item-meta">宝具枠:${sumSlot} ／ 合計宝具カウンター:${sumCounter}${sumVesselCost ? ` ／ 魔力の器-${sumVesselCost}` : ''}</span>
+        <button class="btn-remove" onclick="removeNpAt(${nIdx})">削除</button>
+      </div>
+      <div class="chip-row" style="margin-top: 8px;">
+        ${available.map(sk => {
+          const checked = (np.skillNames || []).includes(sk.name);
+          const meta = sk.type === '常時型' ? `枠${sk.slot}/器-${sk.vesselCost}` : `枠${sk.slot}/C${sk.counter}`;
+          return `<label class="chip-label" title="${esc(sk.effect)}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleNpSkill(${nIdx}, '${esc(sk.name)}', this.checked)">
+            ${esc(sk.name)} (${meta})
+          </label>`;
+        }).join('')}
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function updateNpName(idx, val) {
+  const ch = getCurrentChar();
+  if (!ch || !ch.nps[idx]) return;
+  ch.nps[idx].name = val;
+  autoSave();
+}
+
+function updateNpSystem(idx, sys) {
+  const ch = getCurrentChar();
+  if (!ch || !ch.nps[idx]) return;
+  ch.nps[idx].system = sys;
+  ch.nps[idx].skillNames = [];
+  renderNps(ch);
+  recalcAll();
+  autoSave();
+}
+
+function toggleNpSkill(nIdx, skillName, checked) {
+  const ch = getCurrentChar();
+  if (!ch || !ch.nps[nIdx]) return;
+  const set = new Set(ch.nps[nIdx].skillNames || []);
+  if (checked) set.add(skillName);
+  else set.delete(skillName);
+  ch.nps[nIdx].skillNames = [...set];
+  renderNps(ch);
+  recalcAll();
+  autoSave();
+}
+
+// マスタースキルから得られる任意割り振りポイントを集計
+function getMasterFreeSkillPoints(ch) {
+  if (!ch || ch.role !== 'master') return 0;
+  return (ch.skills || []).reduce((sum, s) => {
+    const def = MASTER_SKILLS.find(p => p.name === s.name);
+    const rankInfo = def && (def.ranks[s.rank] || Object.values(def.ranks)[0]);
+    return sum + (rankInfo?.freeStatPoints || 0);
+  }, 0);
+}
+
+function updateMasterSkillAllocation(stat, value) {
+  const ch = getCurrentChar();
+  if (!ch || ch.role !== 'master') return;
+  const pool = getMasterFreeSkillPoints(ch);
+  ch.masterSkillAllocation = ch.masterSkillAllocation || {};
+  const otherUsed = STATS.filter(s => s !== stat).reduce((sum, s) => sum + Math.max(0, Number(ch.masterSkillAllocation[s]) || 0), 0);
+  ch.masterSkillAllocation[stat] = Math.max(0, Math.min(Number(value) || 0, pool - otherUsed));
+  recalcAll();
+  saveStorage();
+}
+
+// 全体再計算
+function recalcAll() {
+  const ch = getCurrentChar();
+  if (!ch) return;
+
+  const isMaster = ch.role === 'master';
+  const pool = isMaster ? MASTER_SKILLS : SERVANT_SKILLS;
+  const cData = !isMaster ? (CLASS_DATA[ch.svClass] || CLASS_DATA['セイバー']) : null;
+
+  // 基礎能力値
+  const baseStats = isMaster
+    ? { 筋力: 2, 耐久: 1, 敏捷: 2, 魔力: 2, 幸運: 2 }
+    : { ...cData.base };
+
+  const skillStatAdd = { 筋力: 0, 耐久: 0, 敏捷: 0, 魔力: 0, 幸運: 0 };
+  const capOverrides = {}; // 能力名 -> 最大値
+
+  let skillSlotUsed = 0;
+  let scene1Count = 0;
+  let drainAllSlots = false;
+  let hpMaxBonus = 0;
+  let luckMaxBonus = 0;
+  let luckDriveBonus = 0;
+  let vesselBonus = 0;
+  let extraSkillSlotFromSkills = 0;
+  let extraNpSlotFromSkills = 0;
+  let maxCapAllOverride = null;
+
+  // 取得スキル集計
+  (ch.skills || []).forEach(s => {
+    const def = pool.find(p => p.name === s.name);
+    if (!def) return;
+    const rInfo = def.ranks[s.rank] || Object.values(def.ranks)[0] || {};
+
+    if (!s.autoOwn && !s.isClassSkill) {
+      if (rInfo.drainAllSlots) {
+        drainAllSlots = true;
+      } else if (rInfo.dynamicSlot === 'scene1Skills') {
+        // 1シーン1回スキル数は後で集計
+      } else {
+        skillSlotUsed += (rInfo.slot || 0) + (s.extraSlot || 0);
+      }
+    }
+
+    if (rInfo.statAdd) {
+      STATS.forEach(st => {
+        if (rInfo.statAdd[st]) skillStatAdd[st] += rInfo.statAdd[st];
+      });
+    }
+
+    if (rInfo.capEx) {
+      const targetStat = STATS.find(st => (s.option || '').includes(st));
+      if (targetStat) {
+        capOverrides[targetStat] = 12;
+      } else {
+        STATS.forEach(st => {
+          if ((s.option || '').includes(st)) capOverrides[st] = 12;
+        });
+      }
+    }
+
+    if (rInfo.hpMaxAdd) hpMaxBonus += rInfo.hpMaxAdd;
+    if (rInfo.luckMaxAdd) luckMaxBonus += rInfo.luckMaxAdd;
+    if (rInfo.luckDriveAdd) luckDriveBonus += rInfo.luckDriveAdd;
+    if (rInfo.vesselAdd) vesselBonus += rInfo.vesselAdd;
+    if (rInfo.npSlotAdd) extraNpSlotFromSkills += rInfo.npSlotAdd;
+
+    if ((rInfo.effect || '').includes('1シーン1回')) scene1Count += 1;
+    if (s.name === '魔術師') extraSkillSlotFromSkills += 1;
+    if (s.name === '儀式強化') extraSkillSlotFromSkills += (s.rank === 'Ⅱ' ? 2 : 1);
+  });
+
+  // マスターの任意割り振りポイントを、固定スキル上昇値と分離して集計
+  let masterFreeStatPoints = 0;
+  if (isMaster) {
+    masterFreeStatPoints = getMasterFreeSkillPoints(ch);
+    ch.masterSkillAllocation = ch.masterSkillAllocation || {};
+    let remaining = masterFreeStatPoints;
+    STATS.forEach(st => {
+      const requested = Math.max(0, Number(ch.masterSkillAllocation[st]) || 0);
+      const allocated = Math.min(requested, remaining);
+      ch.masterSkillAllocation[st] = allocated;
+      skillStatAdd[st] += allocated;
+      remaining -= allocated;
+    });
+  }
+
+  // 英霊属性ボーナス（サーヴァント）
+  let mythicSlotAdd = 0;
+  const checkedMythic = !isMaster ? getCheckedMythicAttrs() : [];
+  if (!isMaster) {
+    if (checkedMythic.length >= 3) mythicSlotAdd = 3;
+    else if (checkedMythic.length === 2) mythicSlotAdd = 1;
+  }
+
+  // 宝具スロット＆常時型宝具による魔力の器低下
+  let npSlotUsed = 0;
+  let multiNpCount = 0;
+  let constantVesselCost = 0;
+  let hasJabberwock = false;
+
+  if (!isMaster) {
+    (ch.counterSkills || []).forEach(cs => {
+      const def = COUNTER_SKILLS.find(x => x.name === cs.name);
+      if (def) npSlotUsed += def.slot + (cs.addSlot || 0);
+    });
+
+    (ch.nps || []).forEach(np => {
+      (np.skillNames || []).forEach(sn => {
+        const sk = NP_SKILLS.find(x => x.name === sn);
+        if (!sk) return;
+        npSlotUsed += sk.slot;
+        constantVesselCost += sk.vesselCost || 0;
+        if (sk.name === '複数取得') multiNpCount += 1;
+        if (sk.name === 'サモン：ジャバウォック') {
+          hasJabberwock = true;
+          maxCapAllOverride = 6;
+        }
+      });
+    });
+  }
+
+  // 保有スキルスロット上限
+  let maxSkillSlot = isMaster ? 10 : (cData.skillSlot + mythicSlotAdd);
+  (ch.skills || []).forEach(s => {
+    const def = pool.find(p => p.name === s.name);
+    if (!def) return;
+    const rInfo = def.ranks[s.rank] || Object.values(def.ranks)[0] || {};
+    if (rInfo.dynamicSlot === 'scene1Skills' && !s.autoOwn && !s.isClassSkill) {
+      skillSlotUsed += scene1Count + (s.extraSlot || 0);
+    }
+  });
+  if (drainAllSlots) {
+    skillSlotUsed = maxSkillSlot;
+  }
+
+  // 最終能力値算出
+  const finalStats = {};
+  STATS.forEach(st => {
+    const manual = Number((ch.manualAdjust && ch.manualAdjust[st]) || 0);
+    let total = baseStats[st] + skillStatAdd[st] + manual;
+    const cap = 8; // 能力値の上限は全キャラクター共通でB(8)
+    const rawTotal = total;
+    total = Math.min(cap, total);
+    finalStats[st] = {
+      base: baseStats[st],
+      skill: skillStatAdd[st],
+      manual,
+      rawTotal,
+      total,
+      cap,
+      over: rawTotal > cap
+    };
+  });
+
+  // 最大HP・魔力の器・ラック・ラック発動力
+  const maxHp = (finalStats['耐久'].total * 5) + finalStats['筋力'].total + finalStats['魔力'].total + finalStats['敏捷'].total + hpMaxBonus;
+  const baseVessel = finalStats['魔力'].total * 2;
+  const maxVessel = Math.max(0, baseVessel + vesselBonus - constantVesselCost);
+
+  let luckVal = 0;
+  let luckDriveVal = 0;
+  let maxLuck = 0;
+
+  if (isMaster) {
+    luckVal = finalStats['幸運'].total;
+    maxLuck = luckVal + luckMaxBonus;
+    luckDriveVal = (Number(document.getElementById('masterLuckDrive').value) || 0) + luckDriveBonus;
+  } else {
+    const alloc = Math.max(0, Math.min(finalStats['幸運'].total, Number(document.getElementById('luckAllocation').value) || 0));
+    luckVal = alloc;
+    maxLuck = luckVal + luckMaxBonus;
+    luckDriveVal = Math.max(0, finalStats['幸運'].total - alloc) + luckDriveBonus;
+  }
+
+  const maxNpSlot = isMaster ? 0 : (cData.npSlot + extraNpSlotFromSkills);
+  const allowedNpCount = 1 + multiNpCount;
+  const currentNpCount = (ch.nps || []).length;
+  const totalSkillCount = (ch.skills || []).length;
+  const nonStatusSkillCount = (ch.skills || []).filter(s => {
+    const def = pool.find(p => p.name === s.name);
+    return !(def && def.isStatusSkill);
+  }).length;
+
+  // サマリーカード描画
+  const sumWrap = document.getElementById('summaryCards');
+  if (isMaster) {
+    sumWrap.innerHTML = `
+      <div class="derived-box"><div class="k">最大HP</div><div class="v">${maxHp}</div><div class="sub">耐久×5+筋+魔+敏+${hpMaxBonus}</div></div>
+      <div class="derived-box"><div class="k">ラック / 発動力</div><div class="v">${luckVal} / ${luckDriveVal}</div><div class="sub">最大ラック:${maxLuck}</div></div>
+      <div class="derived-box"><div class="k">スキルスロット</div><div class="v ${skillSlotUsed > maxSkillSlot ? 'over-cap' : ''}">${skillSlotUsed} / ${maxSkillSlot}</div><div class="sub">初期10枠</div></div>
+      <div class="derived-box"><div class="k">能力上限</div><div class="v">B(8)</div><div class="sub">全能力値共通の上限。超過分は反映しない</div></div>
+    `;
+  } else {
+    sumWrap.innerHTML = `
+      <div class="derived-box"><div class="k">最大HP</div><div class="v">${maxHp}</div><div class="sub">耐久×5+筋+魔+敏+${hpMaxBonus}</div></div>
+      <div class="derived-box"><div class="k">魔力の器</div><div class="v">${maxVessel}</div><div class="sub">基礎${baseVessel}+補正${vesselBonus}-常時${constantVesselCost}</div></div>
+      <div class="derived-box"><div class="k">ラック / 発動力</div><div class="v">${luckVal} / ${luckDriveVal}</div><div class="sub">幸運合計:${finalStats['幸運'].total}</div></div>
+      <div class="derived-box"><div class="k">スキルスロット</div><div class="v ${skillSlotUsed > maxSkillSlot ? 'over-cap' : ''}">${skillSlotUsed} / ${maxSkillSlot}</div><div class="sub">非ST枠:${nonStatusSkillCount}/6（計${totalSkillCount}）</div></div>
+      <div class="derived-box"><div class="k">宝具スロット</div><div class="v ${npSlotUsed > maxNpSlot ? 'over-cap' : ''}">${npSlotUsed} / ${maxNpSlot}</div><div class="sub">宝具数:${currentNpCount}/${allowedNpCount}</div></div>
+    `;
+  }
+
+  document.getElementById('hpMaxDisplay').value = maxHp;
+  document.getElementById('luckMaxDisplay').value = maxLuck;
+  if (!isMaster) {
+    document.getElementById('vesselDisplay').value = `${maxVessel}（基礎${baseVessel}）`;
+    document.getElementById('luckDriveDisplay').value = luckDriveVal;
+  }
+
+  document.getElementById('skillCountInfo').textContent = isMaster
+    ? `スロット: ${skillSlotUsed}/${maxSkillSlot}`
+    : `スロット: ${skillSlotUsed}/${maxSkillSlot} ｜ 非ステータススキル: ${nonStatusSkillCount}/6`;
+
+  if (!isMaster) {
+    document.getElementById('counterSkillCount').textContent = `${(ch.counterSkills || []).length}/5`;
+    document.getElementById('npSlotsInfo').textContent = `宝具枠: ${npSlotUsed}/${maxNpSlot} ｜ 作成数: ${currentNpCount}/${allowedNpCount}${hasJabberwock ? '（能力上限C固定）' : ''}`;
+  }
+
+  // 能力値カード描画
+  const statWrap = document.getElementById('statCards');
+  statWrap.innerHTML = '';
+  STATS.forEach(st => {
+    const info = finalStats[st];
+    const card = document.createElement('div');
+    card.className = 'stat-card';
+    card.innerHTML = `
+      <div class="stat-head">
+        <span class="stat-name">${st}</span>
+        <span class="rank-pill">${numToRank(info.total)}</span>
+      </div>
+      <div class="stat-line">
+        <span>基礎:${info.base} / スキルによる上昇値:${info.skill >= 0 ? '+' : ''}${info.skill}</span>
+        <span class="${info.over ? 'over-cap' : ''}">上限:B(8)</span>
+      </div>
+      <div style="margin-top: 6px; display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.72rem; color: var(--text-muted);">個別調整:</span>
+        <input type="number" value="${info.manual}" oninput="updateManualStat('${st}', this.value)" style="padding: 3px 6px; font-size: 0.82rem;">
+      </div>
+      <div class="stat-total ${info.over ? 'over-cap' : ''}">合計: ${info.total}</div>
+    `;
+    statWrap.appendChild(card);
+  });
+
+  const bonusPanel = document.getElementById('masterSkillBonusPanel');
+  bonusPanel.classList.toggle('hidden', !isMaster);
+  if (isMaster) {
+    const allocation = ch.masterSkillAllocation || {};
+    const allocatedTotal = STATS.reduce((sum, st) => sum + (Number(allocation[st]) || 0), 0);
+    const fixedLines = STATS.filter(st => {
+      const fixed = skillStatAdd[st] - (Number(allocation[st]) || 0);
+      return fixed !== 0;
+    }).map(st => {
+      const fixed = skillStatAdd[st] - (Number(allocation[st]) || 0);
+      return `${st} ${fixed > 0 ? '+' : ''}${fixed}`;
+    });
+    document.getElementById('masterSkillBonusSummary').textContent = `割り振り ${allocatedTotal} / ${masterFreeStatPoints} pt`;
+    document.getElementById('masterSkillBonusFixed').textContent = `スキル効果による固定上昇：${fixedLines.join(' ／ ') || 'なし'}`;
+    document.getElementById('masterSkillBonusControls').innerHTML = STATS.map(st => `
+      <div class="field">
+        <label>${st}への割り振り</label>
+        <input type="number" min="0" max="${masterFreeStatPoints}" step="1" value="${Number(allocation[st]) || 0}" onchange="updateMasterSkillAllocation('${st}', this.value)">
+      </div>`).join('');
+  }
+
+  updateChatPalette(ch, finalStats, maxHp, maxVessel, luckVal, luckDriveVal);
+}
+
+function updateManualStat(st, val) {
+  const ch = getCurrentChar();
+  if (!ch) return;
+  ch.manualAdjust = ch.manualAdjust || {};
+  ch.manualAdjust[st] = Number(val) || 0;
+  recalcAll();
+  autoSave();
+}
+
+function getCheckedMythicAttrs() {
+  return [...document.querySelectorAll('#mythicAttrChips input:checked')].map(i => i.value);
+}
+
+function updateChatPalette(ch, finalStats, maxHp, maxVessel, luckVal, luckDriveVal) {
+  const lines = [];
+  STATS.forEach(st => {
+    const v = finalStats[st].total;
+    lines.push(`2d6+${v} 【${st}判定：${v}（${numToRank(v)}）】`);
+  });
+  lines.push(`2d6+${luckVal} 【ラック判定：${luckVal}】`);
+  if (ch.role === 'servant') {
+    lines.push(`2d6+${luckDriveVal} 【ラック発動力判定：${luckDriveVal}】`);
+  }
+  (ch.skills || []).forEach(s => {
+    if (!s.autoOwn) lines.push(`【スキル：${s.name}${s.option ? `：${s.option}` : ''}（${s.rank}）】`);
+  });
+  if (ch.role === 'servant') {
+    (ch.nps || []).forEach(np => {
+      lines.push(`【宝具解放：${np.name}（${np.system}）】`);
+    });
+  }
+  document.getElementById('chatPalette').value = lines.join('\n');
+}
+
+function applyCharacterToForm(ch) {
+  const isMaster = ch.role === 'master';
+  document.getElementById('roleBadgeTitle').textContent = isMaster ? 'マスター立ち絵' : 'サーヴァント立ち絵';
+  document.getElementById('masterFields').classList.toggle('hidden', !isMaster);
+  document.getElementById('servantFields').classList.toggle('hidden', isMaster);
+  document.getElementById('masterResourceBox').classList.toggle('hidden', !isMaster);
+  document.getElementById('servantResourceBox').classList.toggle('hidden', isMaster);
+  document.getElementById('servantNpSection').classList.toggle('hidden', isMaster);
+  document.getElementById('masterStoryFields').classList.toggle('hidden', !isMaster);
+  document.getElementById('skillPanelTitle').textContent = isMaster ? 'マスタースキル取得' : 'ステータススキル / サーヴァントスキル取得';
+  document.getElementById('masterSkillBonusPanel').classList.toggle('hidden', !isMaster);
+
+  document.getElementById('charName').value = ch.charName || '';
+  document.getElementById('playerName').value = ch.playerName || '';
+  document.getElementById('hpCurrent').value = ch.hpCurrent ?? 20;
+  document.getElementById('luckCurrent').value = ch.luckCurrent ?? 2;
+  document.getElementById('commandSpell').value = ch.commandSpell ?? 3;
+  document.getElementById('masterLuckDrive').value = ch.masterLuckDrive ?? 0;
+
+  document.getElementById('masterAlignment').value = normalizeMasterAlignment(ch.masterAlignment);
+  document.getElementById('masterGender').value = ch.masterGender || '';
+
+  document.getElementById('svClass').value = ch.svClass || 'セイバー';
+  document.getElementById('svTrueName').value = ch.svTrueName || '';
+  document.getElementById('svProfileSpec').value = ch.svProfileSpec || '';
+  document.getElementById('svPolicyAlign').value = ch.svPolicyAlign || '秩序';
+  document.getElementById('svNatureAlign').value = ch.svNatureAlign || '善';
+  document.getElementById('luckAllocation').value = ch.luckAllocation ?? 2;
+  document.getElementById('npCounterCurrent').value = ch.npCounterCurrent ?? 0;
+  document.getElementById('kwEncounter').value = ch.kwEncounter || '';
+  document.getElementById('kwReveal1').value = ch.kwReveal1 || '';
+  document.getElementById('kwReveal2').value = ch.kwReveal2 || '';
+
+  document.querySelectorAll('#mythicAttrChips input').forEach(cb => {
+    cb.checked = (ch.mythicAttrs || []).includes(cb.value);
+  });
+
+  document.getElementById('wishText').value = ch.wishText || '';
+  document.getElementById('openingText').value = ch.openingText || '';
+  document.getElementById('goodEndText').value = ch.goodEndText || '';
+  document.getElementById('badEndText').value = ch.badEndText || '';
+  document.getElementById('profileMemo').value = ch.profileMemo || '';
+
+  portraitImages = Array.isArray(ch.portraits) ? ch.portraits.slice(0, 2) : (ch.portrait ? [ch.portrait] : []);
+  if (!portraitImages.length && ch.portrait) portraitImages = [ch.portrait];
+  portraitIndex = 0;
+  portraitData = portraitImages[portraitIndex] || '';
+  renderPortraitBox(portraitData);
+
+  populateSkillPresets(ch.role);
+  renderAcquiredSkills(ch);
+  if (!isMaster) {
+    renderCounterSkills(ch);
+    renderNps(ch);
+  }
+  recalcAll();
+}
+
+function getCurrentChar() {
+  return characters.find(c => c.id === editingId) || null;
+}
+
+function autoSave() {
+  const ch = getCurrentChar();
+  if (!ch) return;
+
+  ch.charName = document.getElementById('charName').value;
+  ch.playerName = document.getElementById('playerName').value;
+  ch.hpCurrent = Number(document.getElementById('hpCurrent').value) || 0;
+  ch.luckCurrent = Number(document.getElementById('luckCurrent').value) || 0;
+  ch.commandSpell = Number(document.getElementById('commandSpell').value) || 0;
+  ch.masterLuckDrive = Number(document.getElementById('masterLuckDrive').value) || 0;
+
+  ch.masterAlignment = normalizeMasterAlignment(document.getElementById('masterAlignment').value);
+  ch.masterGender = document.getElementById('masterGender').value;
+
+  ch.svClass = document.getElementById('svClass').value;
+  ch.svTrueName = document.getElementById('svTrueName').value;
+  ch.svProfileSpec = document.getElementById('svProfileSpec').value;
+  ch.svPolicyAlign = document.getElementById('svPolicyAlign').value;
+  ch.svNatureAlign = document.getElementById('svNatureAlign').value;
+  ch.mythicAttrs = getCheckedMythicAttrs();
+  ch.luckAllocation = Number(document.getElementById('luckAllocation').value) || 0;
+  ch.npCounterCurrent = Number(document.getElementById('npCounterCurrent').value) || 0;
+  ch.kwEncounter = document.getElementById('kwEncounter').value;
+  ch.kwReveal1 = document.getElementById('kwReveal1').value;
+  ch.kwReveal2 = document.getElementById('kwReveal2').value;
+
+  ch.wishText = document.getElementById('wishText').value;
+  ch.openingText = document.getElementById('openingText').value;
+  ch.goodEndText = document.getElementById('goodEndText').value;
+  ch.badEndText = document.getElementById('badEndText').value;
+  ch.profileMemo = document.getElementById('profileMemo').value;
+  ch.portrait = portraitImages[portraitIndex] || portraitData || '';
+  ch.portraits = portraitImages.slice(0, 2);
+
+  saveStorage();
+  recalcAll();
+}
+
+async function onImageSelect(e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { showToast('画像ファイルを選択してください'); return; }
+  if (portraitImages.length >= 2) { showToast('立ち絵は最大2枚です。先に1枚削除してください。'); return; }
+  try {
+    let dataUrl;
+    if (window.createImageBitmap) {
+      const bmp = await createImageBitmap(f);
+      const ratio = Math.min(1, 1500 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bmp.width * ratio));
+      canvas.height = Math.max(1, Math.round(bmp.height * ratio));
+      canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      bmp.close?.();
+      dataUrl = canvas.toDataURL('image/webp', 0.84);
+    } else {
+      dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => resolve(ev.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(f);
+      });
+    }
+    portraitImages.push(dataUrl);
+    portraitIndex = portraitImages.length - 1;
+    portraitData = portraitImages[portraitIndex];
+    renderPortraitBox(portraitData);
+    autoSave();
+  } catch (err) {
+    console.error(err);
+    showToast('画像を読み込めませんでした');
+  }
+}
+
+function movePortrait(step) {
+  if (!portraitImages.length) return;
+  portraitIndex = (portraitIndex + step + portraitImages.length) % portraitImages.length;
+  portraitData = portraitImages[portraitIndex] || '';
+  renderPortraitBox(portraitData);
+  autoSave();
+}
+
+function deleteCurrentPortrait() {
+  if (!portraitImages.length) return;
+  portraitImages.splice(portraitIndex, 1);
+  portraitIndex = Math.max(0, Math.min(portraitIndex, portraitImages.length - 1));
+  portraitData = portraitImages[portraitIndex] || '';
+  renderPortraitBox(portraitData);
+  autoSave();
+}
+
+function renderPortraitBox(src) {
+  const box = document.getElementById('portraitBox');
+  box.innerHTML = src
+    ? `<img src="${src}" alt="立ち絵">`
+    : `<span style="color: var(--text-muted); font-size: 0.82rem;">画像未選択</span>`;
+  const counter = document.getElementById('portraitCount');
+  if (counter) counter.textContent = `${portraitImages.length ? portraitIndex + 1 : 0} / 2 枚`;
+  const prev = document.getElementById('portraitPrev');
+  const next = document.getElementById('portraitNext');
+  const add = document.getElementById('portraitAdd');
+  const del = document.getElementById('portraitDelete');
+  if (prev) prev.disabled = portraitImages.length < 2;
+  if (next) next.disabled = portraitImages.length < 2;
+  if (add) add.disabled = portraitImages.length >= 2;
+  if (del) del.disabled = portraitImages.length === 0;
+}
+
+// ココフォリア駒コピー
+function copyCcfoliaData() {
+  autoSave();
+  const ch = getCurrentChar();
+  if (!ch) return;
+
+  const isMaster = ch.role === 'master';
+  const maxHp = Number(document.getElementById('hpMaxDisplay').value) || 10;
+  const maxLuck = Number(document.getElementById('luckMaxDisplay').value) || 2;
+
+  const statusList = [
+    { label: 'HP', value: ch.hpCurrent, max: maxHp },
+    { label: 'ラック', value: ch.luckCurrent, max: maxLuck }
+  ];
+
+  if (isMaster) {
+    statusList.push({ label: '令呪', value: ch.commandSpell, max: 3 });
+  } else {
+    const vessel = parseInt(document.getElementById('vesselDisplay').value, 10) || 0;
+    statusList.push({ label: '宝具カウンター', value: ch.npCounterCurrent, max: Math.max(vessel, ch.npCounterCurrent) });
+  }
+
+  const params = [];
+  document.querySelectorAll('#statCards .stat-card').forEach(card => {
+    const label = card.querySelector('.stat-name').textContent;
+    const rank = card.querySelector('.rank-pill').textContent;
+    const totalText = card.querySelector('.stat-total').textContent.replace('合計:', '').trim();
+    params.push({ label, value: `${totalText}（${rank}）` });
+  });
+
+  const memoParts = isMaster
+    ? [
+        `【マスター】PL: ${ch.playerName || '未設定'} / 性格属性: ${ch.masterAlignment}`,
+        ch.wishText ? `願い事: ${ch.wishText}` : '',
+        ch.profileMemo || ''
+      ]
+    : [
+        `【サーヴァント：${ch.svClass}】PL: ${ch.playerName || '未設定'}`,
+        `属性: ${ch.svPolicyAlign}・${ch.svNatureAlign} / 英霊属性: ${(ch.mythicAttrs || []).join('・') || 'なし'}`,
+        ch.kwEncounter ? `遭遇KW: ${ch.kwEncounter}` : '',
+        ch.wishText ? `願い事: ${ch.wishText}` : '',
+        ch.profileMemo || ''
+      ];
+
+  const payload = {
+    kind: 'character',
+    data: {
+      name: ch.charName || (isMaster ? '名称未設定マスター' : ch.svClass),
+      memo: memoParts.filter(Boolean).join('\n'),
+      initiative: 0,
+      externalUrl: window.location.href,
+      status: statusList,
+      params,
+      active: true,
+      secret: false,
+      invisible: false,
+      hideStatus: false,
+      commands: document.getElementById('chatPalette').value
+    }
+  };
+
+  navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).then(() => {
+    showToast('ココフォリア駒データをコピーしました！ルームで貼り付け（Ctrl+V / Cmd+V）してください');
+  });
+}
+
+function exportCurrentJSON() {
+  autoSave();
+  const ch = getCurrentChar();
+  if (!ch) return;
+  downloadJson(ch, (ch.charName || ch.role) + '.json');
+}
+
+function exportAllJSON() {
+  downloadJson({ characters }, 'fate_another_type3_all.json');
+}
+
+function downloadJson(obj, filename) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('JSONを保存しました');
+}
+
+function importJSON(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (Array.isArray(parsed.characters)) {
+        parsed.characters.forEach(c => {
+          characters.unshift({ ...makeDefaultChar(c.role || 'servant'), ...c, id: 'c_' + Date.now() + '_' + Math.random() });
+        });
+      } else {
+        characters.unshift({ ...makeDefaultChar(parsed.role || 'servant'), ...parsed, id: 'c_' + Date.now() });
+      }
+      saveStorage();
+      renderGallery();
+      showToast('JSONを読み込みました');
+    } catch {
+      showToast('JSON形式が正しくありません');
+    }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+}
+
+function generateShareURL() {
+  autoSave();
+  const ch = getCurrentChar();
+  if (!ch) return;
+  const copyWithoutImg = { ...ch, portrait: '', portraits: [] };
+  const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(copyWithoutImg));
+  const url = `${window.location.origin}${window.location.pathname}?d=${compressed}`;
+  navigator.clipboard.writeText(url).then(() => {
+    showToast('共有URLをコピーしました（※画像は含まれません）');
+  });
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.value).then(() => showToast('コピーしました'));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+  </script>
+</body>
+</html>

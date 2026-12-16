@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fate/TRPG another キャラクターシート</title>
+<style>
+:root{--bg:#e8edf2;--paper:#fff;--ink:#243342;--muted:#617181;--head:#293e52;--line:#aab6c2;--accent:#386b91}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Yu Gothic UI","Meiryo",sans-serif}
+header{background:var(--head);color:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font:700 23px Georgia,"Yu Mincho",serif}header a{color:#fff;text-decoration:none;border:1px solid #ffffff77;padding:7px 12px;border-radius:5px}
+main{max-width:1120px;margin:36px auto;padding:0 18px 52px}.intro{color:var(--muted);margin:0 0 22px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:0 4px 15px #1c304015;display:flex;flex-direction:column;min-height:310px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent)}h2{font:700 28px Georgia,"Yu Mincho",serif;margin:5px 0 12px}.card p{margin:6px 0;color:#495b6b}.card .note{font-size:13px;color:var(--muted);margin-top:12px}.actions{margin-top:auto;padding-top:20px;display:flex;gap:9px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--head);background:var(--head);color:#fff;border-radius:5px;padding:10px 15px;cursor:pointer}button.secondary{background:#fff;color:var(--head)}
+.links{margin-top:26px;padding:18px;background:#f7f9fb;border:1px solid var(--line);border-radius:8px}.links h3{margin:0 0 8px;font-size:16px}.links a{margin-right:16px;color:#275d84}
+@media(max-width:760px){.cards{grid-template-columns:1fr}header{padding:13px 16px}header h1{font-size:20px}main{margin-top:22px}}
+</style></head>
+<body>
+<header><h1>Fate/TRPG another キャラクターシート</h1><a href="index.html">Fate Table Night へ戻る</a></header>
+<main>
+<p class="intro">作成するルールバージョンを選択してください。TypeⅠとTypeⅢは別ルールとして管理され、キャラクター一覧・保存データも独立しています。</p>
+<div class="cards">
+<section class="card"><div class="tag">ORIGINAL SKILL CREATION</div><h2>TypeⅠ</h2>
+<p>英雄点を能力値に割り振り、クラス固有スキルとオリジナルスキル・宝具を作成するバージョンです。</p>
+<p>マスターは職業を2つ選択。サーヴァントはクラスごとの英雄点・固有スキル・宝具数に従って作成します。</p>
+<p class="note">GM裁定を前提とするため、スキルと宝具は自由記述式です。</p>
+<div class="actions"><button onclick="location.href='fate-another-type1.html'">TypeⅠのキャラクター一覧へ</button></div></section>
+<section class="card"><div class="tag">PRESET SKILL SYSTEM</div><h2>TypeⅢ</h2>
+<p>登録済みのスキル・ランク・コスト・効果を選択し、能力値・HP・ラック・宝具カウンターなどを自動算出するバージョンです。</p>
+<p>マスター用とサーヴァント用のシートを作成でき、クラスや英霊属性、取得スキルに応じた枠数も管理します。</p>
+<p class="note">これまでのAnother用キャラシのデータと保存領域を引き継ぎます。</p>
+<div class="actions"><button onclick="location.href='fate-another-type3.html'">TypeⅢのキャラクター一覧へ</button></div></section>
+</div>
+<div class="links"><h3>ルール参照</h3>
+<a href="https://wikiwiki.jp/fateanother/" target="_blank" rel="noopener">Fate/TRPG another Wiki</a>
+<a href="https://wikiwiki.jp/fateanother/%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC%E4%BD%9C%E6%88%90%EF%BC%9A%EF%BC%B4%EF%BC%B9%EF%BC%B0%EF%BC%A5%E2%85%A0" target="_blank" rel="noopener">TypeⅠ マスター作成</a>
+<a href="https://wikiwiki.jp/fateanother/%E3%82%B5%E3%83%BC%E3%83%B4%E3%82%A1%E3%83%B3%E3%83%88%E4%BD%9C%E6%88%90%EF%BC%9A%EF%BC%B4%EF%BC%B9%EF%BC%B0%EF%BC%A5%E2%85%A0" target="_blank" rel="noopener">TypeⅠ サーヴァント作成</a>
+</div>
+</main></body></html>
