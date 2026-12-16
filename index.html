@@ -136,12 +136,17 @@ body.readonly .portrait-actions{display:none}
  textarea{resize:none}
 }
 @page{size:A4 landscape;margin:8mm}
+
+.system-switch-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.system-switch-nav a{display:inline-flex;align-items:center;color:#fff;text-decoration:none;background:#a3242b;border:1px solid #7e171e;border-radius:4px;padding:6px 11px;font-size:12px;font-weight:700}
+.system-switch-nav a:hover{background:#c4313b;border-color:#72141a}
+@media(max-width:1000px){.system-switch-nav{width:100%}.system-switch-nav a{flex:1;justify-content:center}}
 </style>
 </head>
 <body>
 <header class="bar">
  <h1>Fate Table Night キャラクターシート</h1>
- <a class="another-link" href="fate-another.html">Fate/TRPG another（TypeⅠ／TypeⅢ）</a>
+ <nav class="system-switch-nav" aria-label="システム切り替え"><a href="fate-another.html">Fate/TRPG another</a><a href="fate-another-type1.html">TypeⅠ</a><a href="fate-another-type3.html">TypeⅢ</a></nav>
  <div class="action-group">
   <button id="bNew">新規作成</button>
   <button id="bEdit" hidden>編集する</button>
