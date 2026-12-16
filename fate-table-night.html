@@ -273,7 +273,7 @@ const set=(p,v)=>{const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=
 const inp=(p,x='')=>`<input data-k="${p}" value="${esc(g(p)??'')}" ${x}>`;
 const cb=(p,c='')=>`<input type="checkbox" class="${c}" data-k="${p}" ${g(p)?'checked':''}>`;
 const ta=(p,c='')=>`<textarea class="${c}" data-k="${p}">${esc(g(p)??'')}</textarea>`;
-const effectTa=(p,c='')=>`<textarea class="${c} rule-effect" data-k="${p}" readonly aria-label="効果（読み取り専用）">${esc(g(p)??'')}</textarea>`;
+const effectTa=(p,c='',readOnly=true)=>`<textarea class="${c} rule-effect" data-k="${p}" ${readOnly?'readonly':''} aria-label="${readOnly?'効果（ルールデータ）':'効果・説明（手入力）'}">${esc(g(p)??'')}</textarea>`;
 const sel=(p,o)=>`<select data-k="${p}">${o.map(v=>`<option${g(p)===v?' selected':''}>${v}</option>`).join('')}</select>`;
 const fld=(l,h)=>`<div class="f"><span>${l}</span>${h}</div>`;
 
@@ -363,7 +363,7 @@ const gapLocked=()=>S.cls==='バーサーカー'&&!S.skills.slice(0,slotCount())
 
 function pick(p,val){
  const[kind,i]=p.split('.');const r=S[kind][+i];
- if(val===''){Object.assign(r,{id:'',w:'',auto:false});return}
+ if(val===''){Object.assign(r,{id:'',w:'',name:'',type:'',cost:'',range:'',tech:'',eff:'',auto:false,unSuppressed:false});return}
  const id=+val,sk=R.skills[id],cs=techCands(sk),before=ctx();
  const external=!!(sk.c&&sk.c!==S.cls);
  const flex=external&&before.unlockedAny.has(sk.c)&&!before.unlockedAll.has(sk.c);
@@ -495,7 +495,7 @@ function renderServant(){
   const o=skillRow(i,c,false),r=o.r,s=o.sk,ro=s?' readonly':'';
   sk+=`<tr><td class="nm">${o.sel}${o.w}${o.nm}</td>
   <td>${inp(o.p+'.type',ro)}</td><td>${inp(o.p+'.cost',ro)}</td><td>${inp(o.p+'.range',ro)}</td>
-  <td>${techSel(o.p,r,s,c)}</td><td>${effectTa(o.p+'.eff','sm')}</td></tr>`;
+  <td>${techSel(o.p,r,s,c)}</td><td>${effectTa(o.p+'.eff','sm',!!s)}</td></tr>`;
  }
  let bd='';S.bonds.forEach((b,i)=>{const p='bonds.'+i+'.';bd+=`<tr><td>${inp(p+'name')}</td><td>${cb(p+'sec')}</td><td>${cb(p+'loc')}</td><td>${cb(p+'n0')}${cb(p+'n1')}${cb(p+'n2')}</td><td>${cb(p+'tn')}</td><td>${cb(p+'bond')}</td><td><select class="bond-sign" data-k="${p}sign" aria-label="${i+1}人目の絆のプラス・マイナス"><option value="+"${b.sign==='+'?' selected':''}>＋</option><option value="-"${b.sign==='-'?' selected':''}>－</option></select></td><td>${inp(p+'pt','inputmode="numeric"')}</td></tr>`});
  const acq=new Set(c.specs.map(s=>s.name));
@@ -513,11 +513,11 @@ function renderServant(){
    ${fld('名称',inp(p+'.name'))}
    ${choice}
    ${fld('指定特技',`<select data-k="${p}.tech"><option value="">${tl.length?'選択':'特技を先に選択'}</option>${tl.map(t=>`<option${r.tech===t?' selected':''}>${t}</option>`).join('')}${r.tech&&!acq.has(r.tech)?`<option selected>${esc(r.tech)}</option>`:''}</select>`)}
-   ${effectTa(p+'.eff')}</div></section>`;
+   ${effectTa(p+'.eff','',!!n)}</div></section>`;
  }
  let wk='';
  for(let i=0;i<3;i++){const o=skillRow(i,c,true);
-  wk+=`<div class="pad">${o.sel}${o.w}${o.nm}${effectTa(o.p+'.eff')}</div>`}
+  wk+=`<div class="pad">${o.sel}${o.w}${o.nm}${effectTa(o.p+'.eff','',!!o.sk)}</div>`}
  const clsOpts=`<option value=""></option><optgroup label="通常クラス">${R.classes.filter(k=>!k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup><optgroup label="エクストラクラス（GM許可）">${R.classes.filter(k=>k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup>`;
  $('#sheet').innerHTML=`
 <div class="col">
