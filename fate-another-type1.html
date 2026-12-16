@@ -17,6 +17,10 @@ main{max-width:1520px;margin:0 auto;padding:18px}.hidden{display:none!important}
 @media(max-width:900px){.editor-grid{grid-template-columns:1fr}.portrait-stage{height:55vh;min-height:330px}.gallery-tools{grid-template-columns:1fr}.status-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){main{padding:10px}.char-card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.cover{height:135px}.card-actions button{flex:1}.field{grid-template-columns:1fr;gap:3px}.summary{grid-template-columns:repeat(2,1fr)}.status-grid{grid-template-columns:repeat(2,1fr)}.portrait-carousel{grid-template-columns:30px minmax(0,1fr) 30px;gap:4px}.portrait-nav{width:29px;height:29px;font-size:19px}.portrait-stage{min-height:270px}}
 @media print{header,.gallery,.editor-head button,.portrait-actions,.portrait-nav,.add-row,.item-actions{display:none!important}body{background:#fff}.editor-grid{grid-template-columns:260px 1fr}.portrait-stage{height:340px;min-height:340px}.box{break-inside:avoid}}
+
+/* 共通システム切り替えナビ：別システムへ移動するリンクを赤色で強調 */
+header>a[href], header .system-switch, .version-nav a{background:#a3242b!important;color:#fff!important;border:1px solid #7e171e!important;border-radius:5px;padding:7px 11px;text-decoration:none;font-weight:700;box-shadow:0 1px 2px #0002}
+header>a[href]:hover, header .system-switch:hover, .version-nav a:hover{background:#c4313b!important;border-color:#72141a!important}
 </style></head>
 <body>
 <header><h1>Fate/TRPG another　TypeⅠ</h1><a href="fate-another.html">バージョン選択</a><a href="fate-another-type3.html">TypeⅢへ</a><a href="index.html">Fate Table Night</a>
