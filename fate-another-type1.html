@@ -23,7 +23,7 @@ header>a[href], header .system-switch, .version-nav a{background:#a3242b!importa
 header>a[href]:hover, header .system-switch:hover, .version-nav a:hover{background:#c4313b!important;border-color:#72141a!important}
 </style></head>
 <body>
-<header><h1>Fate/TRPG another　TypeⅠ</h1><a href="fate-another.html">バージョン選択</a><a href="fate-another-type3.html">TypeⅢ</a><a href="fate-table-night.html">Fate Table Night</a><a href="index.html">全キャラクター一覧</a>
+<header><h1>Fate/TRPG another　TypeⅠ</h1><a href="fate-another.html">バージョン選択</a><a href="fate-another-type3.html">TypeⅢへ</a><a href="fate-table-night.html">Fate Table Night</a><a href="index.html">全キャラクター一覧</a>
 <button id="btnImport">JSON読込</button><button id="btnExportAll">全シートJSON保存</button><input id="fileImport" type="file" accept=".json,application/json" hidden></header>
 <main>
 <section id="gallery" class="gallery">
@@ -33,7 +33,7 @@ header>a[href]:hover, header .system-switch:hover, .version-nav a:hover{backgrou
  <div class="count" id="count"></div><div class="cards" id="cards"></div>
 </section>
 <section id="editor" class="hidden">
- <div class="editor-head"><button id="back">← 一覧へ戻る</button><h2 id="editorName">新しいキャラクター</h2><span class="muted" id="mode"></span><button id="edit" class="hidden">編集する</button><button id="duplicate">複製</button><button id="saveOne">JSON保存</button><button id="print">印刷・PDF</button><button id="remove" class="danger">削除</button></div>
+ <div class="editor-head"><button id="back">← 一覧へ戻る</button><h2 id="editorName">新しいキャラクター</h2><span class="muted" id="mode"></span><button id="edit" class="hidden">編集する</button><button id="duplicate">複製</button><button id="saveOne">JSON保存</button><button id="copyCcfolia">ココフォリア駒コピー</button><button id="copyShare">共有URLコピー</button><button id="print">印刷・PDF</button><button id="remove" class="danger">削除</button></div>
  <div class="editor-grid">
   <div class="col">
    <section class="box"><h3>立ち絵（最大2枚）</h3><div class="portrait-wrap">
@@ -163,14 +163,79 @@ async function deleteSheet(idv){const s=SHEETS.find(x=>x.id===idv);if(!s||!confi
 function downloadJSON(obj,name){const b=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
 function exportOne(s){downloadJSON({app:'Fate/TRPG another',version:'TypeⅠ',sheet:s},`${(titleOf(s)||'character').replace(/[\\/:*?"<>|]/g,'_')}_another_type1.json`);}
 function exportAll(){downloadJSON({app:'Fate/TRPG another',version:'TypeⅠ',sheets:SHEETS},'fate_another_type1_all.json');}
+async function writeClipboard(text){
+ try{if(navigator.clipboard?.writeText&&window.isSecureContext){await navigator.clipboard.writeText(text);return true;}}catch(e){console.warn('Clipboard API failed; trying fallback.',e);}
+ const area=document.createElement('textarea');area.value=text;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';area.style.pointerEvents='none';document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){console.warn(e);}area.remove();if(!ok)throw new Error('クリップボードへコピーできませんでした。');return true;
+}
+function type1SkillMemo(items){return (items||[]).filter(x=>x&&(x.name||x.effect||x.condition)).map((x,i)=>`${i+1}. ${x.name||'名称未設定'}${x.effect?`：${x.effect}`:''}${x.condition?`（条件：${x.condition}）`:''}`).join('\n');}
+async function copyCcfoliaData(){
+ const s=current();if(!s)return;
+ const maxHp=hpMax(s),hpValue=Math.max(0,Number(s.currentHp??maxHp)),maxLuck=Number(s.stats?.幸運)||0,luckValue=Math.max(0,Number(s.currentLuck??maxLuck));
+ const status=[
+  {label:'HP',value:hpValue,max:Math.max(maxHp,hpValue)},
+  {label:'ラック',value:luckValue,max:Math.max(maxLuck,luckValue)}
+ ];
+ if(s.kind==='master')status.push({label:'令呪',value:Number(s.seals??3),max:3});
+ if(s.kind==='servant'&&s.servantClass==='ルーラー')status.push({label:'令呪',value:Number(s.rulerParticipants)||0,max:Number(s.rulerParticipants)||0});
+ const params=STAT_NAMES.map(label=>{const value=Number(s.stats?.[label])||1;return {label,value:`${value}（${rank(value)}）`};});
+ const memo=[];
+ if(s.kind==='master'){
+  memo.push('【Fate/TRPG another TypeⅠ｜マスター】',`PL：${s.player||'未設定'}`,`職業：${(s.jobs||[]).filter(Boolean).join('・')||'未設定'}`,`方針属性：${s.alignment||'未設定'}`);
+  if(s.age)memo.push(`年齢：${s.age}`);if(s.gender)memo.push(`性別：${s.gender}`);if(s.location)memo.push(`現在地：${s.location}`);
+  const skills=type1SkillMemo(s.masterSkills);if(skills)memo.push(`【オリジナルスキル】\n${skills}`);
+  const nps=type1NpMemo(s.customMasterNps);if(nps)memo.push(`【伝承保菌者の宝具】\n${nps}`);
+ }else{
+  const c=classInfo(s);
+  memo.push(`【Fate/TRPG another TypeⅠ｜サーヴァント】`,`クラス：${s.servantClass||'未設定'}`,`真名：${s.trueName||'未設定'}`,`PL：${s.player||'未設定'}`);
+  if((s.keywords||[]).some(Boolean))memo.push(`真名キーワード：${(s.keywords||[]).filter(Boolean).join('・')}`);
+  memo.push(`【クラス固有スキル】\n${c.skills.map(x=>`${x[0]}：${x[1]}`).join('\n')}`);
+  const skills=type1SkillMemo(s.customSkills);if(skills)memo.push(`【オリジナルスキル】\n${skills}`);
+  const nps=type1NpMemo(s.nps);if(nps)memo.push(`【オリジナル宝具】\n${nps}`);
+  if(c.mount){if(s.mountName)memo.push(`乗騎：${s.mountName}`);if(s.mountStats)memo.push(`乗騎能力値：${s.mountStats}`);}
+ }
+ if(s.appearance)memo.push(`容姿：${s.appearance}`);
+ if(s.wish)memo.push(`願い事：${s.wish}`);
+ if(s.notes)memo.push(`設定・メモ：${s.notes}`);
+ if(s.opening)memo.push(`オープニング：${s.opening}`);
+ if(s.badEnd)memo.push(`バッドエンド：${s.badEnd}`);
+ if(s.goodEnd)memo.push(`グッドエンド：${s.goodEnd}`);
+ const payload={kind:'character',data:{name:titleOf(s),memo:memo.filter(Boolean).join('\n\n'),initiative:0,externalUrl:location.href,status,params,active:true,secret:false,invisible:false,hideStatus:false,commands:''}};
+ try{await writeClipboard(JSON.stringify(payload,null,2));notify('ココフォリア駒データをコピーしました。ルームで貼り付けてください。');}catch(e){console.error(e);alert('コピーできませんでした。ブラウザのクリップボード権限を確認してください。');}
+}
+function type1NpMemo(items){return (items||[]).filter(x=>x&&(x.name||x.effect||x.condition||x.usage)).map((x,i)=>`${i+1}. ${x.name||'名称未設定'}${x.pattern?`（${x.pattern}）`:''}${x.condition?`／条件：${x.condition}`:''}${x.effect?`／効果：${x.effect}`:''}${x.usage?`／使用回数：${x.usage}`:''}`).join('\n');}
+function bytesToBase64Url(bytes){let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function base64UrlToBytes(token){const b64=token.replace(/-/g,'+').replace(/_/g,'/');const binary=atob(b64+'='.repeat((4-b64.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0));}
+async function makeShareToken(sheet){
+ const safe=JSON.parse(JSON.stringify(sheet));safe.portraits=[];
+ const json=JSON.stringify({app:'Fate/TRPG another',version:'TypeⅠ',sheet:safe});const bytes=new TextEncoder().encode(json);
+ if('CompressionStream'in window&&'DecompressionStream'in window){try{const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));const packed=new Uint8Array(await new Response(stream).arrayBuffer());return 'z.'+bytesToBase64Url(packed);}catch(e){console.warn('Compression unavailable; using uncompressed share data.',e);}}
+ return 'j.'+bytesToBase64Url(bytes);
+}
+async function copyShareURL(){
+ const s=current();if(!s)return;
+ try{const token=await makeShareToken(s);const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('d',token);await writeClipboard(url.toString());notify('共有URLをコピーしました（立ち絵画像は含まれません）。');}
+ catch(e){console.error(e);alert('共有URLを作成できませんでした。');}
+}
+async function readSharedToken(token){
+ let bytes;
+ if(token.startsWith('z.')){if(!('DecompressionStream'in window))throw new Error('このブラウザは圧縮共有URLに対応していません。');const packed=base64UrlToBytes(token.slice(2));const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate'));bytes=new Uint8Array(await new Response(stream).arrayBuffer());}
+ else if(token.startsWith('j.'))bytes=base64UrlToBytes(token.slice(2));
+ else throw new Error('共有URLの形式が正しくありません。');
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function importSharedSheet(token){
+ const shared=await readSharedToken(token);if(shared?.app!=='Fate/TRPG another'||shared?.version!=='TypeⅠ'||!shared.sheet||!['master','servant'].includes(shared.sheet.kind))throw new Error('TypeⅠの共有データではありません。');
+ const raw=shared.sheet;const s={...blank(raw.kind),...raw,id:id(),version:'I',createdAt:Date.now(),updatedAt:Date.now()};s.stats={筋力:1,耐久:1,敏捷:1,魔力:1,幸運:1,...raw.stats};s.portraits=[];s.customSkills=Array.isArray(raw.customSkills)?raw.customSkills:[];s.masterSkills=Array.isArray(raw.masterSkills)?raw.masterSkills:[];s.nps=Array.isArray(raw.nps)?raw.nps:[];s.customMasterNps=Array.isArray(raw.customMasterNps)?raw.customMasterNps:[];
+ SHEETS.push(s);await req(DB,'put',s);history.replaceState({},'',location.pathname);openEditor(s,true);notify('共有されたTypeⅠキャラクターを読み込みました。立ち絵は含まれません。');
+}
 async function importJSONFile(file){try{const obj=JSON.parse(await file.text());const arr=Array.isArray(obj.sheets)?obj.sheets:obj.sheet?[obj.sheet]:Array.isArray(obj)?obj:[obj];let n=0;for(const raw of arr){if(!raw||!['master','servant'].includes(raw.kind))continue;const s={...blank(raw.kind),...raw,id:id(),version:'I'};s.stats={筋力:1,耐久:1,敏捷:1,魔力:1,幸運:1,...raw.stats};s.portraits=(raw.portraits||[]).slice(0,2);SHEETS.push(s);await req(DB,'put',s);n++;}renderGallery();notify(`${n}件のシートを読み込みました。`);}catch(e){console.error(e);alert('JSONを読み込めませんでした。TypeⅠのJSONを選択してください。');}}
 function setEditMode(v){VIEW_ONLY=!v;document.body.classList.toggle('readonly',VIEW_ONLY);$('#edit').classList.toggle('hidden',!VIEW_ONLY);$('#mode').textContent=VIEW_ONLY?'閲覧モード':'編集モード';renderEditor();}
 async function compressImage(file){if(!file.type.startsWith('image/'))throw new Error('画像ファイルを選択してください');let bmp;if(window.createImageBitmap)bmp=await createImageBitmap(file);else return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});const max=1500,ratio=Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*ratio),h=Math.round(bmp.height*ratio),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);bmp.close?.();return c.toDataURL('image/webp',.84);}
 $('#portraitFile').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file||VIEW_ONLY)return;const s=current();if(s.portraits.length>=2){notify('立ち絵は最大2枚です。');return;}try{s.portraits.push(await compressImage(file));PORTRAIT_INDEX=s.portraits.length-1;renderPortrait();saveCurrent();}catch(err){alert('画像を読み込めませんでした。');}});
 $('#uploadPortrait').onclick=()=>!VIEW_ONLY&&$('#portraitFile').click();$('#deletePortrait').onclick=()=>{const s=current();if(VIEW_ONLY||!s.portraits.length)return;s.portraits.splice(PORTRAIT_INDEX,1);PORTRAIT_INDEX=Math.max(0,PORTRAIT_INDEX-1);renderPortrait();saveCurrent();};$('#portraitPrev').onclick=()=>{PORTRAIT_INDEX=Math.max(0,PORTRAIT_INDEX-1);renderPortrait();};$('#portraitNext').onclick=()=>{const s=current();PORTRAIT_INDEX=Math.min(s.portraits.length-1,PORTRAIT_INDEX+1);renderPortrait();};
-$('#newMaster').onclick=()=>create('master');$('#newServant').onclick=()=>create('servant');$('#back').onclick=()=>{VIEW_ONLY=false;CURRENT=null;renderGallery();};$('#edit').onclick=()=>setEditMode(true);$('#duplicate').onclick=async()=>{const s=current();if(!s)return;const c=copySheet(s);SHEETS.push(c);await req(DB,'put',c);openEditor(c,false);};$('#remove').onclick=()=>deleteSheet(CURRENT);$('#saveOne').onclick=()=>{const s=current();if(s)exportOne(s);};$('#print').onclick=()=>window.print();$('#btnExportAll').onclick=exportAll;$('#btnImport').onclick=()=>$('#fileImport').click();$('#fileImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importJSONFile(f);};
+$('#newMaster').onclick=()=>create('master');$('#newServant').onclick=()=>create('servant');$('#back').onclick=()=>{VIEW_ONLY=false;CURRENT=null;renderGallery();};$('#edit').onclick=()=>setEditMode(true);$('#duplicate').onclick=async()=>{const s=current();if(!s)return;const c=copySheet(s);SHEETS.push(c);await req(DB,'put',c);openEditor(c,false);};$('#remove').onclick=()=>deleteSheet(CURRENT);$('#saveOne').onclick=()=>{const s=current();if(s)exportOne(s);};$('#copyCcfolia').onclick=copyCcfoliaData;$('#copyShare').onclick=copyShareURL;$('#print').onclick=()=>window.print();$('#btnExportAll').onclick=exportAll;$('#btnImport').onclick=()=>$('#fileImport').click();$('#fileImport').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importJSONFile(f);};
 $('#cards').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const s=SHEETS.find(x=>x.id===b.dataset.id);if(!s)return;switch(b.dataset.act){case'edit':openEditor(s,false);break;case'view':openEditor(s,true);break;case'copy':{const c=copySheet(s);SHEETS.push(c);await req(DB,'put',c);renderGallery();break;}case'delete':deleteSheet(s.id);break;case'export':exportOne(s);break;}});
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{FILTER=b.dataset.filter;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));renderGallery();});$('#search').oninput=renderGallery;$('#sort').onchange=renderGallery;
 window.addEventListener('beforeunload',()=>{const s=current();if(s&&!VIEW_ONLY){s.updatedAt=Date.now();try{DB.transaction(DB_STORE,'readwrite').objectStore(DB_STORE).put(s);}catch{}}});
-(async()=>{try{DB=await openDB();SHEETS=await req(DB,'getAll');SHEETS.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));const p=new URLSearchParams(location.search),id=p.get('sheetId'),target=id?SHEETS.find(x=>String(x.id)===id):null;if(target)openEditor(target,p.get('mode')==='view');else renderGallery();}catch(e){console.error(e);alert('このブラウザではIndexedDBを利用できません。通常のブラウザで開いてください。');}})();
+(async()=>{try{DB=await openDB();SHEETS=await req(DB,'getAll');SHEETS.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));const p=new URLSearchParams(location.search),shared=p.get('d');if(shared){try{await importSharedSheet(shared);return;}catch(e){console.error(e);history.replaceState({},'',location.pathname);notify(e.message||'共有URLを読み込めませんでした。');}}const sheetId=p.get('sheetId'),target=sheetId?SHEETS.find(x=>String(x.id)===sheetId):null;if(target)openEditor(target,p.get('mode')==='view');else renderGallery();}catch(e){console.error(e);alert('このブラウザではIndexedDBを利用できません。通常のブラウザで開いてください。');}})();
 </script></body></html>
