@@ -18,7 +18,7 @@ main{max-width:1500px;margin:0 auto;padding:22px clamp(12px,2.5vw,30px) 48px}
 .kicker{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--red);text-transform:uppercase}
 .hero h2{font:700 clamp(24px,3vw,36px) "Hiragino Mincho ProN","Yu Mincho",serif;margin:7px 0 8px;color:var(--head)}
 .hero p{margin:0;color:var(--muted);max-width:70em}
-.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:20px}.summary div{background:var(--soft);border:1px solid #d5dde4;border-radius:6px;padding:11px}.summary b{display:block;font-size:23px;color:var(--head);line-height:1.2}.summary span{font-size:11px;color:var(--muted)}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:20px}.summary div{background:var(--soft);border:1px solid #d5dde4;border-radius:6px;padding:11px}.summary b{display:block;font-size:23px;color:var(--head);line-height:1.2}.summary span{font-size:11px;color:var(--muted)}
 .hero-side{display:flex;flex-direction:column;justify-content:center;gap:9px}.hero-side h3{margin:0 0 3px;font:700 17px "Yu Mincho",serif}.hero-side .small{font-size:12px;color:var(--muted)}
 .system-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.system-link{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border:1px solid var(--red-dark);border-radius:6px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;transition:background .15s,transform .15s}.system-link:hover{background:#c4313b;transform:translateY(-1px)}.system-link small{display:block;font-size:10px;font-weight:500;opacity:.85}.arrow{font-size:20px}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px}.section-head h2{margin:0;font:700 23px "Hiragino Mincho ProN","Yu Mincho",serif;color:var(--head)}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
@@ -27,8 +27,8 @@ main{max-width:1500px;margin:0 auto;padding:22px clamp(12px,2.5vw,30px) 48px}
 .card h3{font-size:20px;margin:0;overflow-wrap:anywhere}.meta{font-size:12px;color:#607180;overflow-wrap:anywhere}.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}.card-actions a{display:inline-flex;align-items:center;text-decoration:none;font:inherit;font-size:12px;padding:6px 12px;border:1px solid #8c9aa6;background:#f7f9fb;border-radius:4px;color:var(--ink)}.card-actions .primary{background:var(--head);border-color:var(--head);color:#fff}.card-actions .primary:hover{background:#3d5b75}.empty{padding:48px 20px;background:var(--paper);border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--muted)}.empty h3{margin:0 0 6px;color:var(--head)}
 .footer-note{font-size:11px;color:var(--muted);margin-top:18px}.status{font-size:12px;color:var(--muted);margin:0 0 8px}.status.error{color:var(--red)}
 @media(max-width:1000px){.hero{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr 1fr}.toolbar input{grid-column:1/-1}.toolbar button{width:100%}.system-grid{grid-template-columns:1fr}}
-@media(max-width:620px){header{position:static}.header-inner{align-items:flex-start}.header-nav{width:100%}.header-nav a{flex:1;justify-content:center;font-size:12px;padding:7px 5px}.hero-main,.hero-side{padding:16px}.summary{gap:6px}.summary div{padding:8px}.summary b{font-size:19px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.cover{height:132px}.card h3{font-size:17px}.card-actions a{flex:1;justify-content:center;padding:7px 5px}.section-head h2{font-size:20px}}
-@media(max-width:420px){.card{grid-template-columns:1fr}.cover{height:210px}.summary{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){header{position:static}.header-inner{align-items:flex-start}.header-nav{width:100%}.header-nav a{flex:1;justify-content:center;font-size:12px;padding:7px 5px}.hero-main,.hero-side{padding:16px}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.summary div{padding:8px}.summary b{font-size:19px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.cover{height:132px}.card h3{font-size:17px}.card-actions a{flex:1;justify-content:center;padding:7px 5px}.section-head h2{font-size:20px}}
+@media(max-width:420px){.card{grid-template-columns:1fr}.cover{height:210px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -45,11 +45,12 @@ main{max-width:1500px;margin:0 auto;padding:22px clamp(12px,2.5vw,30px) 48px}
   <div class="hero-main">
    <div class="kicker">Character Sheet Portal</div>
    <h2>すべてのキャラクターを、ここから。</h2>
-   <p>Fate Table NightとFate/TRPG anotherのキャラクターシートを確認できます。保存済みキャラクターを選ぶと、対応するシステムの編集・閲覧画面へ直接移動します。</p>
+   <p>Fate Table NightとFate/TRPG anotherのキャラクターシートをシステム横断で一覧できます。保存済みキャラクターを選ぶと、対応するシステムの編集・閲覧画面へ直接移動します。</p>
    <div class="summary">
     <div><b id="totalCount">—</b><span>保存済みキャラクター</span></div>
     <div><b id="systemCount">3</b><span>対応システム</span></div>
     <div><b id="masterCount">—</b><span>マスターシート</span></div>
+    <div><b id="servantCount">—</b><span>サーヴァントシート</span></div>
    </div>
   </div>
   <div class="hero-side">
@@ -105,7 +106,9 @@ async function refreshAll(){
  const results=await Promise.allSettled([loadFtn(),loadType1(),loadType3()]);
  ALL=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);
  const failed=results.filter(r=>r.status==='rejected').length;
- $('#totalCount').textContent=ALL.length;$('#masterCount').textContent=ALL.filter(x=>x.kind==='master').length;
+ $('#totalCount').textContent=ALL.length;
+ $('#masterCount').textContent=ALL.filter(x=>x.kind==='master').length;
+ $('#servantCount').textContent=ALL.filter(x=>x.kind==='servant').length;
  $('#loadStatus').textContent=failed?`一部の保存領域を読み込めませんでした`:`読み込み完了｜${new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}`;
  $('#loadStatus').classList.toggle('error',failed>0);render();
 }
