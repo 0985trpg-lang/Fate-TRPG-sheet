@@ -86,13 +86,14 @@ header>a[href]:hover, header .system-switch:hover, .version-nav a:hover{backgrou
 .effect-preview{background:#eef3f7;border-left:3px solid var(--head);padding:8px 10px;font-size:12px;color:#4e5f6e;margin:0 10px 10px}
 .added-list{display:flex;flex-direction:column;gap:7px;margin:0 10px 10px}
 .added-item,.np-card{background:#fbfcfd;border:1px solid #d0d9e1;border-radius:5px;padding:9px 10px;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
-.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.item-title{font-size:13px;font-weight:700;color:var(--head)}.item-meta{font-size:11px;color:#647583}.item-effect{font-size:12px;color:#354654;white-space:pre-wrap}
+.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.item-title{font-size:13px;font-weight:700;color:var(--head)}.item-meta{font-size:11px;color:#647583}.item-effect{font-size:12px;color:#354654;white-space:pre-wrap;max-height:9em;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
 .btn-remove{padding:4px 9px;font-size:11px}
 .chip-row{display:flex;flex-wrap:wrap;gap:6px}.chip-label{display:inline-flex;align-items:center;gap:5px;background:#f4f7f9;border:1px solid #ccd6de;padding:5px 9px;border-radius:4px;font-size:12px;cursor:pointer}.chip-label input{margin:0;accent-color:var(--head)}
 .notice{margin:8px 10px;padding:8px 10px;background:#eef3f7;border-left:3px solid var(--head);font-size:12px;color:#4e5f6e}
 .toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,8px);z-index:99;background:#243342;color:#fff;border:1px solid #607486;padding:9px 15px;border-radius:4px;font-size:12px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:min(90vw,650px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .readonly #editorView input,.readonly #editorView select,.readonly #editorView textarea{background:#f5f7f9;color:#576571}
+.readonly #editorView textarea{pointer-events:auto;opacity:1;cursor:text}
 .readonly #editorView button:not(.portrait-nav){opacity:.45;pointer-events:none}
 #editorView .editor-head{max-width:1450px;margin:0 auto 13px}
 @media(max-width:900px){.editor-grid{grid-template-columns:1fr}.portrait-box{height:55vh;min-height:330px}.gallery-tools{grid-template-columns:1fr}.stat-cards{grid-template-columns:repeat(3,1fr)}}
@@ -165,6 +166,7 @@ header>a[href]:hover, header .system-switch:hover, .version-nav a:hover{backgrou
         <button onclick="goToGallery()">← 一覧へ戻る</button>
         <h2 id="editorName">新しいキャラクター</h2>
         <span class="muted" id="editorMode">編集モード</span>
+        <button id="viewCurrent" class="primary" onclick="setViewMode(false)">閲覧</button>
         <button id="editCurrent" class="hidden primary" onclick="setViewMode(true)">編集する</button>
         <button onclick="duplicateCurrentCharacter()">複製</button>
         <button onclick="copyCcfoliaData()">ココフォリア駒コピー</button>
@@ -2261,6 +2263,7 @@ function openEditor(id, readonly = false) {
   document.getElementById('galleryActions').classList.add('hidden');
   document.getElementById('editorView').classList.remove('hidden');
   document.getElementById('editorActions').classList.remove('hidden');
+  document.getElementById('viewCurrent').classList.toggle('hidden', VIEW_ONLY);
   document.getElementById('editCurrent').classList.toggle('hidden', !VIEW_ONLY);
 
   if (ch.role === 'master') {
@@ -2287,13 +2290,15 @@ function applyViewState() {
   const root = document.getElementById('editorView');
   if (!root) return;
   root.querySelectorAll('input,select,textarea').forEach(el => {
-    el.disabled = VIEW_ONLY;
+    if (el.tagName === 'TEXTAREA') { el.disabled = false; el.readOnly = VIEW_ONLY; }
+    else el.disabled = VIEW_ONLY;
   });
   root.querySelectorAll('button:not(.portrait-nav):not([onclick*=\"copyText\"])').forEach(el => {
     el.disabled = VIEW_ONLY;
   });
   document.getElementById('editorActions').querySelectorAll('button').forEach(el => {
     if (el.id === 'editCurrent') el.classList.toggle('hidden', !VIEW_ONLY);
+    if (el.id === 'viewCurrent') el.classList.toggle('hidden', VIEW_ONLY);
   });
 }
 
