@@ -666,7 +666,7 @@ function renderGallery(){
     <div class="muted">シート名：${esc(x.title||kindName)}</div><div class="sheet-updated">${esc(formatSavedAt(x))}</div>
     <div class="sheet-card-actions">
      <button class="primary" data-card-action="edit" data-id="${esc(x.id)}">編集</button><button data-card-action="view" data-id="${esc(x.id)}">閲覧</button>
-     <button data-card-action="duplicate" data-id="${esc(x.id)}">複製</button><button data-card-action="json" data-id="${esc(x.id)}">JSON</button><button class="danger" data-card-action="delete" data-id="${esc(x.id)}">削除</button>
+     <button data-card-action="duplicate" data-id="${esc(x.id)}">複製</button><button data-card-action="share" data-id="${esc(x.id)}">共有URL</button><button data-card-action="json" data-id="${esc(x.id)}">JSON</button><button class="danger" data-card-action="delete" data-id="${esc(x.id)}">削除</button>
     </div>
    </div>
   </article>`;
@@ -778,7 +778,7 @@ function save(){
 }
 async function saveNow(){save();clearTimeout(saveTimer);return persistStored()}
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)};
-async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('コピーできませんでした。HTTPSのページで開いてください')}}
+async function copy(t,m){try{if(navigator.clipboard?.writeText&&window.isSecureContext){try{await navigator.clipboard.writeText(t);toast(m);return}catch(e){console.warn('Clipboard API failed; trying fallback.',e)}}const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){console.warn(e)}a.remove();if(!ok)throw new Error('copy failed');toast(m)}catch(e){console.warn(e);toast('コピーできませんでした。クリップボード権限を確認してください')}}
 function fix(){ // 保存データの整合
  if(S.kind==='master'){
   if(!S.master)S.master={role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''};
@@ -905,7 +905,7 @@ $('#bSaveAll').onclick=async()=>{await saveNow();downloadJSON({app:'FateTableNig
 $('#gallerySearch').addEventListener('input',renderGallery);$('#gallerySort').addEventListener('change',renderGallery);$('#galleryKind').addEventListener('change',renderGallery);
 $('#galleryGrid').addEventListener('click',async e=>{
  const action=e.target.closest('[data-card-action]');
- if(action){const id=action.dataset.id,act=action.dataset.cardAction;if(act==='edit')await activateSheet(id,'edit');else if(act==='view')await activateSheet(id,'view');else if(act==='duplicate')await duplicateSheet(id);else if(act==='delete')await deleteSheet(id);else if(act==='json'){const found=DB.sheets.find(x=>x.id===id);if(found)saveSheetJSON(found)}return}
+ if(action){const id=action.dataset.id,act=action.dataset.cardAction;if(act==='edit')await activateSheet(id,'edit');else if(act==='view')await activateSheet(id,'view');else if(act==='duplicate')await duplicateSheet(id);else if(act==='share'){const found=DB.sheets.find(x=>x.id===id);if(found)await copyShareForSheet(found)}else if(act==='delete')await deleteSheet(id);else if(act==='json'){const found=DB.sheets.find(x=>x.id===id);if(found)saveSheetJSON(found)}return}
  const opener=e.target.closest('[data-open-id]');if(opener)await activateSheet(opener.dataset.openId,'view');
 });
 $('#bLoad').onclick=()=>$('#file').click();
@@ -921,17 +921,17 @@ $('#file').onchange=async e=>{
  }catch(x){toast('読み込めませんでした。JSONファイルを確認してください')}
  e.target.value='';
 };
-$('#bShare').onclick=async()=>{
+async function copyShareForSheet(sheet){
  try{
-  await saveNow();
-  const shared=JSON.parse(JSON.stringify(S));let imageCount=0;
+  const shared=JSON.parse(JSON.stringify(sheet));let imageCount=0;
   shared.portraits=await Promise.all((shared.portraits||[]).slice(0,2).map(async p=>{if(!p)return null;const data=portraitData(p);if(!data)return p;imageCount++;return {...(typeof p==='object'?p:{}),data:await compactPortraitForShare(data)}}));
   const token=await encodeShareToken({app:'FateTableNightShare',sheet:shared});
-  const url=location.href.split('#')[0]+'#d='+token;
+  const base=new URL('fate-table-night.html',location.href);base.search='';base.hash='';const url=base.href+'#d='+token;
   if(url.length>500000)throw new Error('共有URLが長すぎます。画像を小さくしてから再度お試しください。');
   await copy(url,imageCount?`立ち絵${imageCount}枚を含む共有URLをコピーしました（共有用に画像を縮小しています）`:'共有URLをコピーしました');
  }catch(e){console.error(e);toast(e.message||'共有URLを作成できませんでした')}
-};
+}
+$('#bShare').onclick=async()=>{await saveNow();await copyShareForSheet(S)};
 $('#bPrint').onclick=()=>window.print();
 $('#bCoco').onclick=()=>{
  if(S.kind==='master'){
