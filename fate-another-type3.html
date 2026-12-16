@@ -6,138 +6,127 @@
   <title>Fate/TRPG another TypeⅢ キャラクターシート</title>
   <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
   <style>
-:root{--bg:#e6eaee;--paper:#fff;--ink:#243342;--muted:#637181;--head:#293e52;--line:#aab6c2;--soft:#eef2f5;--red:#a3242b;--blue:#2e6287;--green:#2e714e;--warn:#93691b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
-.hidden{display:none!important}
-:focus-visible{outline:2px solid #d79b31;outline-offset:2px}
-header{position:sticky;top:0;z-index:30;background:var(--head);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 2px 8px #172b3b22}
-.brand{display:flex;align-items:center;gap:9px;font:700 19px "Yu Mincho",serif;letter-spacing:.025em;margin-right:auto}
-.brand-dot{width:10px;height:10px;border-radius:50%;background:#d8e2ea;box-shadow:0 0 0 4px #ffffff1a}
-.version-nav,.header-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.version-nav a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:var(--red);border:1px solid #7e171e;border-radius:5px;padding:7px 11px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 1px 2px #0002}
-.version-nav a:hover{background:#c4313b;border-color:#72141a}
-button,select,input[type=text],input[type=number],input[type=search],textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #b5c0ca;border-radius:4px;padding:7px 9px;min-width:0}
-button{cursor:pointer;background:#f7f9fb;border-color:#8293a2;transition:background .12s,border-color .12s}
-button:hover{background:#e9eff4;border-color:#526b80}
-button:active{transform:translateY(1px)}
-button.primary{background:var(--head);border-color:var(--head);color:#fff}
-button.primary:hover{background:#3a5872}
-button.danger,.btn-remove{color:var(--red);border-color:#d29a9e;background:#fff5f5}
-button.danger:hover,.btn-remove:hover{background:#a3242b;color:#fff;border-color:#a3242b}
-button:disabled{opacity:.42;cursor:not-allowed}
-.header-actions button{background:#ffffff12;border:1px solid #ffffff77;color:#fff;padding:7px 10px;font-size:12px}
-.header-actions button:hover{background:#ffffff26}
-.header-actions button.primary{background:#fff;color:var(--head);border-color:#fff}
-.header-actions button.danger{background:#7f1b22;color:#fff;border-color:#e08b91}
-.container{max-width:1540px;margin:0 auto;padding:18px 20px 44px}
-/* Character list */
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.toolbar h2{font:700 24px "Yu Mincho",serif;color:var(--head);margin:0}
-.role-tabs{display:inline-flex;gap:4px;padding:4px;background:#d9e0e6;border:1px solid #bcc7d0;border-radius:5px}
-.role-tab{background:transparent;border:0;color:#435565;padding:6px 13px;border-radius:4px}
-.role-tab.active{background:var(--head);color:#fff}
-.gallery-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px;gap:8px;margin:10px 0 12px}
-.gallery-tools input,.gallery-tools select{width:100%;padding:9px 11px}
-.gallery-count{font-size:12px;color:var(--muted);margin:6px 0 10px}
+:root{--bg:#e8edf2;--paper:#fff;--head:#293e52;--ink:#243342;--muted:#637181;--line:#aab6c2;--soft:#f0f4f7;--red:#a3242b;--blue:#2e6287;--green:#2e714e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Yu Gothic UI","Meiryo",sans-serif}
+header{background:var(--head);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #152b3b33}
+header h1{font:700 20px Georgia,"Yu Mincho",serif;margin:0 auto 0 0}header button,header a{font:inherit;color:#fff;background:transparent;border:1px solid #ffffff88;border-radius:5px;padding:7px 11px;text-decoration:none;cursor:pointer}header button:hover,header a:hover{background:#ffffff1e}
+main{max-width:1520px;margin:0 auto;padding:18px}.hidden{display:none!important}.muted{font-size:12px;color:var(--muted)}.danger{color:var(--red)!important;border-color:#d4a3a7!important}.primary{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
+/* gallery */
+.gallery{max-width:1320px;margin:8px auto 40px}.gallery-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.gallery-head h2{font:700 25px Georgia,"Yu Mincho",serif;margin:0}.gallery-tools{display:grid;grid-template-columns:minmax(220px,1fr) 180px 160px;gap:8px;margin:12px 0}.gallery-tools input,.gallery-tools select{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;font:inherit;background:#fff}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:20px}.tabs button.active{background:var(--head);color:#fff;border-color:var(--head)}.count{font-size:12px;color:var(--muted);margin:8px 0}.cards{display:grid;grid-template-columns:1fr;gap:11px}.char-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:15px;padding:11px;background:#fff;border:1px solid var(--line);border-radius:8px;min-width:0}.cover{height:170px;background:linear-gradient(145deg,#243342,#435569);border-radius:5px;display:flex;align-items:center;justify-content:center;color:#dce6ef;overflow:hidden}.cover img{width:100%;height:100%;object-fit:contain}.card-body{display:flex;flex-direction:column;min-width:0;gap:5px}.badge{font-size:11px;display:inline-block;background:#e6eef4;border-radius:4px;padding:3px 7px;align-self:flex-start}.char-card h3{margin:0;font-size:19px;overflow-wrap:anywhere}.card-meta{font-size:12px;color:#5d6e7c}.card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.card-actions button{font:inherit;font-size:12px;padding:6px 11px;border:1px solid #8193a3;background:#f7f9fb;border-radius:4px;color:var(--ink);cursor:pointer}.card-actions .primary{background:var(--head)!important;border-color:var(--head)!important}.empty{padding:40px;text-align:center;background:#fff;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+/* editor */
+.editor-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 auto 13px;max-width:1450px}.editor-head h2{margin:0 auto 0 0;font-size:20px}.editor-head button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;padding:7px 10px;cursor:pointer}.editor-grid{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:14px;align-items:start;max-width:1450px;margin:auto}.col{display:grid;gap:12px;min-width:0}.box{background:var(--paper);border:1px solid var(--line);min-width:0}.box h3{margin:0;padding:6px 11px;background:var(--head);color:#fff;font:700 14px Georgia,"Yu Mincho",serif}.pad{padding:10px;display:grid;gap:8px}.field{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:8px}.field>label{font-size:12px;color:#4d5c6a}.field input,.field select,.field textarea,.field button{min-width:0;width:100%;font:inherit;border:1px solid #bac5cf;border-radius:3px;background:var(--soft);padding:6px 7px;color:var(--ink)}.field textarea{min-height:4.2em;resize:vertical}.field input[type=number]{text-align:right}.field button{background:#fff;cursor:pointer}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.notice{padding:8px 10px;background:#eef3f7;border-left:3px solid var(--head);font-size:12px;color:#4e5f6e}.status-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.stat{background:var(--soft);padding:7px;border:1px solid #d0d9e1;border-radius:4px}.stat label{display:block;font-size:11px;color:#586777}.stat input{width:100%;min-width:0;padding:5px 2px;text-align:center;font-size:17px;border:0;border-bottom:1px solid #9eabb7;background:transparent}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.summary div{background:#edf2f6;border:1px solid #d1dbe3;border-radius:5px;padding:8px}.summary b{display:block;font-size:18px}.summary span{font-size:11px;color:var(--muted)}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:#966817}
+.portrait-wrap{padding:10px}.portrait-carousel{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center}.portrait-stage{height:min(68vh,640px);min-height:390px;background:linear-gradient(145deg,#182430,#334657);border-radius:6px;border:1px solid #617181;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;color:#d9e2ea;text-align:center}.portrait-stage img{width:100%;height:100%;object-fit:contain}.portrait-nav{width:40px;height:40px;border:0;border-radius:50%;background:#263c50;color:#fff;font-size:26px;cursor:pointer}.portrait-nav:disabled{opacity:.3;cursor:default}.portrait-counter{position:absolute;right:9px;bottom:8px;background:#13202dd9;color:#fff;padding:3px 9px;border-radius:20px;font-size:11px}.portrait-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.portrait-actions button{padding:7px 11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}.portrait-actions button:disabled{opacity:.4}.skill-row,.np-row{border:1px solid #d2dbe3;padding:9px;border-radius:5px;background:#fbfcfd;margin-bottom:8px}.skill-row h4,.np-row h4{margin:0 0 7px;font-size:13px;display:flex;justify-content:space-between;gap:8px}.skill-row .field,.np-row .field{margin:5px 0}.item-actions{display:flex;justify-content:flex-end}.item-actions button{border:1px solid #c99da1;background:#fff;color:var(--red);padding:4px 8px;border-radius:4px;cursor:pointer}.add-row{border:1px dashed var(--line);background:#f7f9fb;color:var(--head);border-radius:5px;padding:8px 12px;width:100%;cursor:pointer}.readonly input,.readonly select,.readonly textarea,.readonly .portrait-actions,.readonly .add-row,.readonly .item-actions{pointer-events:none;opacity:.7}.readonly header .editor-head button{opacity:.5}
+@media(max-width:900px){.editor-grid{grid-template-columns:1fr}.portrait-stage{height:55vh;min-height:330px}.gallery-tools{grid-template-columns:1fr}.status-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){main{padding:10px}.char-card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.cover{height:135px}.card-actions button{flex:1}.field{grid-template-columns:1fr;gap:3px}.summary{grid-template-columns:repeat(2,1fr)}.status-grid{grid-template-columns:repeat(2,1fr)}.portrait-carousel{grid-template-columns:30px minmax(0,1fr) 30px;gap:4px}.portrait-nav{width:29px;height:29px;font-size:19px}.portrait-stage{min-height:270px}}
+@media print{header,.gallery,.editor-head button,.portrait-actions,.portrait-nav,.add-row,.item-actions{display:none!important}body{background:#fff}.editor-grid{grid-template-columns:260px 1fr}.portrait-stage{height:340px;min-height:340px}.box{break-inside:avoid}}
+
+/* 共通システム切り替えナビ：別システムへ移動するリンクを赤色で強調 */
+header>a[href], header .system-switch, .version-nav a{background:#a3242b!important;color:#fff!important;border:1px solid #7e171e!important;border-radius:5px;padding:7px 11px;text-decoration:none;font-weight:700;box-shadow:0 1px 2px #0002}
+header>a[href]:hover, header .system-switch:hover, .version-nav a:hover{background:#c4313b!important;border-color:#72141a!important}
+
+/* Type III adapters: same gallery, editor, card, panel and field language as Type I. */
+:root{--warn:#93691b}
+.container{max-width:1520px;margin:0 auto;padding:18px}
+#galleryView{max-width:1320px;margin:8px auto 40px}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar h2{font:700 25px Georgia,"Yu Mincho",serif;margin:0}
+.role-tabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center;background:transparent;border:0;padding:0}
+.role-tabs .role-tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:20px;font:inherit}
+.role-tabs .role-tab.active{background:var(--head);color:#fff;border-color:var(--head)}
+.gallery-tools{grid-template-columns:minmax(220px,1fr) 180px 160px}
+.gallery-tools input,.gallery-tools select{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;font:inherit;background:#fff}
+.gallery-count{font-size:12px;color:var(--muted);margin:8px 0}
 .card-grid{display:grid;grid-template-columns:1fr;gap:11px}
-.char-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:10px;background:var(--paper);border:1px solid var(--line);border-radius:6px;min-width:0;box-shadow:0 1px 3px #27394a0d}
-.char-card:hover{border-color:#72889a}
-.card-img,.no-img{height:172px;width:100%;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#243747,#4b6072);color:#e4ebf0;text-align:center}
-.card-img{object-fit:contain}
-.card-content{display:flex;flex-direction:column;gap:5px;min-width:0}
+.char-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:15px;padding:11px;background:#fff;border:1px solid var(--line);border-radius:8px;min-width:0}
+.char-card .card-img,.char-card .no-img{height:170px;width:100%;background:linear-gradient(145deg,#243342,#435569);border-radius:5px;display:flex;align-items:center;justify-content:center;color:#dce6ef;overflow:hidden;object-fit:contain;text-align:center}
+.card-content{display:flex;flex-direction:column;min-width:0;gap:5px}
 .card-topline{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.card-badge{display:inline-flex;background:#e8eef3;color:var(--head);border-radius:3px;padding:3px 8px;font-weight:700;font-size:11px}
+.card-badge{font-size:11px;display:inline-block;background:#e6eef4;border-radius:4px;padding:3px 7px;align-self:flex-start;color:var(--head)}
 .card-badge.master{background:#e7f0f8;color:#245779}.card-badge.servant{background:#f6e9eb;color:#8f2832}
-.card-name{font-size:19px;font-weight:700;line-height:1.3;margin:0;overflow-wrap:anywhere}
-.card-meta{font-size:12px;color:#586a78;overflow-wrap:anywhere}
-.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-.card-actions button{font-size:12px;padding:6px 11px}
-.card-actions .primary{background:var(--head);border-color:var(--head);color:#fff}
-.empty-state{background:#fff;border:1px dashed var(--line);padding:38px 18px;text-align:center;color:var(--muted);border-radius:6px}
-.add-card{display:flex;align-items:center;justify-content:center;min-height:62px;border:1px dashed #8293a2;background:#f7f9fb;color:var(--head);border-radius:6px;font-size:15px;font-weight:700;cursor:pointer}
-.add-card:hover{background:#fff;border-color:var(--head)}
-/* Editor */
-.editor-top{display:grid;grid-template-columns:minmax(285px,370px) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:start}
-@media(max-width:900px){.editor-top{grid-template-columns:1fr}}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:0;padding:0;margin-bottom:13px;min-width:0;box-shadow:0 1px 2px #27394a08}
-.panel-title{font:700 14px "Yu Mincho",serif;color:#fff;background:var(--head);padding:7px 11px;border:0;border-radius:0;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-name{margin:0;font-size:19px;overflow-wrap:anywhere}
+.card-meta{font-size:12px;color:#5d6e7c;overflow-wrap:anywhere}
+.card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.card-actions button{font:inherit;font-size:12px;padding:6px 11px;border:1px solid #8193a3;background:#f7f9fb;border-radius:4px;color:var(--ink);cursor:pointer}
+.card-actions .primary{background:var(--head)!important;border-color:var(--head)!important;color:#fff!important}
+.empty-state{padding:40px;text-align:center;background:#fff;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+.editor-grid{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:14px;align-items:start;max-width:1450px;margin:auto}
+.panel{background:var(--paper);border:1px solid var(--line);min-width:0;margin-bottom:12px;box-shadow:none;border-radius:0;padding:0}
+.panel-title{margin:0;padding:6px 11px;background:var(--head);color:#fff;font:700 14px Georgia,"Yu Mincho",serif;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:0}
 .panel-title .item-meta{color:#e0e8ef}
 .panel>*:not(.panel-title){margin-left:10px;margin-right:10px}
 .panel>*:last-child{margin-bottom:10px}
-.panel-title+*{margin-top:0}
+.panel-title+*{margin-top:10px}
 .panel .panel{border-radius:0;box-shadow:none}
-.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;min-width:0}
-.field,.editor-top>div,.row-2>*,.stat-card{min-width:0}
-.field{display:flex;flex-direction:column;gap:4px}
-.field label{font-size:12px;color:#536473;font-weight:700}
-.field input,.field select,.field textarea{width:100%;max-width:100%;background:var(--soft);border:1px solid #c5cfd7;border-radius:3px;padding:7px 8px;color:var(--ink)}
-.field input:focus,.field select:focus,.field textarea:focus{background:#fff;border-color:#66819a;outline:none}
-.field textarea,textarea{min-height:84px;resize:vertical}
-.row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
-@media(max-width:520px){.row-2{grid-template-columns:1fr}}
-.muted{font-size:12px;color:var(--muted)}
-.portrait-box{width:100%;aspect-ratio:3/4;min-height:360px;background:linear-gradient(145deg,#1d2a36,#36495a);border:1px solid #738391;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:9px;color:#dce5ec;text-align:center;padding:18px}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;min-width:0;margin-top:10px}
+.field{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.field label{font-size:12px;color:#4d5c6a;font-weight:400}
+.field input,.field select,.field textarea,.field button{min-width:0;width:100%;font:inherit;border:1px solid #bac5cf;border-radius:3px;background:var(--soft);padding:6px 7px;color:var(--ink)}
+.field textarea{min-height:4.2em;resize:vertical}
+.field input[type=number]{text-align:right}
+.field button{background:#fff;cursor:pointer}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.summary-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px}
+.summary-strip>div{background:#edf2f6;border:1px solid #d1dbe3;border-radius:5px;padding:8px}
+.summary-strip b{display:block;font-size:18px}.summary-strip span{font-size:11px;color:var(--muted)}
+.stat-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 10px 10px}
+.stat-card{background:var(--soft);padding:7px;border:1px solid #d0d9e1;border-radius:4px;min-width:0}
+.stat-head{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:5px}.stat-name{font-size:11px;color:#586777;font-weight:600}
+.rank-pill{font-size:10px;background:#e6eef4;border:1px solid #cbd6df;border-radius:3px;padding:1px 5px}
+.stat-line{display:flex;justify-content:space-between;font-size:10px;color:#687783}.stat-total{font-size:17px;font-weight:700;text-align:center;color:var(--head);margin-top:3px}
+.portrait-carousel{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center;padding:10px}
+.portrait-box{height:min(68vh,640px);min-height:390px;aspect-ratio:auto;flex:initial;background:linear-gradient(145deg,#182430,#334657);border-radius:6px;border:1px solid #617181;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;color:#d9e2ea;text-align:center;padding:10px;margin:0}
 .portrait-box img{width:100%;height:100%;object-fit:contain;object-position:center}
-.portrait-carousel{display:flex;align-items:center;gap:7px}
-.portrait-carousel .portrait-box{flex:1;min-width:0}
-.portrait-nav{flex:0 0 38px;width:38px;height:42px;padding:0;font-size:25px;line-height:1;border:0;border-radius:50%;background:var(--head);color:#fff}
-.portrait-nav:hover{background:#45647d}
-.portrait-nav:disabled{opacity:.28}
-.portrait-tools{display:flex;gap:6px;flex-wrap:wrap}
-.portrait-tools button{flex:1}
-.portrait-count{font-size:12px;text-align:center;color:var(--muted);padding:2px 0 7px}
-.summary-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:0 10px 10px}
-.derived-box{background:#edf2f6;border:1px solid #d1dbe3;border-radius:4px;padding:9px 10px}
-.derived-box .k{font-size:11px;color:#657583}.derived-box .v{font-size:20px;font-weight:700;color:var(--head);margin-top:1px}.derived-box .sub{font-size:11px;color:#73818c}
-.stat-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:0 10px 10px}
-.stat-card{background:#f6f8fa;border:1px solid #d1dae2;border-radius:4px;padding:9px 10px}
-.stat-head{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:6px}.stat-name{font-size:13px;font-weight:700}
-.rank-pill{background:#e4edf5;color:#315d7d;border:1px solid #c2d3e1;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700}
-.stat-line{display:flex;justify-content:space-between;font-size:11px;color:#667582;margin-bottom:3px}.stat-total{font-size:17px;font-weight:700;color:var(--head);margin-top:3px}.over-cap{color:var(--red)!important;font-weight:700}
-.skill-adder{display:grid;grid-template-columns:2fr 1fr 1.3fr .65fr auto;gap:8px;align-items:end;margin:0 10px 10px}
-@media(max-width:850px){.skill-adder{grid-template-columns:repeat(2,minmax(0,1fr))}.skill-adder>button{min-height:38px}}
-.effect-preview{background:#eef3f7;border-left:3px solid var(--head);padding:8px 11px;border-radius:0;font-size:12px;color:#506170;margin:0 10px 10px}
+.portrait-nav{width:40px;height:40px;flex:initial;border:0;border-radius:50%;background:#263c50;color:#fff;font-size:26px;cursor:pointer;padding:0}
+.portrait-nav:hover{background:#45647d}.portrait-nav:disabled{opacity:.3;cursor:default}
+.portrait-count{font-size:12px;text-align:center;color:var(--muted);padding:0 0 6px}
+.portrait-tools{display:flex;gap:6px;flex-wrap:wrap;margin:0 10px 8px}
+.portrait-tools button{padding:7px 11px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
+.portrait-tools button:disabled{opacity:.4}
+.skill-adder{display:grid;grid-template-columns:2fr 1fr 1.3fr .65fr auto;gap:8px;align-items:end;margin:10px}
+.effect-preview{background:#eef3f7;border-left:3px solid var(--head);padding:8px 10px;font-size:12px;color:#4e5f6e;margin:0 10px 10px}
 .added-list{display:flex;flex-direction:column;gap:7px;margin:0 10px 10px}
-.added-item,.np-card{background:#fbfcfd;border:1px solid #d0d9e1;border-radius:4px;padding:10px 11px;display:flex;flex-direction:column;gap:4px}
-.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.item-title{font-size:14px;font-weight:700;color:var(--head)}.item-meta{font-size:11px;color:#647583}.item-effect{font-size:12px;color:#354654;white-space:pre-wrap}
+.added-item,.np-card{background:#fbfcfd;border:1px solid #d0d9e1;border-radius:5px;padding:9px 10px;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.item-title{font-size:13px;font-weight:700;color:var(--head)}.item-meta{font-size:11px;color:#647583}.item-effect{font-size:12px;color:#354654;white-space:pre-wrap}
 .btn-remove{padding:4px 9px;font-size:11px}
-.np-card{margin:0 10px 9px}
-.chip-row{display:flex;flex-wrap:wrap;gap:6px}
-.chip-label{display:inline-flex;align-items:center;gap:5px;background:#f4f7f9;border:1px solid #ccd6de;padding:5px 9px;border-radius:4px;font-size:12px;cursor:pointer}
-.chip-label input{margin:0;accent-color:var(--head)}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}.chip-label{display:inline-flex;align-items:center;gap:5px;background:#f4f7f9;border:1px solid #ccd6de;padding:5px 9px;border-radius:4px;font-size:12px;cursor:pointer}.chip-label input{margin:0;accent-color:var(--head)}
+.notice{margin:8px 10px;padding:8px 10px;background:#eef3f7;border-left:3px solid var(--head);font-size:12px;color:#4e5f6e}
 .toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,8px);z-index:99;background:#243342;color:#fff;border:1px solid #607486;padding:9px 15px;border-radius:4px;font-size:12px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;max-width:min(90vw,650px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .readonly #editorView input,.readonly #editorView select,.readonly #editorView textarea{background:#f5f7f9;color:#576571}
 .readonly #editorView button:not(.portrait-nav){opacity:.45;pointer-events:none}
-@media(max-width:620px){header{padding:9px 10px}.brand{width:100%;font-size:17px}.version-nav{width:100%}.version-nav a{flex:1}.container{padding:12px 10px 30px}.gallery-tools{grid-template-columns:1fr}.char-card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.card-img,.no-img{height:135px}.card-name{font-size:16px}.card-actions button{flex:1}.portrait-box{min-height:280px}.stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{header,.toolbar,.gallery-tools,.card-actions,.portrait-tools,.portrait-nav,.toast{display:none!important}body{background:#fff}.container{max-width:none;padding:0}.editor-top{grid-template-columns:240px 1fr}.panel{break-inside:avoid}.portrait-box{min-height:320px}.panel-title{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+#editorView .editor-head{max-width:1450px;margin:0 auto 13px}
+@media(max-width:900px){.editor-grid{grid-template-columns:1fr}.portrait-box{height:55vh;min-height:330px}.gallery-tools{grid-template-columns:1fr}.stat-cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:850px){.skill-adder{grid-template-columns:repeat(2,minmax(0,1fr))}.skill-adder>button{min-height:38px}}
+@media(max-width:620px){header{padding:9px 10px}.container{padding:10px}.char-card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.char-card .card-img,.char-card .no-img{height:135px}.card-name{font-size:16px}.card-actions button{flex:1}.field{grid-template-columns:1fr;gap:3px}.summary-strip{grid-template-columns:repeat(2,1fr)}.stat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.portrait-carousel{grid-template-columns:30px minmax(0,1fr) 30px;gap:4px}.portrait-nav{width:29px;height:29px;font-size:19px}.portrait-box{min-height:270px}.row-2{grid-template-columns:1fr}.skill-adder{grid-template-columns:1fr}}
+@media print{header,.gallery-tools,.card-actions,.portrait-tools,.portrait-nav,.toast{display:none!important}body{background:#fff}.container{max-width:none;padding:0}.editor-grid{grid-template-columns:260px 1fr}.panel{break-inside:avoid}.portrait-box{height:340px;min-height:340px}.panel-title{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+/* Keep compact Type III controls readable within the Type I layout grid. */
+.skill-adder .field{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.skill-adder .field label{white-space:normal}
+#masterSkillBonusControls .field{grid-template-columns:1fr;align-items:stretch}
+.stat-card>div[style*="display: flex"]{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:5px!important;align-items:center}
+.stat-card>div[style*="display: flex"]>span{white-space:nowrap}
+.stat-card input[type="number"]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#editorView .field:has(>textarea),#editorView .field:has(>div+textarea){display:block}
+#editorView .field:has(>textarea)>label{display:block;margin-bottom:5px}
+
+
+#leftColumn .field-grid{grid-template-columns:1fr}
+#leftColumn .field-grid .field{grid-template-columns:7em minmax(0,1fr)}
+
 </style>
 </head>
 <body>
   <header>
-  <div class="brand"><span class="brand-dot"></span><span>Fate/TRPG another　TypeⅢ</span></div>
-  <nav class="version-nav" aria-label="システム切り替え">
-    <a href="fate-another-type1.html">TypeⅠへ切り替え</a>
-    <a href="index.html">Fate Table Nightへ切り替え</a>
-    <a href="fate-another.html">バージョン選択へ</a>
-  </nav>
+  <h1>Fate/TRPG another　TypeⅢ</h1>
+  <a href="fate-another.html">バージョン選択</a>
+  <a href="fate-another-type1.html">TypeⅠへ切り替え</a>
+  <a href="index.html">Fate Table Nightへ切り替え</a>
   <div id="galleryActions" class="header-actions">
-    <button class="primary" onclick="openNewCharacter('master')">＋ マスター作成</button>
-    <button class="primary" onclick="openNewCharacter('servant')">＋ サーヴァント作成</button>
     <button onclick="document.getElementById('importFile').click()">JSON読込</button>
     <button onclick="exportAllJSON()">全シートJSON保存</button>
     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)">
-  </div>
-  <div id="editorActions" class="header-actions hidden">
-    <button onclick="goToGallery()">← 一覧へ戻る</button>
-    <button id="editCurrent" class="primary hidden" onclick="setViewMode(true)">編集する</button>
-    <button onclick="duplicateCurrentCharacter()">複製</button>
-    <button class="primary" onclick="copyCcfoliaData()">ココフォリア駒コピー</button>
-    <button onclick="exportCurrentJSON()">JSON保存</button>
-    <button onclick="generateShareURL()">共有URLコピー</button>
-    <button onclick="window.print()">印刷・PDF</button>
-    <button class="danger" onclick="deleteCurrentCharacter()">削除</button>
   </div>
 </header>
 
@@ -145,12 +134,16 @@ button:disabled{opacity:.42;cursor:not-allowed}
     <!-- 一覧画面 -->
     <section id="galleryView">
       <div class="toolbar">
-        <h2>保存済みキャラクター</h2>
-        <div class="role-tabs" id="galleryRoleTabs">
+        <h2>TypeⅢ キャラクター一覧</h2>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+          <button class="primary" onclick="openNewCharacter('master')">＋ マスター作成</button>
+          <button class="primary" onclick="openNewCharacter('servant')">＋ サーヴァント作成</button>
+        </div>
+      </div>
+      <div class="tabs role-tabs" id="galleryRoleTabs">
           <button class="role-tab active" data-role="all" onclick="setRoleFilter('all')">すべて</button>
           <button class="role-tab" data-role="master" onclick="setRoleFilter('master')">マスター</button>
           <button class="role-tab" data-role="servant" onclick="setRoleFilter('servant')">サーヴァント</button>
-        </div>
       </div>
       <div class="gallery-tools">
         <input type="search" id="gallerySearch" placeholder="名前・クラス・PL名で検索" aria-label="キャラクター検索" oninput="renderGallery()">
@@ -159,6 +152,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
           <option value="created-desc">作成日時が新しい順</option>
           <option value="name-asc">名前順</option>
         </select>
+        <select aria-label="バージョン"><option>TypeⅢ 全シート</option></select>
       </div>
       <div id="galleryCount" class="gallery-count"></div>
       <div id="cardGrid" class="card-grid"></div>
@@ -166,9 +160,21 @@ button:disabled{opacity:.42;cursor:not-allowed}
 
     <!-- 編集画面 -->
     <section id="editorView" class="hidden">
-      <div class="editor-top">
-        <!-- 左：立ち絵・現在値 -->
-        <div>
+      <div id="editorActions" class="editor-head hidden">
+        <button onclick="goToGallery()">← 一覧へ戻る</button>
+        <h2 id="editorName">新しいキャラクター</h2>
+        <span class="muted" id="editorMode">編集モード</span>
+        <button id="editCurrent" class="hidden primary" onclick="setViewMode(true)">編集する</button>
+        <button onclick="duplicateCurrentCharacter()">複製</button>
+        <button onclick="copyCcfoliaData()">ココフォリア駒コピー</button>
+        <button onclick="exportCurrentJSON()">JSON保存</button>
+        <button onclick="generateShareURL()">共有URLコピー</button>
+        <button onclick="window.print()">印刷・PDF</button>
+        <button class="danger" onclick="deleteCurrentCharacter()">削除</button>
+      </div>
+      <div class="editor-grid">
+        <!-- 左：立ち絵・基本情報・現在値 -->
+        <div class="col" id="leftColumn">
           <div class="panel">
             <div class="panel-title"><span id="roleBadgeTitle">立ち絵</span></div>
             <div class="portrait-carousel">
@@ -185,62 +191,6 @@ button:disabled{opacity:.42;cursor:not-allowed}
             <div class="muted" style="margin-top:6px;">立ち絵は1シートにつき最大2枚。左右の矢印で切り替えられます。</div>
           </div>
 
-          <div class="panel">
-            <div class="panel-title"><span>現在リソース</span></div>
-            <div class="field" style="margin-bottom:10px;">
-              <label>現在HP</label>
-              <input type="number" id="hpCurrent" oninput="autoSave()">
-            </div>
-            <div class="field" style="margin-bottom:10px;">
-              <label>現在ラック</label>
-              <input type="number" id="luckCurrent" oninput="autoSave()">
-            </div>
-
-            <div id="masterResourceBox">
-              <div class="field" style="margin-bottom:10px;">
-                <label>令呪（残数）</label>
-                <input type="number" id="commandSpell" min="0" max="3" oninput="autoSave()">
-              </div>
-              <div class="field">
-                <label>ラック発動力（手動/補正）</label>
-                <input type="number" id="masterLuckDrive" min="0" oninput="autoSave()">
-              </div>
-            </div>
-
-            <div id="servantResourceBox" class="hidden">
-              <div class="field" style="margin-bottom:10px;">
-                <label>ラック配分（幸運のうちラックへ振る値）</label>
-                <input type="number" id="luckAllocation" min="0" oninput="autoSave()">
-              </div>
-              <div class="field" style="margin-bottom:10px;">
-                <label>現在宝具カウンター</label>
-                <input type="number" id="npCounterCurrent" min="0" oninput="autoSave()">
-              </div>
-              <div class="field">
-                <label>魔力の器（算出最大値）</label>
-                <input type="text" id="vesselDisplay" readonly>
-              </div>
-            </div>
-
-            <div class="row-2" style="margin-top:10px;">
-              <div class="field">
-                <label>最大HP</label>
-                <input type="text" id="hpMaxDisplay" readonly>
-              </div>
-              <div class="field">
-                <label>ラック最大値</label>
-                <input type="text" id="luckMaxDisplay" readonly>
-              </div>
-            </div>
-            <div class="field" id="servantDriveRow" style="margin-top:10px;">
-              <label>ラック発動力（算出値）</label>
-              <input type="text" id="luckDriveDisplay" readonly>
-            </div>
-          </div>
-        </div>
-
-        <!-- 右：基本情報・自動算出ステータス -->
-        <div>
           <div class="panel">
             <div class="panel-title"><span>基本情報</span></div>
             <div class="field-grid">
@@ -354,6 +304,62 @@ button:disabled{opacity:.42;cursor:not-allowed}
           </div>
 
           <div class="panel">
+            <div class="panel-title"><span>現在リソース</span></div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>現在HP</label>
+              <input type="number" id="hpCurrent" oninput="autoSave()">
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>現在ラック</label>
+              <input type="number" id="luckCurrent" oninput="autoSave()">
+            </div>
+
+            <div id="masterResourceBox">
+              <div class="field" style="margin-bottom:10px;">
+                <label>令呪（残数）</label>
+                <input type="number" id="commandSpell" min="0" max="3" oninput="autoSave()">
+              </div>
+              <div class="field">
+                <label>ラック発動力（手動/補正）</label>
+                <input type="number" id="masterLuckDrive" min="0" oninput="autoSave()">
+              </div>
+            </div>
+
+            <div id="servantResourceBox" class="hidden">
+              <div class="field" style="margin-bottom:10px;">
+                <label>ラック配分（幸運のうちラックへ振る値）</label>
+                <input type="number" id="luckAllocation" min="0" oninput="autoSave()">
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label>現在宝具カウンター</label>
+                <input type="number" id="npCounterCurrent" min="0" oninput="autoSave()">
+              </div>
+              <div class="field">
+                <label>魔力の器（算出最大値）</label>
+                <input type="text" id="vesselDisplay" readonly>
+              </div>
+            </div>
+
+            <div class="row-2" style="margin-top:10px;">
+              <div class="field">
+                <label>最大HP</label>
+                <input type="text" id="hpMaxDisplay" readonly>
+              </div>
+              <div class="field">
+                <label>ラック最大値</label>
+                <input type="text" id="luckMaxDisplay" readonly>
+              </div>
+            </div>
+            <div class="field" id="servantDriveRow" style="margin-top:10px;">
+              <label>ラック発動力（算出値）</label>
+              <input type="text" id="luckDriveDisplay" readonly>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：基本情報・自動算出ステータス・取得スキル -->
+        <div class="col" id="rightColumn">
+          <div class="panel">
             <div class="panel-title"><span>自動算出ステータス・スロット状況</span></div>
             <div id="summaryCards" class="summary-strip"></div>
             <div id="statCards" class="stat-cards"></div>
@@ -364,8 +370,6 @@ button:disabled{opacity:.42;cursor:not-allowed}
               <div id="masterSkillBonusControls" class="field-grid"></div>
             </div>
           </div>
-        </div>
-      </div>
 
       <!-- スキル取得パネル -->
       <div class="panel">
@@ -464,6 +468,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
             <button class="small" onclick="copyText('chatPalette')">パレットをコピー</button>
           </div>
           <textarea id="chatPalette" rows="8"></textarea>
+        </div>
+      </div>
         </div>
       </div>
     </section>
@@ -2257,6 +2263,8 @@ function openEditor(id, readonly = false) {
     ch.skills = (ch.skills || []).filter(s => { if (seenMasterSkills.has(s.name)) return false; seenMasterSkills.add(s.name); return true; });
   }
   applyCharacterToForm(ch);
+  document.getElementById('editorName').textContent = ch.charName || (ch.role === 'master' ? '名称未設定マスター' : `${ch.svClass || 'サーヴァント'}（真名未設定）`);
+  document.getElementById('editorMode').textContent = VIEW_ONLY ? '閲覧モード' : '編集モード';
   applyViewState();
   window.scrollTo(0, 0);
 }
@@ -2265,6 +2273,7 @@ function setViewMode(editing) {
   VIEW_ONLY = !editing;
   document.body.classList.toggle('readonly', VIEW_ONLY);
   document.getElementById('editCurrent').classList.toggle('hidden', !VIEW_ONLY);
+  document.getElementById('editorMode').textContent = VIEW_ONLY ? '閲覧モード' : '編集モード';
   applyViewState();
   if (editing) showToast('編集モードに切り替えました');
 }
@@ -3098,6 +3107,8 @@ function autoSave() {
 
   ch.charName = document.getElementById('charName').value;
   ch.playerName = document.getElementById('playerName').value;
+  const editorName = document.getElementById('editorName');
+  if (editorName) editorName.textContent = ch.charName || (ch.role === 'master' ? '名称未設定マスター' : `${ch.svClass || 'サーヴァント'}（真名未設定）`);
   ch.hpCurrent = Number(document.getElementById('hpCurrent').value) || 0;
   ch.luckCurrent = Number(document.getElementById('luckCurrent').value) || 0;
   ch.commandSpell = Number(document.getElementById('commandSpell').value) || 0;
