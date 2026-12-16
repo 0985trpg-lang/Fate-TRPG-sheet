@@ -2135,21 +2135,29 @@ let portraitData = '';
 let portraitImages = [];
 let portraitIndex = 0;
 
-window.onload = () => {
+window.onload = async () => {
   loadStorage();
   // 既存のローカル保存データはそのまま読み込み、新規ユーザーには空の一覧を表示する。
   const params = new URLSearchParams(window.location.search);
   const shared = params.get('d');
   if (shared) {
     try {
-      const dec = JSON.parse(LZString.decompressFromEncodedURIComponent(shared));
-      const imported = { ...makeDefaultChar(dec.role || 'servant', dec.charName || '共有キャラ'), ...dec, id: 'c_' + Date.now() };
+      let decoded;
+      if (shared.startsWith('z.') || shared.startsWith('b.')) {
+        const toBytes = token => { const b64=token.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(b64+'='.repeat((4-b64.length%4)%4));return Uint8Array.from(bin,c=>c.charCodeAt(0)); };
+        let bytes;
+        if (shared.startsWith('z.')) { if (!('DecompressionStream' in window)) throw new Error('圧縮共有URLに対応していません。'); const packed=toBytes(shared.slice(2)); const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate')); bytes=new Uint8Array(await new Response(stream).arrayBuffer()); }
+        else bytes=toBytes(shared.slice(2));
+        decoded=JSON.parse(new TextDecoder().decode(bytes));
+      } else decoded=JSON.parse(LZString.decompressFromEncodedURIComponent(shared));
+      const dec = decoded?.app === 'Fate/TRPG another' && decoded?.version === 'TypeⅢ' ? decoded.sheet : decoded;
+      const imported = { ...makeDefaultChar(dec.role || 'servant', dec.charName || '共有キャラ'), ...dec, id: 'c_' + Date.now() + '_' + Math.floor(Math.random()*99999) };
       characters.unshift(imported);
       saveStorage();
       openEditor(imported.id, true);
       showToast(`共有URLからキャラクターを読み込みました（立ち絵${(imported.portraits || (imported.portrait ? [imported.portrait] : [])).filter(Boolean).length}枚）`);
       return;
-    } catch (e) { console.error(e); }
+    } catch (e) { console.error(e); showToast(e.message || '共有URLを読み込めませんでした。'); }
   }
   const routeParams = new URLSearchParams(window.location.search);
   const requestedId = routeParams.get('sheetId');
@@ -2357,6 +2365,7 @@ function renderGallery() {
           <button class="primary" data-action="edit" data-id="${esc(ch.id)}">編集</button>
           <button data-action="view" data-id="${esc(ch.id)}">閲覧</button>
           <button data-action="copy" data-id="${esc(ch.id)}">複製</button>
+          <button data-action="share" data-id="${esc(ch.id)}">共有URL</button>
           <button data-action="export" data-id="${esc(ch.id)}">JSON保存</button>
           <button class="danger" data-action="delete" data-id="${esc(ch.id)}">削除</button>
         </div>
@@ -2383,6 +2392,7 @@ document.getElementById('cardGrid').addEventListener('click', async (event) => {
       characters.unshift(copy); saveStorage(); renderGallery(); showToast('複製しました'); break;
     }
     case 'delete': deleteChar(event, id); break;
+    case 'share': await generateShareURL(ch); break;
     case 'export': downloadJson(ch, (ch.charName || 'character') + '.json'); break;
   }
 });
@@ -3355,20 +3365,25 @@ async function compactPortraitForShare(dataUrl){
  return dataUrl;
 }
 
-async function generateShareURL() {
-  autoSave();
-  const ch = getCurrentChar();
+async function generateShareURL(targetChar = null) {
+  const fromEditor = !targetChar;
+  if (fromEditor) autoSave();
+  const ch = targetChar || getCurrentChar();
   if (!ch) return;
   try {
-    const sourceImages = (Array.isArray(portraitImages) && portraitImages.length ? portraitImages : (ch.portraits || (ch.portrait ? [ch.portrait] : []))).filter(Boolean).slice(0, 2);
+    const sourceImages = (fromEditor && Array.isArray(portraitImages) && portraitImages.length ? portraitImages : (ch.portraits || (ch.portrait ? [ch.portrait] : []))).filter(Boolean).slice(0, 2);
     const sharedImages = await Promise.all(sourceImages.map(img => compactPortraitForShare(img)));
     const shareCopy = { ...ch, portrait: sharedImages[0] || '', portraits: sharedImages };
     const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(shareCopy));
     const url = `${window.location.origin}${window.location.pathname}?d=${compressed}`;
     if (url.length > 500000) throw new Error('共有URLが長すぎます。立ち絵をさらに小さくしてから再度お試しください。');
-    if (navigator.clipboard?.writeText && window.isSecureContext) await navigator.clipboard.writeText(url);
-    else {
-      const area=document.createElement('textarea');area.value=url;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('クリップボードへコピーできませんでした。');
+    let copied = false;
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(url); copied = true; }
+      catch (clipboardError) { console.warn('Clipboard API failed; trying fallback.', clipboardError); }
+    }
+    if (!copied) {
+      const area=document.createElement('textarea');area.value=url;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy')}catch(copyError){console.warn(copyError)}area.remove();if(!ok)throw new Error('クリップボードへコピーできませんでした。');
     }
     showToast(sharedImages.length ? `立ち絵${sharedImages.length}枚を含む共有URLをコピーしました（共有用に画像を縮小しています）` : '共有URLをコピーしました');
   } catch (e) {
