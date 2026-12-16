@@ -23,7 +23,7 @@ header>a[href], header .system-switch, .version-nav a{background:#a3242b!importa
 header>a[href]:hover, header .system-switch:hover, .version-nav a:hover{background:#c4313b!important;border-color:#72141a!important}
 </style></head>
 <body>
-<header><h1>Fate/TRPG another　TypeⅠ</h1><a href="fate-another.html">バージョン選択</a><a href="fate-another-type3.html">TypeⅢへ</a><a href="index.html">Fate Table Night</a>
+<header><h1>Fate/TRPG another　TypeⅠ</h1><a href="fate-another.html">バージョン選択</a><a href="fate-another-type3.html">TypeⅢへ</a><a href="fate-table-night.html">Fate Table Night</a><a href="index.html">全キャラクター一覧</a>
 <button id="btnImport">JSON読込</button><button id="btnExportAll">全シートJSON保存</button><input id="fileImport" type="file" accept=".json,application/json" hidden></header>
 <main>
 <section id="gallery" class="gallery">
@@ -172,5 +172,5 @@ $('#newMaster').onclick=()=>create('master');$('#newServant').onclick=()=>create
 $('#cards').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const s=SHEETS.find(x=>x.id===b.dataset.id);if(!s)return;switch(b.dataset.act){case'edit':openEditor(s,false);break;case'view':openEditor(s,true);break;case'copy':{const c=copySheet(s);SHEETS.push(c);await req(DB,'put',c);renderGallery();break;}case'delete':deleteSheet(s.id);break;case'export':exportOne(s);break;}});
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{FILTER=b.dataset.filter;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));renderGallery();});$('#search').oninput=renderGallery;$('#sort').onchange=renderGallery;
 window.addEventListener('beforeunload',()=>{const s=current();if(s&&!VIEW_ONLY){s.updatedAt=Date.now();try{DB.transaction(DB_STORE,'readwrite').objectStore(DB_STORE).put(s);}catch{}}});
-(async()=>{try{DB=await openDB();SHEETS=await req(DB,'getAll');SHEETS.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));renderGallery();}catch(e){console.error(e);alert('このブラウザではIndexedDBを利用できません。通常のブラウザで開いてください。');}})();
+(async()=>{try{DB=await openDB();SHEETS=await req(DB,'getAll');SHEETS.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));const p=new URLSearchParams(location.search),id=p.get('sheetId'),target=id?SHEETS.find(x=>String(x.id)===id):null;if(target)openEditor(target,p.get('mode')==='view');else renderGallery();}catch(e){console.error(e);alert('このブラウザではIndexedDBを利用できません。通常のブラウザで開いてください。');}})();
 </script></body></html>
