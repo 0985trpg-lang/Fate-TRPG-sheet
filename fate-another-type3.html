@@ -2147,7 +2147,7 @@ window.onload = () => {
       characters.unshift(imported);
       saveStorage();
       openEditor(imported.id, true);
-      showToast('共有URLからキャラクターを読み込みました');
+      showToast(`共有URLからキャラクターを読み込みました（立ち絵${(imported.portraits || (imported.portrait ? [imported.portrait] : [])).filter(Boolean).length}枚）`);
       return;
     } catch (e) { console.error(e); }
   }
@@ -3335,16 +3335,46 @@ function importJSON(e) {
   e.target.value = '';
 }
 
-function generateShareURL() {
+async function compactPortraitForShare(dataUrl){
+ if(!dataUrl||typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))return dataUrl||'';
+ const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('共有用画像を読み込めませんでした'));im.src=dataUrl;});
+ const attempts=[{max:560,q:.48},{max:460,q:.40},{max:380,q:.34},{max:300,q:.29}];
+ for(const a of attempts){
+  const scale=Math.min(1,a.max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
+  const w=Math.max(1,Math.round((img.naturalWidth||img.width)*scale)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*scale));
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
+  if(!ctx)break;ctx.drawImage(img,0,0,w,h);
+  let result='';
+  if(typeof canvas.toBlob==='function'){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',a.q));if(blob)result=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(blob);});}
+  if(!result&&typeof canvas.toDataURL==='function')result=canvas.toDataURL('image/webp',a.q);
+  if(!result)continue;
+  if(result.startsWith('data:image/webp')&&result.length<=58*1024)return result;
+  if(a===attempts[attempts.length-1])return result;
+ }
+ // Older browsers without canvas WebP export: keep the existing optimized data URL.
+ return dataUrl;
+}
+
+async function generateShareURL() {
   autoSave();
   const ch = getCurrentChar();
   if (!ch) return;
-  const copyWithoutImg = { ...ch, portrait: '', portraits: [] };
-  const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(copyWithoutImg));
-  const url = `${window.location.origin}${window.location.pathname}?d=${compressed}`;
-  navigator.clipboard.writeText(url).then(() => {
-    showToast('共有URLをコピーしました（※画像は含まれません）');
-  });
+  try {
+    const sourceImages = (Array.isArray(portraitImages) && portraitImages.length ? portraitImages : (ch.portraits || (ch.portrait ? [ch.portrait] : []))).filter(Boolean).slice(0, 2);
+    const sharedImages = await Promise.all(sourceImages.map(img => compactPortraitForShare(img)));
+    const shareCopy = { ...ch, portrait: sharedImages[0] || '', portraits: sharedImages };
+    const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(shareCopy));
+    const url = `${window.location.origin}${window.location.pathname}?d=${compressed}`;
+    if (url.length > 500000) throw new Error('共有URLが長すぎます。立ち絵をさらに小さくしてから再度お試しください。');
+    if (navigator.clipboard?.writeText && window.isSecureContext) await navigator.clipboard.writeText(url);
+    else {
+      const area=document.createElement('textarea');area.value=url;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('クリップボードへコピーできませんでした。');
+    }
+    showToast(sharedImages.length ? `立ち絵${sharedImages.length}枚を含む共有URLをコピーしました（共有用に画像を縮小しています）` : '共有URLをコピーしました');
+  } catch (e) {
+    console.error(e);
+    showToast(e.message || '共有URLを作成できませんでした');
+  }
 }
 
 function copyText(id) {
