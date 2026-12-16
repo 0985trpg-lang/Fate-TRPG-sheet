@@ -122,7 +122,8 @@ header>a[href]:hover, header .system-switch:hover, .version-nav a:hover{backgrou
   <h1>Fate/TRPG another　TypeⅢ</h1>
   <a href="fate-another.html">バージョン選択</a>
   <a href="fate-another-type1.html">TypeⅠへ切り替え</a>
-  <a href="index.html">Fate Table Nightへ切り替え</a>
+  <a href="fate-table-night.html">Fate Table Nightへ切り替え</a>
+  <a href="index.html">全キャラクター一覧</a>
   <div id="galleryActions" class="header-actions">
     <button onclick="document.getElementById('importFile').click()">JSON読込</button>
     <button onclick="exportAllJSON()">全シートJSON保存</button>
@@ -2148,7 +2149,11 @@ window.onload = () => {
       return;
     } catch (e) { console.error(e); }
   }
-  renderGallery();
+  const routeParams = new URLSearchParams(window.location.search);
+  const requestedId = routeParams.get('sheetId');
+  const requestedChar = requestedId ? characters.find(c => String(c.id) === requestedId) : null;
+  if (requestedChar) openEditor(requestedChar.id, routeParams.get('mode') === 'view');
+  else renderGallery();
 };
 
 function makeDefaultChar(role = 'servant', name = '') {
