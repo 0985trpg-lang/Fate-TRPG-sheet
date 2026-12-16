@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fate Table Night キャラクターシート</title>
+<style>
+:root{--ink:#1d2630;--bg:#e6eaee;--paper:#fff;--head:#2c3e50;--line:#8794a3;--soft:#eef1f4;--red:#a3242b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--head);color:#fff;position:sticky;top:0;z-index:5}
+.bar h1{font:700 18px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;margin:0 auto 0 0;letter-spacing:.04em}
+.bar button{font:inherit;padding:6px 12px;border:1px solid #ffffff88;background:transparent;color:#fff;border-radius:4px;cursor:pointer}
+.bar button:hover{background:#ffffff22}
+:focus-visible{outline:2px solid #e0a43a;outline-offset:1px}
+#sheet{display:grid;grid-template-columns:380px minmax(0,1fr) 260px;gap:14px;max-width:1600px;margin:14px auto;padding:0 14px;align-items:start}
+#sheet[hidden],#gallery[hidden],#editorTitlebar[hidden]{display:none!important}
+@media(max-width:1000px){#sheet{grid-template-columns:1fr}}
+#sheet.master-sheet{grid-template-columns:minmax(280px,460px) minmax(0,1fr);max-width:1150px}
+@media(max-width:1000px){#sheet.master-sheet{grid-template-columns:1fr}}
+.col{display:grid;gap:12px}
+.box{background:var(--paper);border:1px solid var(--line);min-width:0}
+.box h2{margin:0;padding:3px 10px;background:var(--head);color:#fff;font:700 13px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;display:flex;justify-content:space-between;gap:8px}
+.pad{padding:8px 10px;display:grid;gap:6px}
+.f{display:grid;grid-template-columns:5.5em 1fr;gap:6px;align-items:center}
+.f>span{font-size:12px;color:#4a5866}
+input:not([type=checkbox]),select,textarea{font:inherit;width:100%;min-width:0;border:0;border-bottom:1px solid var(--line);background:var(--soft);padding:3px 5px;color:inherit;border-radius:0}
+textarea{resize:vertical;min-height:4.5em;border:1px solid var(--line)}
+.auto{font-size:12px;background:var(--soft);padding:4px 6px;border-left:3px solid var(--head)}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;text-align:center}
+.pair input{text-align:center;font-size:18px}
+.seals{display:flex;gap:12px;align-items:center}
+.seal{appearance:none;-webkit-appearance:none;width:30px;height:30px;border:2px solid var(--red);border-radius:50%;margin:0;background:transparent;cursor:pointer}
+.seal:checked{background:var(--red);box-shadow:inset 0 0 0 4px #fff}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:0;text-align:center}
+th{background:var(--soft);font-weight:600;padding:3px 4px}
+td input:not([type=checkbox]){border:0;background:transparent}
+.sp label{display:flex;gap:3px;align-items:center;padding:2px 4px;cursor:pointer;white-space:nowrap}
+.g{width:16px;min-width:16px}
+.g.on{background:var(--head)}
+.gb{padding:0;width:16px}
+.gb button{width:100%;border:0;background:transparent;cursor:pointer;font-size:10px;padding:2px 0;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.over{color:#ffb4b4}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.chk{margin:0;padding:6px 10px;list-style:none;display:grid;gap:2px;font-size:13px;max-height:15em;overflow:auto}
+.chk li::before{display:inline-block;width:1.4em;font-weight:700}
+.chk .ok{color:#2a6b3c}.chk .ok::before{content:"✔"}
+.chk .ng{color:var(--red)}.chk .ng::before{content:"✖"}
+.chk .warn{color:#8a5a00}.chk .warn::before{content:"！"}
+.nm{min-width:13em}.nm select{margin-bottom:2px}
+.sm{min-height:3em;border:0;background:transparent;font-size:12px;min-width:12em}
+.off{opacity:.45}
+.chkrow{display:flex;gap:6px;align-items:center;font-size:13px}
+.chkrow input{width:auto}
+.adj{width:4em!important;text-align:center;font-size:13px!important}
+.gb button:disabled{opacity:.3;cursor:not-allowed}
+
+.manager-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;background:#d7dde3;border-bottom:1px solid var(--line)}
+.manager-strip label{font-size:12px;color:#43515f;font-weight:700}
+.manager-strip select,.manager-strip input{width:auto;min-width:150px;max-width:min(260px,45vw);background:#fff;border:1px solid var(--line);padding:6px 8px;border-radius:4px}
+.manager-strip .sheet-title{min-width:190px;flex:1}
+.manager-strip .sheet-count{font-size:12px;color:#536171;white-space:nowrap}
+.bar .action-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar .another-link{font:inherit;padding:6px 12px;border:1px solid #ffffff88;background:#ffffff12;color:#fff;border-radius:4px;text-decoration:none;cursor:pointer}
+.bar .another-link:hover{background:#ffffff22}
+.bar button.danger{border-color:#f2aaaa;color:#ffe1e1}
+.create-dialog{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;border:0;padding:0;background:transparent;max-width:min(92vw,520px);width:520px}
+.create-dialog[aria-hidden="false"]::before{content:"";position:fixed;inset:-100vh -100vw;background:#10182099;z-index:-1}
+.dialog-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;box-shadow:0 12px 40px #0004}
+.dialog-card h2{margin:0 0 12px;font-size:18px}
+.dialog-card .type-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.type-choice label{border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;gap:8px;align-items:center;cursor:pointer;background:#f6f8fa}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dialog-actions button,.portrait-actions button,.portrait-actions label{font:inherit;border:1px solid var(--line);border-radius:4px;padding:6px 10px;background:#fff;cursor:pointer;color:var(--ink)}
+.dialog-actions .primary{background:var(--head);color:#fff;border-color:var(--head)}
+.portrait-carousel{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center}
+.portrait-stage{position:relative;min-height:490px;height:min(62vh,650px);display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#18212b,#303b48);border:1px solid #65717d;border-radius:7px;color:#dce4ec}
+.portrait-stage img{display:block;width:100%;height:100%;max-height:650px;object-fit:contain}
+.portrait-stage .portrait-empty{padding:24px;text-align:center;color:#bdc8d3;font-size:15px}
+.portrait-count{position:absolute;right:10px;bottom:10px;border-radius:20px;background:#111b;color:#fff;padding:4px 11px;font-size:12px}
+.portrait-nav{width:44px;height:44px;border:0;border-radius:50%;background:#17212ddd;color:#fff;font-size:30px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.portrait-nav:disabled{opacity:.28;cursor:default}
+.portrait-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.portrait-actions button,.portrait-actions label{display:inline-flex;align-items:center;justify-content:center;font:inherit;border:1px solid var(--line);border-radius:5px;padding:8px 13px;background:#f5f7f9;cursor:pointer;color:var(--ink)}
+.portrait-actions button:disabled{opacity:.4;cursor:not-allowed}
+.portrait-note{margin-top:7px}
+.muted{font-size:12px;color:#65717d}
+
+/* 保存済みキャラクター一覧 */
+.gallery-wrap{max-width:1440px;margin:24px auto;padding:0 22px 44px}
+.gallery-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.gallery-head h2{margin:0;font:700 24px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#263746}
+.gallery-head button{font:inherit;font-weight:700;border:1px solid var(--head);background:var(--head);color:#fff;border-radius:5px;padding:10px 16px;cursor:pointer}
+.gallery-tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px 160px;gap:9px;margin-bottom:16px}
+.gallery-tools input,.gallery-tools select{background:#fff;border:1px solid #9aa7b4;border-radius:5px;padding:10px 12px;font:inherit;min-width:0}
+.gallery-count{font-size:13px;color:#65717d;margin:6px 0 12px}
+.gallery-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch}
+.sheet-card{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;background:#fff;border:1px solid #aab4bf;border-radius:8px;padding:12px;box-shadow:0 2px 7px #25384a12;min-width:0}
+.sheet-card-cover{height:220px;background:linear-gradient(145deg,#e8edf2,#d6dee7);border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#627181;font-size:13px;text-align:center;cursor:pointer}
+.sheet-card-cover img{height:100%;width:100%;object-fit:contain}
+.sheet-card-body{display:flex;flex-direction:column;min-width:0;gap:8px}
+.sheet-kind{display:inline-flex;align-self:flex-start;background:#e6edf4;color:#2c3e50;border-radius:4px;padding:3px 8px;font-size:12px;font-weight:700}
+.sheet-card h3{font-size:19px;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.sheet-subtitle{font-size:13px;color:#516171;min-height:2.5em;overflow-wrap:anywhere}
+.sheet-updated{font-size:11px;color:#74808c;margin-top:auto}
+.sheet-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.sheet-card-actions button{font:inherit;font-size:12px;padding:6px 9px;border:1px solid #8392a1;border-radius:4px;background:#f7f9fb;color:#263746;cursor:pointer}
+.sheet-card-actions button.primary{background:#2c3e50;color:#fff;border-color:#2c3e50}
+.sheet-card-actions button.danger{color:#a3242b;border-color:#d19b9e}
+.gallery-empty{padding:38px 20px;text-align:center;background:#fff;border:1px dashed #9aa7b4;border-radius:8px;color:#65717d}
+.editor-titlebar{max-width:1600px;margin:14px auto 0;padding:0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.editor-titlebar button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:4px;cursor:pointer}
+.editor-titlebar .editor-name{font-weight:700;font-size:18px;flex:1;min-width:180px}
+body.readonly #sheet input:not([type=checkbox]),body.readonly #sheet select,body.readonly #sheet textarea{pointer-events:none;opacity:.78}
+body.readonly #sheet input[type=checkbox]{pointer-events:none}
+body.readonly .portrait-actions{display:none}
+@media(max-width:760px){.gallery-tools{grid-template-columns:1fr}.gallery-grid{grid-template-columns:1fr}.sheet-card{grid-template-columns:120px minmax(0,1fr);gap:10px}.sheet-card-cover{height:170px}.portrait-carousel{grid-template-columns:34px minmax(0,1fr) 34px;gap:5px}.portrait-nav{width:32px;height:32px;font-size:23px}.portrait-stage{min-height:350px;height:52vh}}
+@media(max-width:480px){.sheet-card{grid-template-columns:1fr}.sheet-card-cover{height:230px}.sheet-card-actions button{flex:1}.gallery-wrap{padding-inline:12px}}
+.master-intro{padding:8px 10px;background:#f5f7f9;border-left:3px solid var(--head);font-size:12px;color:#52606d}
+.master-profile-box textarea{min-height:11em}
+@media(max-width:620px){.manager-strip .sheet-title{max-width:none;flex-basis:100%}.bar .action-group{width:100%}}
+@media print{
+ .bar,.manager-strip,#newDialog,#toast,#gallery,.editor-titlebar{display:none!important}
+ body{background:#fff;font-size:10px}
+ #sheet{grid-template-columns:240px 1fr 220px;margin:0;gap:8px;max-width:none;padding:0}
+ #sheet.master-sheet{grid-template-columns:260px 1fr}
+ .portrait-actions{display:none}
+ .portrait-stage{height:360px;min-height:360px}
+ .portrait-nav{display:none}
+ .box{break-inside:avoid}
+ textarea{resize:none}
+}
+@page{size:A4 landscape;margin:8mm}
+
+.system-switch-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.system-switch-nav a{display:inline-flex;align-items:center;color:#fff;text-decoration:none;background:#a3242b;border:1px solid #7e171e;border-radius:4px;padding:6px 11px;font-size:12px;font-weight:700}
+.system-switch-nav a:hover{background:#c4313b;border-color:#72141a}
+@media(max-width:1000px){.system-switch-nav{width:100%}.system-switch-nav a{flex:1;justify-content:center}}
+</style>
+</head>
+<body>
+<header class="bar">
+ <h1>Fate Table Night キャラクターシート</h1>
+ <nav class="system-switch-nav" aria-label="システム切り替え"><a href="index.html">全キャラクター一覧</a><a href="fate-another.html">Fate/TRPG another</a><a href="fate-another-type1.html">TypeⅠ</a><a href="fate-another-type3.html">TypeⅢ</a></nav>
+ <div class="action-group">
+  <button id="bNew">新規作成</button>
+  <button id="bEdit" hidden>編集する</button>
+  <button id="bDuplicate" hidden>複製</button>
+  <button id="bDelete" class="danger" hidden>削除</button>
+  <button id="bSave" hidden>このシートをJSON保存</button>
+  <button id="bSaveAll">全シートをJSON保存</button>
+  <button id="bLoad">JSON読み込み</button>
+  <button id="bShare" hidden>共有URLをコピー</button>
+  <button id="bCoco" hidden>ココフォリア用にコピー</button>
+  <button id="bPrint" hidden>印刷・PDF</button>
+ </div>
+</header>
+<main id="gallery" class="gallery-wrap">
+ <div class="gallery-head"><h2>保存済みキャラクター</h2><button id="galleryNew" class="primary">＋ 新しいキャラクターを作成</button></div>
+ <div class="gallery-tools">
+  <input id="gallerySearch" type="search" placeholder="名前・クラス・職業で検索" aria-label="キャラクター検索">
+  <select id="gallerySort" aria-label="並び順"><option value="updated-desc">更新日時が新しい順</option><option value="updated-asc">更新日時が古い順</option><option value="name-asc">名前順</option></select>
+  <select id="galleryKind" aria-label="キャラクター種別"><option value="all">すべてのシート</option><option value="servant">サーヴァント</option><option value="master">マスター</option></select>
+ </div>
+ <div id="galleryCount" class="gallery-count"></div>
+ <div id="galleryGrid" class="gallery-grid"></div>
+</main>
+<div id="editorTitlebar" class="editor-titlebar" hidden>
+ <button id="editorBack">← キャラクター一覧</button>
+ <div id="editorName" class="editor-name"></div>
+ <span id="editorMode" class="muted"></span>
+ <label class="muted">シート名 <input id="sheetTitle" data-k="title" style="width:min(280px,45vw);display:inline-block;background:#fff;border:1px solid var(--line);padding:5px 7px"></label>
+</div>
+<div id="newDialog" class="create-dialog" aria-hidden="true">
+ <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="newDialogTitle">
+  <h2 id="newDialogTitle">新しいキャラクターシート</h2>
+  <div class="muted">作成するキャラクターの種類を選択してください。</div>
+  <div class="type-choice">
+   <label><input type="radio" name="newSheetKind" value="servant" checked> <span><b>サーヴァント</b><br><small>クラス・特技・スキル・宝具</small></span></label>
+   <label><input type="radio" name="newSheetKind" value="master"> <span><b>マスター</b><br><small>名称・年齢・性別・職業・属性</small></span></label>
+  </div>
+  <label class="f"><span>シート名</span><input id="newSheetTitle" placeholder="任意"></label>
+  <div class="dialog-actions"><button id="cancelNew">キャンセル</button><button id="confirmNew" class="primary">作成する</button></div>
+ </div>
+</div>
+<main id="sheet" hidden></main>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script src="data/rules.js"></script>
+<script src="data/effects.js" onerror="void 0"></script>
+<script>
+const R=window.FTN_RULES||{classes:[],skills:[],np:[]};
+const E=window.FTN_EFFECTS||{skills:[],np:[]};
+const CATS=['起源','伝承','社会','技術','闘法','魔術'];
+// ルールブック記載のクラススキル解放先。無貌と二重召喚／元なる力では対象クラスが異なる。
+const MIXED_CLASSES=['セイバー','アーチャー','ランサー','ライダー','アサシン','キャスター'];
+const FACELESS_CLASSES=['セイバー','アーチャー','ランサー','ライダー','キャスター','バーサーカー'];
+const SP=[
+['虚無','混沌','夢想','境界','静止','減速','加速','具現','禁忌','星界','異界'],
+['奇譚','逸話','昔話','伝記','戦記','物語','英雄譚','叙事詩','予言','黙示録','神話'],
+['文学','心理学','哲学','芸術','医学','人脈','軍事','経済','裏社会','民俗学','考古学'],
+['暗号','情報','電子','機械','分解','指揮','組立','変装','潜伏','軽業','乗物'],
+['火器','射撃','投擲','戦術','野戦','格闘','怪力','刀剣','罠','偵察','暗殺'],
+['憑依','霊魂','幻術','魔眼','呪術','結界','言霊','錬金術','禁呪','千里眼','召喚']];
+const SPECS=SP.flatMap((a,c)=>a.map(n=>({cat:CATS[c],name:n})));
+const BATTLEFIELDS=['平地','移動妨害','高所','悪天候','僻地','極地'];
+const LV={
+6:{skill:6,np:1,tn:9,cond:'なし',aura:'C：英霊でない5レベル以下の存在から攻撃を受けたとき、回避判定に＋1を得る。'},
+7:{skill:7,np:2,tn:8,cond:'起源・伝承分野から×1を修得',aura:'B：英霊でない6レベル以下の存在から攻撃を受けたとき、回避判定に＋2を得る。'},
+8:{skill:8,np:3,tn:7,cond:'起源・伝承分野から×2を修得',aura:'A：英霊でない7レベル以下の存在から攻撃を受けたとき、回避判定に＋3を得る。'}};
+const RANKS=['EX','A','B','C','D','E'];
+const POL=['','秩序','中立','混沌'],SPI=['','善','中庸','悪'];
+const FMT={1:'形式1 マスター＆サーヴァントを同一PC',2:'形式2 サーヴァントのみPC（マスターはNPC）',3:'形式3 マスター＆サーヴァントを別PC'};
+const N=s=>String(s==null?'':s).replace(/○/g,'〇').replace(/預言/g,'予言').replace(/\s+/g,'');
+const CLS=n=>R.classes.find(c=>c.n===n);
+const rowS=()=>({id:'',w:'',name:'',type:'',cost:'',range:'',tech:'',eff:'',auto:false,unSuppressed:false});
+const makeId=()=>`ftn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
+const baseMeta=(kind,title)=>({id:makeId(),kind,title,portraits:[null,null]});
+const blank=()=>({...baseMeta('servant','新規サーヴァント'),lv:7,fmt:1,cls:'',gm:false,nom:false,exp:'',
+ stats:{筋力:'',耐久:'',敏捷:'',魔力:'',幸運:'',宝具:''},sPol:'',sSpi:'',
+ hp:{c:6,adj:0},mp:{c:6,adj:0},cs:[true,true,true],bs:'',items:'',
+ m:{name:'',age:'',job:'',pol:'',spi:''},spec:[],gaps:[],
+ skills:Array.from({length:11},rowS),
+ np:Array.from({length:4},()=>({id:'',name:'',tech:'',choice:'',eff:''})),
+ weak:Array.from({length:3},()=>({id:'',w:'',name:'',eff:''})),
+ tn:{name:'',desc:''},
+ bonds:Array.from({length:7},()=>({name:'',sec:false,loc:false,n0:false,n1:false,n2:false,tn:false,bond:false,sign:'+',pt:''}))});
+const blankMaster=()=>({...baseMeta('master','新規マスター'),master:{role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''}});
+let S=blank();
+let DB={version:2,activeId:null,sheets:[]};
+let SCREEN='gallery',VIEW_ONLY=false,portraitIndex=0;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const g=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S);
+const set=(p,v)=>{const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
+const inp=(p,x='')=>`<input data-k="${p}" value="${esc(g(p)??'')}" ${x}>`;
+const cb=(p,c='')=>`<input type="checkbox" class="${c}" data-k="${p}" ${g(p)?'checked':''}>`;
+const ta=(p,c='')=>`<textarea class="${c}" data-k="${p}">${esc(g(p)??'')}</textarea>`;
+const sel=(p,o)=>`<select data-k="${p}">${o.map(v=>`<option${g(p)===v?' selected':''}>${v}</option>`).join('')}</select>`;
+const fld=(l,h)=>`<div class="f"><span>${l}</span>${h}</div>`;
+
+/* ---------- ルール計算 ---------- */
+const slotCount=()=>LV[S.lv].skill+Math.min(3,S.weak.filter(r=>r.id!==''||r.name).length);
+function ctx(){
+ const L=LV[S.lv],slots=slotCount();
+ const specs=S.spec.map(k=>{const[a,b]=k.split('-');return{cat:CATS[+a],name:SP[+a][+b]}});
+ const rows=[];
+ S.skills.slice(0,slots).forEach((r,i)=>{if(r.id!=='')rows.push({r,sk:R.skills[r.id],p:'skills.'+i})});
+ S.weak.forEach((r,i)=>{if(r.id!=='')rows.push({r,sk:R.skills[r.id],p:'weak.'+i})});
+ const m={hp:0,mp:0,np:0,sp:0,tn:0};let hP=0,hN=0,mP=0,mN=0;
+ rows.forEach(({sk})=>{const x=sk.m||{};m.np+=x.np||0;m.sp+=x.sp||0;m.tn+=x.tn||0;
+  if(x.hp>0)hP+=x.hp;else hN+=x.hp||0;if(x.mp>0)mP+=x.mp;else mN+=x.mp||0});
+ const hLock=rows.some(({sk})=>sk.n==='生命の呪い'),mLock=rows.some(({sk})=>sk.n==='回路欠損');
+ m.hp=hN+(hLock?0:hP);m.mp=mN+(mLock?0:mP);
+ const unlocked=new Set(),unlockedAll=new Set(),unlockedOne=new Set(),unlockedAny=new Set();
+ rows.forEach(({r,sk})=>{
+  if(!sk.un||r.unSuppressed||(sk.c&&sk.c!==S.cls)) return;
+  if(sk.un==='one') FACELESS_CLASSES.forEach(n=>{if(n!==S.cls){unlocked.add(n);unlockedOne.add(n)}});
+  else if(sk.un==='any1') R.classes.forEach(k=>{if(k.n!==S.cls){unlocked.add(k.n);unlockedAny.add(k.n)}});
+  else if(sk.un==='all') {const w=N(r.w);if(MIXED_CLASSES.includes(w)&&w!==S.cls){unlocked.add(w);unlockedAll.add(w)}}
+ });
+ const npSlots=L.np+m.np,npr=[];
+ S.np.slice(0,npSlots).forEach((r,i)=>{if(r.id!=='')npr.push({r,n:R.np[r.id],p:'np.'+i})});
+ return{L,slots,specs,rows,m,unlocked,unlockedAll,unlockedOne,unlockedAny,npSlots,npr,specLimit:6+m.sp,tn:L.tn+m.tn,
+  hpMax:Math.max(0,6+m.hp+(+S.hp.adj||0)),mpMax:Math.max(0,(S.fmt===3?3:6)+m.mp+(+S.mp.adj||0))};
+}
+function ev(q,c){
+ const sp=c.specs;
+ switch(q.k){
+ case'lv':return[(q.min==null||S.lv>=q.min)&&(q.max==null||S.lv<=q.max),'レベル'+(q.min!=null?q.min+'以上':q.max+'以下')];
+ case'cat':return[sp.filter(s=>s.cat===q.cat).length>=q.n,q.cat+'分野の特技×'+q.n];
+ case'cats':return[sp.filter(s=>q.cats.includes(s.cat)).length>=q.n,q.cats.join('・')+'分野の特技を合わせて×'+q.n];
+ case'spec':return[q.any.some(a=>sp.some(s=>s.name===a)),'特技「'+q.any.join('」か「')+'」'];
+ case'skill':return[c.rows.some(x=>N(x.sk.n)===N(q.name)),'スキル《'+q.name+'》'];
+ case'skillany':return[c.rows.some(x=>q.names.some(n=>N(n)===N(x.sk.n))),'スキル《'+q.names.join('》《')+'》のいずれか'];
+ case'atk':return[c.rows.filter(x=>x.sk.t==='攻撃'&&(!q.cat||x.sk.k===q.cat)).length>=q.n,(q.cat||'')+'攻撃スキル×'+q.n];
+ case'cskill':return[c.rows.filter(x=>x.sk.c===S.cls).length>=q.n,'クラススキル×'+q.n];
+ case'weak':return[c.rows.filter(x=>x.sk.t==='弱点').length>=q.n,'弱点スキル×'+q.n];
+ case'stat':{const v=String(S.stats[q.stat]||'').normalize('NFKC').trim().toUpperCase();return[q.any.includes(v),'ステータス'+q.stat+'が'+q.any.join('か')]}
+ case'attr':{const a=[S.sPol,S.sSpi];return[q.all?q.vals.every(v=>a.includes(v)):q.vals.some(v=>a.includes(v)),'属性「'+q.vals.join('」「')+'」'+(q.all?'の両方':'のどちらか')]}
+ case'np':return[c.npr.some(x=>N(x.n.n).startsWith(q.base)),'宝具「'+q.base+'」×1'];
+ }
+ return[true,''];
+}
+function probs(sk,c,p,rOverride=null){
+ const o=[];
+ const row=rOverride||g(p);
+ if(sk.c&&sk.c!==S.cls&&!c.unlocked.has(sk.c))o.push(sk.c+'専用');
+ (sk.q||[]).forEach(q=>{const[ok,t]=ev(q,c);if(!ok)o.push(t)});
+ const same=c.rows.filter(x=>x.p!==p&&(x.sk===sk||N(x.sk.n)===N(sk.n)));
+ if(same.length){
+  if(sk.multiBy==='tech'){
+   if(same.some(x=>N(x.r.tech)===N(row.tech)))o.push('同じ指定特技で重複修得不可');
+  }else if(sk.multiBy==='w'){
+   const key=v=>N(String(v||'').split(/[、,，]/).map(x=>x.trim()).sort().join('、'));
+   if(same.some(x=>key(x.r.w)===key(row.w)))o.push('同じ指定内容で重複修得不可');
+  }else o.push('修得済み');
+ }
+ // 無貌・限定展開はそれぞれ1つ。二重召喚／元なる力で解放されたクラスは複数修得可能で、別枠として扱う。
+ if(sk.c&&sk.c!==S.cls){
+  if(c.unlockedOne.has(sk.c)&&!c.unlockedAll.has(sk.c)){
+   if(sk.un)o.push('《無貌》では他スキルを修得させる効果を持つクラススキルを選べません');
+   const used=c.rows.some(x=>x.p!==p&&x.sk.c&&x.sk.c!==S.cls&&c.unlockedOne.has(x.sk.c)&&!c.unlockedAll.has(x.sk.c));
+   if(used)o.push('《無貌》で追加できるクラススキルは1つまで');
+  }
+  if(c.unlockedAny.has(sk.c)&&!c.unlockedAll.has(sk.c)){
+   const used=c.rows.some(x=>x.p!==p&&x.sk.c&&x.sk.c!==S.cls&&c.unlockedAny.has(x.sk.c)&&!c.unlockedAll.has(x.sk.c));
+   if(used)o.push('《限定展開》で追加できるクラススキルは1つまで');
+  }
+ }
+ if(sk.un==='all'){
+  const w=N(row.w);if(!MIXED_CLASSES.includes(w)||w===S.cls)o.push('追加クラスは自身以外の通常6クラスから選択');
+ }
+ c.rows.forEach(x=>{if(x.p!==p&&((sk.ex||[]).some(n=>N(n)===N(x.sk.n))||(x.sk.ex||[]).some(n=>N(n)===N(sk.n))))o.push('《'+x.sk.n+'》と併用不可')});
+ return [...new Set(o)];
+}
+function techCands(sk){
+ const te=sk&&sk.te;if(!te)return[];
+ if(te==='任意')return SPECS.map(s=>s.name);
+ const m=te.match(/^(.+)分野$/);if(m)return SPECS.filter(s=>s.cat===m[1]).map(s=>s.name);
+ return te.replace(/(のどちらか|のいずれか)$/,'').split('、').map(n=>n.replace(/預言/g,'予言'));
+}
+const skName=(r,sk)=>sk.ph?sk.n.replace(/〇〇/,r.w||'〇〇'):sk.n;
+const gapLocked=()=>S.cls==='バーサーカー'&&!S.skills.slice(0,slotCount()).some(r=>r.id!==''&&N(R.skills[r.id].n)==='狂化EX');
+
+function pick(p,val){
+ const[kind,i]=p.split('.');const r=S[kind][+i];
+ if(val===''){Object.assign(r,{id:'',w:'',auto:false});return}
+ const id=+val,sk=R.skills[id],cs=techCands(sk),before=ctx();
+ const external=!!(sk.c&&sk.c!==S.cls);
+ const flex=external&&before.unlockedAny.has(sk.c)&&!before.unlockedAll.has(sk.c);
+ const suppress=!!(sk.un&&external);
+ Object.assign(r,{id:id,w:'',name:skName(r,sk),type:sk.t==='攻撃'?'攻撃・'+sk.k:sk.t,cost:sk.co??'',range:sk.r??'',
+  tech:!flex&&cs.length===1?cs[0]:'',eff:E.skills[id]||sk.eff||'',auto:false,unSuppressed:suppress});
+}
+function pickNp(p,val){
+ const r=g(p);
+ if(val===''){r.id='';r.choice='';r.tech='';r.eff='';return}
+ r.id=+val;r.choice='';r.tech='';r.eff=E.np[+val]||R.np[+val].eff||'';
+}
+function applyClass(){
+ S.skills.forEach(r=>{if(r.auto)Object.assign(r,rowS());});
+ const before=ctx();
+ S.skills.forEach(r=>{if(r.id!==''){const sk=R.skills[r.id];if(sk.c&&sk.c!==S.cls&&!before.unlocked.has(sk.c))Object.assign(r,rowS())}});
+ const cd=CLS(S.cls);if(!cd)return;
+ cd.q.filter(q=>q.k==='skill').forEach(q=>{
+  const id=R.skills.findIndex(s=>s.c===S.cls&&N(s.n)===N(q.name));
+  if(id<0||S.skills.some(r=>r.id===id))return;
+  const r=S.skills.slice(0,slotCount()).find(r=>r.id===''&&!r.name);
+  if(r){const i=S.skills.indexOf(r);pick('skills.'+i,String(id));r.auto=true}
+ });
+ if(!cd.gm)S.gm=false;if(!cd.nm)S.nom=false;
+}
+
+function checks(c){
+ const o=[],A=(st,t)=>o.push({st,t});
+ const acq=new Set(c.specs.map(s=>s.name));
+ const barred=S.weak.filter(w=>w.id!==''&&R.skills[w.id].weakSpecs).flatMap(w=>String(w.w||'').split(/[、,，]/).map(v=>v.trim()).filter(Boolean));
+ const n=c.specs.length;
+ A(n===c.specLimit?'ok':n>c.specLimit?'ng':'warn','特技 '+n+'/'+c.specLimit+'個'+(n<c.specLimit?'（あと'+(c.specLimit-n)+'個）':n>c.specLimit?'（超過）':''));
+ if(S.lv>=7){const need=S.lv-6,have=c.specs.filter(s=>s.cat==='起源'||s.cat==='伝承').length;
+  A(have>=need?'ok':'ng','レベル'+S.lv+'の特技条件：起源・伝承分野から×'+need+'（現在'+have+'）')}
+ const cd=CLS(S.cls);
+ if(!cd)A('warn','クラスが未選択です');
+ else{
+  if(cd.gm)A(S.gm?'ok':'warn','エクストラクラスはGMの許可が必要です'+(S.gm?'（許可済み）':''));
+  cd.q.forEach(q=>{const[ok,t]=ev(q,c);A(ok?'ok':'ng','クラス条件：'+t)});
+  if(gapLocked())A('warn','《狂化》の間は特技分野間のギャップを塗りつぶせません（《狂化 EX》で解除）');
+ }
+ let filled=0,atk=0;
+ S.skills.slice(0,c.slots).forEach(r=>{
+  if(r.id!==''||String(r.name).trim())filled++;
+  const sk=r.id!==''?R.skills[r.id]:null;
+  if(sk?sk.t==='攻撃':/攻撃/.test(r.type))atk++;
+ });
+ const wn=S.weak.filter(r=>r.id!==''||r.name).length;
+ A(filled===c.slots?'ok':'warn','スキル '+filled+'/'+c.slots+'個（レベル'+c.L.skill+'＋弱点スキル'+wn+'個ぶん）');
+ A(atk>=1?'ok':'ng','攻撃スキルを1つ以上修得');
+ c.rows.forEach(x=>{
+  const nm='《'+skName(x.r,x.sk)+'》';
+  const pr=probs(x.sk,c,x.p);if(pr.length)A('ng',nm+'：'+pr.join('、'));
+  if(x.sk.ph&&!x.sk.weakSpecs&&!N(x.r.w))A('warn',nm+'：〇〇に入れる語を入力してください');
+  if(x.sk.param==='specialty'&&!acq.has(x.r.w))A('warn',nm+'：指定特技を修得済みの特技から選んでください');
+  if(x.sk.param==='domain'&&!CATS.includes(x.r.w))A('warn',nm+'：特技分野を選んでください');
+  if(x.sk.param==='battlefield'&&!BATTLEFIELDS.includes(x.r.w))A('warn',nm+'：戦場表から戦場を選んでください');
+  if(x.sk.un==='all'&&(!MIXED_CLASSES.includes(N(x.r.w))||N(x.r.w)===S.cls))A('ng',nm+'：追加クラスは自身以外の通常6クラスから選んでください');
+  if(x.sk.weakSpecs){
+   const ws=String(x.r.w||'').split(/[、,，]/).map(v=>v.trim()).filter(Boolean);
+   if(ws.length!==3||new Set(ws).size!==3||ws.some(v=>!SPECS.some(t=>t.name===v)))A('warn',nm+'：使用できない特技を3つ、特技名で入力してください（例：虚無、混沌、夢想）');
+  }
+  const flex=!!(x.sk.c&&x.sk.c!==S.cls&&c.unlockedAny.has(x.sk.c)&&!c.unlockedAll.has(x.sk.c));
+  if(x.sk.te&&!x.r.tech)A('warn',nm+'：指定特技を選んでください');
+  else if(x.sk.te&&!acq.has(x.r.tech))A('warn',nm+'：指定特技「'+x.r.tech+'」は未修得です');
+  else if(x.sk.te&&!flex&&!techCands(x.sk).some(t=>N(t)===N(x.r.tech)))A('ng',nm+'：指定特技「'+x.r.tech+'」はこのスキルで選択できません');
+  if(x.r.tech&&barred.includes(x.r.tech))A('ng',nm+'：弱点スキルで指定した特技「'+x.r.tech+'」は使用できません');
+ });
+ let nf=c.npr.length;
+ A(nf===c.npSlots?'ok':'warn','宝具 '+nf+'/'+c.npSlots+'個');
+ c.npr.forEach(x=>{
+  const nm='宝具「'+x.n.n+'」';
+  const pr=[];(x.n.q||[]).forEach(q=>{const[ok,t]=ev(q,c);if(!ok)pr.push(t)});
+  if(c.npr.some(y=>y!==x&&y.r.id===x.r.id))pr.push('重複');
+  if(pr.length)A('ng',nm+'：'+pr.join('、'));
+  if(x.n.options&&x.n.options.length&&!x.n.options.includes(x.r.choice))A('warn',nm+'：修得時に選択する攻撃種別を選んでください');
+  if(!x.r.tech)A('warn',nm+'：指定特技を選んでください（修得済みの特技から）');
+  else if(!acq.has(x.r.tech))A('ng',nm+'：指定特技「'+x.r.tech+'」は未修得です');
+  if(x.r.tech&&barred.includes(x.r.tech))A('ng',nm+'：弱点スキルで指定した特技「'+x.r.tech+'」は宝具の指定特技に使用できません');
+ });
+ return o;
+}
+
+/* ---------- 画面 ---------- */
+function skillOpts(r,p,c,weak){
+ const cur=r.id,groups={};
+ R.skills.forEach((sk,i)=>{
+  if((sk.t==='弱点')!==weak)return;
+  if(sk.c&&sk.c!==S.cls&&!c.unlocked.has(sk.c)&&i!==cur)return;
+  const pr=probs(sk,c,p);
+  const gk=sk.c?'クラス：'+sk.c:sk.t==='弱点'?'弱点スキル':sk.t+'スキル';
+  const lab=sk.n+(sk.t==='攻撃'?'（'+sk.k+'・コスト'+sk.co+'・射程'+(sk.r??'-')+'）':sk.co!=null?'（コスト'+sk.co+'）':'')+(pr.length?' ✕'+pr.join('、'):'');
+  (groups[gk]=groups[gk]||[]).push(`<option value="${i}"${i===cur?' selected':''}${pr.length&&i!==cur?' disabled':''}>${esc(lab)}</option>`);
+ });
+ const rank=k=>k==='クラス：'+S.cls?0:k.startsWith('クラス')?1:['攻撃スキル','サポートスキル','常時スキル','弱点スキル'].indexOf(k)+2;
+ return Object.keys(groups).sort((a,b)=>rank(a)-rank(b)).map(k=>`<optgroup label="${esc(k)}">${groups[k].join('')}</optgroup>`).join('');
+}
+function techSel(p,r,sk,c){
+ if(!sk)return inp(p+'.tech');
+ const acq=new Set(c.specs.map(s=>s.name));
+ const flex=!!(sk.c&&sk.c!==S.cls&&c.unlockedAny.has(sk.c)&&!c.unlockedAll.has(sk.c));
+ if(!sk.te&&!flex)return'<span>―</span>';
+ let list=flex?[...acq]:techCands(sk);
+ if(!flex&&(sk.te==='任意'||/分野$/.test(sk.te)))list=list.filter(n=>acq.has(n)||n===r.tech);
+ if(flex&&r.tech&&!list.includes(r.tech))list.push(r.tech);
+ return`<select data-k="${p}.tech"><option value="">${list.length?'選択':'特技を先に選択'}</option>${list.map(n=>`<option value="${n}"${r.tech===n?' selected':''}>${n}${acq.has(n)?'':'（未修得）'}</option>`).join('')}</select>`;
+}
+function skillRow(i,c,weak){
+ const p=(weak?'weak.':'skills.')+i,r=g(p),sk=r.id!==''?R.skills[r.id]:null;
+ const sel=`<select data-sk="${p}"><option value="">（手入力）</option>${skillOpts(r,p,c,weak)}</select>`;
+ const paramOptions=sk&&sk.param==='specialty'?c.specs.map(x=>x.name):sk&&sk.param==='domain'?CATS:sk&&sk.param==='battlefield'?BATTLEFIELDS:[];
+ const w=sk&&sk.un==='all'?fld('追加クラス',`<select data-k="${p}.w"><option value="">選択</option>${MIXED_CLASSES.filter(n=>n!==S.cls).map(n=>`<option value="${n}"${r.w===n?' selected':''}>${n}</option>`).join('')}</select>`):sk&&sk.param?fld(sk.param==='specialty'?'指定特技':sk.param==='domain'?'特技分野':'戦場',`<select data-k="${p}.w"><option value="">選択</option>${paramOptions.map(n=>`<option value="${n}"${r.w===n?' selected':''}>${n}</option>`).join('')}${r.w&&!paramOptions.includes(r.w)?`<option selected>${esc(r.w)}</option>`:''}</select>`):sk&&sk.ph?inp(p+'.w',`placeholder="${sk.weakSpecs?'特技3つ（、区切り）':'〇〇に入れる語'}"`):'';
+ const nm=sk?'':inp(p+'.name','placeholder="名称"');
+ return{sel,w,nm,sk,p,r};
+}
+function renderServant(){
+ const y=window.scrollY;
+ if(gapLocked())S.gaps=[];
+ const c=ctx(),L=c.L,cd=CLS(S.cls),lock=gapLocked();
+ const gth=i=>`<th class="gb"><button data-gap="${i}" title="ギャップを塗りつぶす"${lock?' disabled':''}>${S.gaps.includes(i)?'■':'□'}</button></th>`;
+ const gtd=i=>`<td class="g${S.gaps.includes(i)?' on':''}" data-gcol="${i}"></td>`;
+ let head='<tr><th>D</th>';CATS.forEach((n,i)=>head+=gth(i)+`<th>${n}</th>`);head+=gth(6)+'</tr>';
+ let body='';
+ for(let r=0;r<11;r++){body+=`<tr><th>${r+2}</th>`;
+  for(let k=0;k<6;k++)body+=gtd(k)+`<td class="sp"><label><input type="checkbox" data-spec="${k}-${r}" ${S.spec.includes(k+'-'+r)?'checked':''}>${SP[k][r]}</label></td>`;
+  body+=gtd(6)+'</tr>'}
+ let sk='';
+ for(let i=0;i<c.slots;i++){
+  const o=skillRow(i,c,false),r=o.r,s=o.sk,ro=s?' readonly':'';
+  sk+=`<tr><td class="nm">${o.sel}${o.w}${o.nm}</td>
+  <td>${inp(o.p+'.type',ro)}</td><td>${inp(o.p+'.cost',ro)}</td><td>${inp(o.p+'.range',ro)}</td>
+  <td>${techSel(o.p,r,s,c)}</td><td>${ta(o.p+'.eff','sm')}</td></tr>`;
+ }
+ let bd='';S.bonds.forEach((b,i)=>{const p='bonds.'+i+'.';bd+=`<tr><td>${inp(p+'name')}</td><td>${cb(p+'sec')}</td><td>${cb(p+'loc')}</td><td>${cb(p+'n0')}${cb(p+'n1')}${cb(p+'n2')}</td><td>${cb(p+'tn')}</td><td>${cb(p+'bond')}</td><td><select data-k="${p}sign"><option${b.sign==='+'?' selected':''}>+</option><option${b.sign==='-'?' selected':''}>-</option></select></td><td>${inp(p+'pt','inputmode="numeric"')}</td></tr>`});
+ const acq=new Set(c.specs.map(s=>s.name));
+ let nps='';
+ for(let i=0;i<c.npSlots;i++){
+  const p='np.'+i,r=S.np[i],n=r.id!==''?R.np[r.id]:null;
+  const opts=R.np.map((x,j)=>{
+   const pr=[];(x.q||[]).forEach(q=>{const[ok,t]=ev(q,c);if(!ok)pr.push(t)});
+   if(c.npr.some(y=>y.r!==r&&y.r.id===j))pr.push('修得済み');
+   return`<option value="${j}"${j===r.id?' selected':''}${pr.length&&j!==r.id?' disabled':''}>${esc(x.n+'｜'+x.kind+(pr.length?' ✕'+pr.join('、'):''))}</option>`}).join('');
+  const tl=[...acq];
+  const choice=n&&n.options?fld('攻撃種別',`<select data-k="${p}.choice"><option value="">選択</option>${n.options.map(v=>`<option value="${v}"${r.choice===v?' selected':''}>${v}</option>`).join('')}</select>`):'';
+  nps+=`<section class="box"><h2>宝具<span>${n?esc(n.kind):''}</span></h2><div class="pad">
+   <select data-np="${p}"><option value="">（効果を選択／手入力）</option>${opts}</select>
+   ${fld('名称',inp(p+'.name'))}
+   ${choice}
+   ${fld('指定特技',`<select data-k="${p}.tech"><option value="">${tl.length?'選択':'特技を先に選択'}</option>${tl.map(t=>`<option${r.tech===t?' selected':''}>${t}</option>`).join('')}${r.tech&&!acq.has(r.tech)?`<option selected>${esc(r.tech)}</option>`:''}</select>`)}
+   ${ta(p+'.eff')}</div></section>`;
+ }
+ let wk='';
+ for(let i=0;i<3;i++){const o=skillRow(i,c,true);
+  wk+=`<div class="pad">${o.sel}${o.w}${o.nm}${ta(o.p+'.eff')}</div>`}
+ const clsOpts=`<option value=""></option><optgroup label="通常クラス">${R.classes.filter(k=>!k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup><optgroup label="エクストラクラス（GM許可）">${R.classes.filter(k=>k.gm).map(k=>`<option${S.cls===k.n?' selected':''}>${k.n}</option>`).join('')}</optgroup>`;
+ $('#sheet').innerHTML=`
+<div class="col">
+ ${portraitPanel()}
+ <section class="box"><h2>サーヴァント</h2><div class="pad">
+  ${fld('クラス',`<select data-k="cls">${clsOpts}</select>`)}
+  ${cd&&cd.note?`<div class="auto">${esc(cd.note)}</div>`:''}
+  ${cd?`<div class="auto">クラス条件：${cd.q.map(q=>q.k==='cskill'?'クラススキル×'+q.n:q.k==='atk'?(q.cat||'')+'攻撃スキル×'+q.n:q.k==='cat'?q.cat+'分野の特技×'+q.n:q.k==='cats'?q.cats.join('・')+'分野の特技合計×'+q.n:q.k==='skill'?'スキル《'+q.name+'》':q.k==='np'?'宝具「'+q.base+'」×1':'').filter(Boolean).join('／')}</div>`:''}
+  ${cd&&cd.gm?`<label class="chkrow">${cb('gm')}GMの許可を得ている</label>`:''}
+  ${cd&&cd.nm?`<label class="chkrow">${cb('nom')}マスターなし（令呪を自身が保有）</label>`:''}
+  ${fld('レベル',`<select data-k="lv">${[6,7,8].map(v=>`<option value="${v}"${S.lv===v?' selected':''}>${v}${v===7?'（標準）':''}</option>`).join('')}</select>`)}
+  ${fld('経験点',inp('exp'))}
+  ${fld('ゲーム形式',`<select data-k="fmt">${[1,2,3].map(v=>`<option value="${v}"${S.fmt===v?' selected':''}>${FMT[v]}</option>`).join('')}</select>`)}
+  <div class="auto">真名判定：<b id="tnv"></b>（基本${L.tn}）　スキル ${c.slots}・宝具 ${c.npSlots}</div>
+  <div class="auto">特技条件：${L.cond}</div>
+  <div class="auto">霊格効果　${L.aura}</div>
+ </div></section>
+ <section class="box"><h2>ステータス</h2><div class="pad">
+  ${Object.keys(S.stats).map(k=>fld(k,inp('stats.'+k,'list="rk" placeholder="EX・A〜E"'))).join('')}
+  <datalist id="rk">${RANKS.map(r=>`<option>${r}`).join('')}</datalist>
+ </div></section>
+ <section class="box"><h2>属性・サーヴァント</h2><div class="pad">${fld('方針',sel('sPol',POL))}${fld('精神',sel('sSpi',SPI))}</div></section>
+ <section class="box"><h2>生命力<span>最大 <b id="hpm"></b></span></h2><div class="pad"><div class="pair">${inp('hp.c','inputmode="numeric"')}／<span>補正${inp('hp.adj','class="adj" inputmode="numeric"')}</span></div></div>
+  <h2>魔力<span>最大 <b id="mpm"></b></span></h2><div class="pad"><div class="pair">${inp('mp.c','inputmode="numeric"')}／<span>補正${inp('mp.adj','class="adj" inputmode="numeric"')}</span></div></div>
+  <h2>令呪</h2><div class="pad"><div class="seals">${[0,1,2].map(i=>cb('cs.'+i,'seal')).join('')}</div></div></section>
+ <section class="box"><h2>バッドステータス（BS）</h2><div class="pad">${ta('bs')}</div><h2>アイテム</h2><div class="pad">${ta('items')}</div></section>
+ <section class="box${S.nom?' off':''}"><h2>マスター</h2><div class="pad">
+  ${fld('マスター名',inp('m.name'))}${fld('年齢／性別',inp('m.age'))}${fld('表の職業',inp('m.job'))}${fld('方針',sel('m.pol',POL))}${fld('精神',sel('m.spi',SPI))}
+ </div></section>
+</div>
+<div class="col">
+ <section class="box"><h2>ルールチェック</h2><ul class="chk" id="chk"></ul></section>
+ <section class="box"><h2>特技表<span id="sc"></span></h2><div class="tw"><table><thead>${head}</thead><tbody>${body}</tbody></table></div></section>
+ <section class="box"><h2>スキル<span>${c.slots}個</span></h2><div class="tw"><table><thead><tr><th>名称</th><th>種類</th><th>コスト</th><th>射程</th><th>指定特技</th><th>効果</th></tr></thead><tbody>${sk}</tbody></table></div></section>
+ <div class="two">
+  <section class="box"><h2>人物・情報</h2><div class="tw"><table><thead><tr><th>名称</th><th>秘密</th><th>居所</th><th>宝具</th><th>真名</th><th>絆</th><th>±</th><th>絆点数</th></tr></thead><tbody>${bd}</tbody></table></div></section>
+  <section class="box"><h2>弱点スキル<span>最大3</span></h2>${wk}</section>
+ </div>
+</div>
+<div class="col">${nps}
+ <section class="box"><h2>真名</h2><div class="pad">${inp('tn.name')}${ta('tn.desc')}</div></section>
+</div>`;
+ derive();window.scrollTo(0,y);
+}
+function portraitData(pic){return typeof pic==='string'?pic:(pic&&typeof pic==='object'?pic.data||'':'')}
+function portraitName(pic){return pic&&typeof pic==='object'?pic.name||'':''}
+function portraitPanel(){
+ const pics=Array.isArray(S.portraits)?S.portraits:[null,null];
+ const present=pics.map((pic,i)=>portraitData(pic)?i:-1).filter(i=>i>=0);
+ if(present.length&&!present.includes(portraitIndex))portraitIndex=present[0];
+ if(!present.length)portraitIndex=pics.findIndex(x=>!portraitData(x));
+ if(portraitIndex<0)portraitIndex=0;
+ const selected=present.includes(portraitIndex)?pics[portraitIndex]:null;
+ const src=portraitData(selected),name=portraitName(selected);
+ const addSlot=pics.findIndex(x=>!portraitData(x));
+ const shownNo=present.indexOf(portraitIndex)+1,count=present.length;
+ const imageBlock=src?`<img src="${esc(src)}" alt="立ち絵 ${shownNo}">`:`<div class="portrait-empty">立ち絵はまだ登録されていません。<br>画像を追加すると、ここに大きく表示されます。</div>`;
+ let actions='';
+ if(selected){
+  actions+=`<label>この画像を差し替える<input type="file" accept="image/*" data-image="${portraitIndex}" hidden></label><button type="button" data-clear-image="${portraitIndex}">この画像を削除</button>`;
+  if(addSlot>=0)actions+=`<label>2枚目を追加<input type="file" accept="image/*" data-image="${addSlot}" hidden></label>`;
+ }else actions+=`<label>立ち絵を追加<input type="file" accept="image/*" data-image="${Math.max(0,addSlot)}" hidden></label>`;
+ return `<section class="box portrait-panel"><h2>立ち絵 <span>${count}/2枚</span></h2><div class="pad">
+  <div class="portrait-carousel">
+   <button type="button" class="portrait-nav" data-portrait-nav="-1" aria-label="前の立ち絵" ${count<2?'disabled':''}>‹</button>
+   <div class="portrait-stage">${imageBlock}${count?`<span class="portrait-count">${shownNo} / ${count}</span>`:''}</div>
+   <button type="button" class="portrait-nav" data-portrait-nav="1" aria-label="次の立ち絵" ${count<2?'disabled':''}>›</button>
+  </div>
+  <div class="portrait-actions">${actions}</div>
+  <div class="muted portrait-note">立ち絵は1シートにつき最大2枚。左右の矢印で切り替えられます。画像はこのブラウザ内とシートJSONに保存されます。</div>
+  ${name?`<div class="muted">表示中：${esc(name)}</div>`:''}
+ </div></section>`;
+}
+function renderMaster(){
+ const y=window.scrollY,m=S.master||(S.master={role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''});
+ const org=m.role==='NPC'&&m.category==='organization';
+ const roleSel=`<select data-k="master.role"><option value="PC"${m.role==='PC'?' selected':''}>PCマスター</option><option value="NPC"${m.role==='NPC'?' selected':''}>NPCマスター</option></select>`;
+ const catSel=`<select data-k="master.category"><option value="individual"${m.category==='individual'?' selected':''}>個人</option><option value="organization"${m.category==='organization'?' selected':''}>組織</option></select>`;
+ const levelSel=`<select data-k="master.level"><option value="">GM指定／未設定</option>${[3,4,5].map(v=>`<option value="${v}"${String(m.level)===String(v)?' selected':''}>レベル${v}</option>`).join('')}</select>`;
+ $('#sheet').innerHTML=`
+ <div class="col">
+  ${portraitPanel()}
+  <section class="box"><h2>マスター基本情報</h2><div class="pad">
+   <div class="master-intro">マスターの基本項目は、名称・年齢・性別・職業・属性です。レベルはゲームマスターが事前に決定します。</div>
+   ${fld('立場',roleSel)}
+   ${m.role==='NPC'?fld('区分',catSel):''}
+   ${fld(org?'組織名':'名称',inp('master.name'))}
+   ${org?'':`${fld('年齢',inp('master.age','placeholder="例：20代／28歳"'))}${fld('性別',inp('master.gender'))}${fld('職業',inp('master.job'))}`}
+   ${fld('レベル',levelSel)}
+   ${fld('方針',sel('master.policy',POL))}
+   ${org?'':fld('精神',sel('master.spirit',SPI))}
+  </div></section>
+ </div>
+ <div class="col">
+  <section class="box"><h2>シート情報</h2><div class="pad">
+   <div class="auto">キャラクター種別：マスター</div>
+   <div class="auto">${org?'組織のマスター：年齢・性別・職業・精神の記入欄はありません。':'個人のマスター：方針と精神をそれぞれ選択してください。'}</div>
+   <div class="muted">このシートはサーヴァント用のスキル・宝具・特技取得条件を適用しません。</div>
+  </div></section>
+  <section class="box"><h2>シートの使い方</h2><div class="pad"><div class="muted">基本情報とプロフィール欄を入力してください。立ち絵は左側から最大2枚登録できます。入力内容は自動保存されます。</div></div></section>
+  <section class="box master-profile-box"><h2>${org?'組織の概要':'プロフィール・設定'}</h2><div class="pad">${ta('master.notes')}</div></section>
+ </div>`;
+ window.scrollTo(0,y);
+}
+function setScreenChrome(){
+ const gallery=SCREEN==='gallery';
+ $('#gallery').hidden=!gallery;$('#sheet').hidden=gallery;$('#editorTitlebar').hidden=gallery;
+ document.body.classList.toggle('readonly',!gallery&&VIEW_ONLY);
+ const show=(id,v)=>{const e=$('#'+id);if(e)e.hidden=!v};
+ show('bNew',!gallery);show('bEdit',!gallery&&VIEW_ONLY);
+ ['bDuplicate','bDelete','bSave','bShare','bCoco','bPrint'].forEach(id=>show(id,!gallery));
+ show('bSaveAll',true);show('bLoad',true);
+ if(!gallery){
+  $('#editorName').textContent=sheetDisplayName(S);$('#editorMode').textContent=VIEW_ONLY?'閲覧モード':'編集モード';
+  const title=$('#sheetTitle');if(title&&document.activeElement!==title)title.value=S.title||'';if(title)title.disabled=VIEW_ONLY;
+ }
+}
+function sheetDisplayName(x){
+ if(!x)return 'キャラクター';
+ return x.kind==='master'?(x.master?.name||x.title||'名称未設定'):(x.tn?.name||x.cls||x.title||'真名未設定');
+}
+function sheetSubtitle(x){
+ if(x.kind==='master'){const m=x.master||{};return [m.role==='NPC'?'NPCマスター':'PCマスター',m.category==='organization'?'組織':m.job].filter(Boolean).join(' ・ ')}
+ return [x.cls||'クラス未選択',`Lv${x.lv||7}`].join(' ・ ');
+}
+function sheetSearchText(x){const m=x.master||{};return [x.title,sheetDisplayName(x),sheetSubtitle(x),x.cls,x.tn?.name,m.name,m.job,m.notes].filter(Boolean).join(' ').toLocaleLowerCase('ja')}
+function formatSavedAt(x){const v=x.updatedAt||x.createdAt;if(!v)return '更新：—';try{return '更新：'+new Date(v).toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return '保存済み'}}
+function renderGallery(){
+ const query=($('#gallerySearch')?.value||'').trim().toLocaleLowerCase('ja');
+ const kind=$('#galleryKind')?.value||'all',sort=$('#gallerySort')?.value||'updated-desc';
+ let items=DB.sheets.filter(x=>(kind==='all'||x.kind===kind)&&(!query||sheetSearchText(x).includes(query)));
+ items.sort((a,b)=>{if(sort==='name-asc')return sheetDisplayName(a).localeCompare(sheetDisplayName(b),'ja');const av=a.updatedAt||a.createdAt||0,bv=b.updatedAt||b.createdAt||0;return sort==='updated-asc'?av-bv:bv-av});
+ $('#galleryCount').textContent=`${items.length} / ${DB.sheets.length} シート表示中`;
+ const grid=$('#galleryGrid');
+ if(!items.length){grid.innerHTML=DB.sheets.length?'<div class="gallery-empty">検索条件に一致するキャラクターがありません。</div>':'<div class="gallery-empty"><h3>まだキャラクターシートがありません</h3><p>「新しいキャラクターを作成」からマスターまたはサーヴァントを作成してください。</p></div>';return}
+ grid.innerHTML=items.map(x=>{
+  const pics=Array.isArray(x.portraits)?x.portraits:[];const coverSrc=portraitData(pics.find(p=>portraitData(p)));
+  const name=sheetDisplayName(x),sub=sheetSubtitle(x),cover=coverSrc?`<img src="${esc(coverSrc)}" alt="${esc(name)}の立ち絵">`:'<span>立ち絵<br>未登録</span>';
+  const kindName=x.kind==='master'?'マスター':'サーヴァント';
+  return `<article class="sheet-card">
+   <div class="sheet-card-cover" data-open-id="${esc(x.id)}">${cover}</div>
+   <div class="sheet-card-body">
+    <span class="sheet-kind">${kindName}</span><h3 data-open-id="${esc(x.id)}">${esc(name)}</h3>
+    <div class="sheet-subtitle">${esc(sub||'情報未設定')}</div>
+    <div class="muted">シート名：${esc(x.title||kindName)}</div><div class="sheet-updated">${esc(formatSavedAt(x))}</div>
+    <div class="sheet-card-actions">
+     <button class="primary" data-card-action="edit" data-id="${esc(x.id)}">編集</button><button data-card-action="view" data-id="${esc(x.id)}">閲覧</button>
+     <button data-card-action="duplicate" data-id="${esc(x.id)}">複製</button><button data-card-action="json" data-id="${esc(x.id)}">JSON</button><button class="danger" data-card-action="delete" data-id="${esc(x.id)}">削除</button>
+    </div>
+   </div>
+  </article>`;
+ }).join('');
+}
+function render(){
+ setScreenChrome();const root=$('#sheet');
+ if(SCREEN==='gallery'){root.classList.remove('master-sheet');renderGallery();refreshManager();return}
+ if(!DB.sheets.some(x=>x.id===S.id))DB.sheets.push(S);
+ root.hidden=false;root.classList.toggle('master-sheet',S.kind==='master');
+ if(S.kind==='master')renderMaster();else renderServant();
+ if(VIEW_ONLY){root.querySelectorAll('input,select,textarea').forEach(e=>{e.disabled=true});root.querySelectorAll('[data-gap]').forEach(e=>e.disabled=true)}
+ setScreenChrome();refreshManager();
+}
+function derive(){
+ const c=ctx();
+ const ch=$('#chk');if(ch)ch.innerHTML=checks(c).map(x=>`<li class="${x.st}">${esc(x.t)}</li>`).join('');
+ const s=$('#sc');if(s){const n=c.specs.length;s.textContent='修得 '+n+'/'+c.specLimit;s.className=n>c.specLimit?'over':''}
+ const put=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ put('#hpm',c.hpMax);put('#mpm',c.mpMax);put('#tnv',c.tn);
+ [['hp',c.hpMax],['mp',c.mpMax]].forEach(([k,m])=>{if(+S[k].c>m){S[k].c=m;const e=document.querySelector(`[data-k="${k}.c"]`);if(e)e.value=m}});
+}
+
+/* ---------- イベント ---------- */
+const STRUCT=k=>/^(lv|fmt|cls|gm|nom|sPol|sSpi|m\.pol|m\.spi|master\.(role|category|level|policy|spirit))$/.test(k)||/^stats\./.test(k)||/^(skills|weak|np)\.\d+\.(tech|w)$/.test(k)||/^(hp|mp)\.adj$/.test(k);
+function setFrom(t){
+ const k=t.dataset.k;if(!k)return null;
+ let v=t.type==='checkbox'?t.checked:t.value;
+ if(k==='lv'||k==='fmt')v=+v;
+ set(k,v);
+ if(/^(skills|weak)\.\d+\.w$/.test(k)){const p=k.replace(/\.w$/,''),r=g(p);if(r.id!=='')r.name=skName(r,R.skills[r.id])}
+ return k;
+}
+document.addEventListener('input',e=>{
+ const k=setFrom(e.target);if(!k)return;
+ if(k==='title'){refreshManager();}
+ if(k==='fmt'&&S.kind==='servant'){S.mp.c=(S.fmt===3?3:6)}
+ if(S.kind==='servant')derive();save();
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.image!==undefined){uploadPortrait(+t.dataset.image,t.files?.[0]);t.value='';return}
+ if(t.dataset.clearImage!==undefined)return;
+
+ if(t.dataset.sk){pick(t.dataset.sk,t.value);render();save();return}
+ if(t.dataset.np){pickNp(t.dataset.np,t.value);render();save();return}
+ if(t.dataset.spec){
+  const i=S.spec.indexOf(t.dataset.spec);
+  if(t.checked&&i<0)S.spec.push(t.dataset.spec);if(!t.checked&&i>=0)S.spec.splice(i,1);
+  render();save();return}
+ const k=setFrom(t);if(!k)return;
+ if(k==='cls')applyClass();
+ if(k==='fmt'&&S.kind==='servant')S.mp.c=(S.fmt===3?3:6);
+ if(STRUCT(k)){render()}else if(S.kind==='servant')derive();
+ save();
+});
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-portrait-nav]');if(nav&&!nav.disabled){const active=(S.portraits||[]).map((p,i)=>portraitData(p)?i:-1).filter(i=>i>=0);if(active.length>1){let at=active.indexOf(portraitIndex);if(at<0)at=0;portraitIndex=active[(at+(+nav.dataset.portraitNav)+active.length)%active.length];render()}return}
+ const clear=e.target.closest('[data-clear-image]');if(clear){const i=+clear.dataset.clearImage;S.portraits[i]=null;const active=(S.portraits||[]).map((p,j)=>portraitData(p)?j:-1).filter(j=>j>=0);portraitIndex=active[0]??0;render();save();toast('立ち絵を削除しました');return}
+ const b=e.target.closest('[data-gap]');if(!b||b.disabled)return;
+ const i=+b.dataset.gap,j=S.gaps.indexOf(i);
+ if(j<0)S.gaps.push(i);else S.gaps.splice(j,1);
+ const on=j<0;b.textContent=on?'■':'□';
+ document.querySelectorAll(`[data-gcol="${i}"]`).forEach(c=>c.classList.toggle('on',on));
+ save();
+});
+
+/* ---------- 保存・共有 ---------- */
+function merge(a,b){
+ if(Array.isArray(a)&&Array.isArray(b))return a.map((x,i)=>i<b.length?merge(x,b[i]):x).concat(b.slice(a.length));
+ if(a&&typeof a==='object'&&b&&typeof b==='object'){const o={...a};for(const k in b)o[k]=k in a?merge(a[k],b[k]):b[k];return o}
+ return b===undefined||b===null?a:b}
+const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))};
+let saveTimer=null;
+let idbPromise=null;
+function openStore(){
+ if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB unavailable'));
+ if(!idbPromise)idbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('FateTableNightSheets',1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv')};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB open failed'));
+ });
+ return idbPromise;
+}
+async function readStored(){
+ try{const db=await openStore();return await new Promise((resolve,reject)=>{const tx=db.transaction('kv','readonly'),req=tx.objectStore('kv').get('workspace');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}catch(e){return null}
+}
+async function persistStored(){
+ DB.activeId=DB.sheets.some(x=>x.id===S.id)?S.id:null;
+ try{
+  const db=await openStore();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(DB,'workspace');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});
+  return true;
+ }catch(e){
+  try{localStorage.setItem('ftn-workspace-v2',JSON.stringify(DB));return true}catch(err){toast('保存容量を超えました。立ち絵の画像サイズを小さくしてください');return false}
+ }
+}
+function save(){
+ if(!S.createdAt)S.createdAt=Date.now();S.updatedAt=Date.now();
+ if(S.kind==='master'&& !S.master)S.master={role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''};
+ const i=DB.sheets.findIndex(x=>x.id===S.id);if(i>=0)DB.sheets[i]=S;else if(DB.sheets.length)DB.sheets.push(S);
+ DB.activeId=DB.sheets.some(x=>x.id===S.id)?S.id:null;
+ clearTimeout(saveTimer);saveTimer=setTimeout(()=>persistStored(),220);
+}
+async function saveNow(){save();clearTimeout(saveTimer);return persistStored()}
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)};
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('コピーできませんでした。HTTPSのページで開いてください')}}
+function fix(){ // 保存データの整合
+ if(S.kind==='master'){
+  if(!S.master)S.master={role:'PC',category:'individual',name:'',age:'',gender:'',job:'',level:'',policy:'',spirit:'',notes:''};
+  if(!Array.isArray(S.portraits))S.portraits=[null,null];
+  S.portraits=[...S.portraits.slice(0,2),null,null].slice(0,2);
+  return;
+ }
+ if(!LV[S.lv])S.lv=7;
+ S.skills.concat(S.weak).forEach(r=>{if(r.id!==''&&!R.skills[r.id])r.id=''});
+ S.np.forEach(r=>{if(r.id!==''&&!R.np[r.id])r.id=''});
+ S.skills.concat(S.weak).forEach(r=>{if(r.unSuppressed==null)r.unSuppressed=false;if(r.id!==''&&R.skills[r.id].un&&R.skills[r.id].c&&R.skills[r.id].c!==S.cls)r.unSuppressed=true});
+ const cd=CLS(S.cls);if(!cd){S.gm=false;S.nom=false}else{if(!cd.gm)S.gm=false;if(!cd.nm)S.nom=false}
+ if(!Array.isArray(S.portraits))S.portraits=[null,null];
+ S.portraits=[...S.portraits.slice(0,2),null,null].slice(0,2);
+}
+function normalizeSheet(raw){
+ const kind=raw?.kind==='master'?'master':'servant';
+ const base=kind==='master'?blankMaster():blank();
+ const out=merge(base,raw||{});out.kind=kind;out.id=raw?.id||makeId();
+ out.title=String(raw?.title|| (kind==='master'?'新規マスター':'新規サーヴァント'));
+ out.createdAt=raw?.createdAt||Date.now();out.updatedAt=raw?.updatedAt||out.createdAt;
+ if(!Array.isArray(out.portraits))out.portraits=[null,null];
+ out.portraits=[...out.portraits.slice(0,2),null,null].slice(0,2);
+ return out;
+}
+function sheetLabel(x){
+ const icon=x.kind==='master'?'マスター':'サーヴァント';
+ const detail=x.kind==='master'?(x.master?.name||'名称未設定'):(x.tn?.name||x.cls||'真名未設定');
+ return `${x.title||icon}｜${icon}｜${detail}`;
+}
+function refreshManager(){
+ if(SCREEN==='editor'){
+  const title=$('#sheetTitle');if(title&&document.activeElement!==title)title.value=S.title||'';
+  $('#editorName').textContent=sheetDisplayName(S);$('#editorMode').textContent=VIEW_ONLY?'閲覧モード':'編集モード';
+ }
+ const all=$('#bSaveAll');if(all)all.disabled=!DB.sheets.length;
+ const load=$('#bLoad');if(load)load.disabled=false;
+}
+function downloadJSON(data,filename){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function safeFileName(s){return String(s||'sheet').replace(/[\\/:*?"<>|]/g,'_').slice(0,80)||'sheet'}
+function showNewDialog(){const d=$('#newDialog');d.style.display='block';d.setAttribute('aria-hidden','false');$('#newSheetTitle').value='';}
+function hideNewDialog(){const d=$('#newDialog');d.style.display='none';d.setAttribute('aria-hidden','true')}
+async function activateSheet(id,mode='edit'){
+ const next=DB.sheets.find(x=>x.id===id);if(!next)return;
+ if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();
+ S=next;DB.activeId=S.id;fix();SCREEN='editor';VIEW_ONLY=mode==='view';portraitIndex=0;
+ await persistStored();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render();window.scrollTo(0,0);
+}
+async function createSheet(kind,title=''){
+ if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();
+ const item=kind==='master'?blankMaster():blank();if(title.trim())item.title=title.trim();
+ item.createdAt=Date.now();item.updatedAt=Date.now();DB.sheets.push(item);S=item;DB.activeId=item.id;SCREEN='editor';VIEW_ONLY=false;portraitIndex=0;
+ await persistStored();render();window.scrollTo(0,0);toast(`${kind==='master'?'マスター':'サーヴァント'}シートを作成しました`);
+}
+async function backToGallery(){if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();SCREEN='gallery';VIEW_ONLY=false;render();window.scrollTo(0,0)}
+async function duplicateSheet(id){
+ const source=DB.sheets.find(x=>x.id===id);if(!source)return;if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();
+ const dup=normalizeSheet(JSON.parse(JSON.stringify(source)));dup.id=makeId();dup.title=(source.title||'シート')+'（コピー）';dup.createdAt=Date.now();dup.updatedAt=Date.now();DB.sheets.push(dup);
+ if(SCREEN==='editor'){S=dup;VIEW_ONLY=false;portraitIndex=0}await persistStored();render();toast('シートを複製しました');
+}
+async function deleteSheet(id){
+ const target=DB.sheets.find(x=>x.id===id);if(!target)return;if(!confirm(`「${target.title||sheetDisplayName(target)}」を削除します。よろしいですか？`))return;
+ DB.sheets=DB.sheets.filter(x=>x.id!==id);if(S.id===id){S=DB.sheets[0]||blank();SCREEN='gallery';VIEW_ONLY=false}
+ await persistStored();render();toast('シートを削除しました');
+}
+function saveSheetJSON(sheet){downloadJSON(sheet,`ftn-${safeFileName(sheet.title)}.json`)}
+async function uploadPortrait(index,file){
+ if(!file)return;if(!file.type.startsWith('image/')){toast('画像ファイルを選択してください');return}
+ if(file.size>20*1024*1024){toast('画像は20MB以下のファイルを選択してください');return}
+ const target=S,targetId=S.id;
+ try{
+  const data=await optimizeImage(file);
+  if(!Array.isArray(target.portraits))target.portraits=[null,null];
+  target.portraits[index]={data,name:file.name};target.updatedAt=Date.now();portraitIndex=index;
+  const at=DB.sheets.findIndex(x=>x.id===targetId);if(at>=0)DB.sheets[at]=target;
+  if(S.id===targetId)render();
+  await persistStored();toast('立ち絵を保存しました');
+ }catch(e){toast('画像を読み込めませんでした')}
+}
+async function optimizeImage(file){
+ let bitmap;
+ if('createImageBitmap' in window)bitmap=await createImageBitmap(file);
+ else bitmap=await new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=reject;r.onload=()=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=r.result};r.readAsDataURL(file)});
+ const max=1500,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const c=canvas.getContext('2d');c.drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();
+ let url=canvas.toDataURL('image/webp',0.84);if(!url.startsWith('data:image/webp'))url=canvas.toDataURL('image/png');return url;
+}
+$('#bNew').onclick=showNewDialog;
+$('#galleryNew').onclick=showNewDialog;
+$('#cancelNew').onclick=hideNewDialog;
+$('#confirmNew').onclick=()=>{const kind=document.querySelector('input[name="newSheetKind"]:checked')?.value||'servant';const title=$('#newSheetTitle').value;hideNewDialog();createSheet(kind,title)};
+$('#newDialog').addEventListener('click',e=>{if(e.target.id==='newDialog')hideNewDialog()});
+$('#sheetTitle').addEventListener('input',e=>{S.title=e.target.value;refreshManager();save()});
+$('#editorBack').onclick=backToGallery;
+$('#bEdit').onclick=()=>{VIEW_ONLY=false;render();window.scrollTo(0,0)};
+$('#bDuplicate').onclick=()=>duplicateSheet(S.id);$('#bDelete').onclick=()=>deleteSheet(S.id);
+$('#bSave').onclick=()=>saveSheetJSON(S);
+$('#bSaveAll').onclick=async()=>{await saveNow();downloadJSON({app:'FateTableNight',version:2,activeId:S.id,sheets:DB.sheets},'ftn-all-sheets.json')};
+$('#gallerySearch').addEventListener('input',renderGallery);$('#gallerySort').addEventListener('change',renderGallery);$('#galleryKind').addEventListener('change',renderGallery);
+$('#galleryGrid').addEventListener('click',async e=>{
+ const action=e.target.closest('[data-card-action]');
+ if(action){const id=action.dataset.id,act=action.dataset.cardAction;if(act==='edit')await activateSheet(id,'edit');else if(act==='view')await activateSheet(id,'view');else if(act==='duplicate')await duplicateSheet(id);else if(act==='delete')await deleteSheet(id);else if(act==='json'){const found=DB.sheets.find(x=>x.id===id);if(found)saveSheetJSON(found)}return}
+ const opener=e.target.closest('[data-open-id]');if(opener)await activateSheet(opener.dataset.openId,'view');
+});
+$('#bLoad').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const raw=JSON.parse(await f.text());let imported=[];
+  if(raw&&raw.app==='FateTableNight'&&Array.isArray(raw.sheets))imported=raw.sheets.map(x=>normalizeSheet(x));
+  else if(raw&&Array.isArray(raw.sheets))imported=raw.sheets.map(x=>normalizeSheet(x));
+  else imported=[normalizeSheet(raw)];
+  if(!imported.length)throw new Error('No sheets');
+  if(SCREEN==='editor'&&!VIEW_ONLY)await saveNow();imported.forEach(x=>{x.id=makeId();x.createdAt=x.createdAt||Date.now();x.updatedAt=Date.now();DB.sheets.push(x)});S=imported[0];DB.activeId=S.id;SCREEN='editor';VIEW_ONLY=false;portraitIndex=0;await persistStored();render();toast(`${imported.length}枚のシートを読み込みました`);
+ }catch(x){toast('読み込めませんでした。JSONファイルを確認してください')}
+ e.target.value='';
+};
+$('#bShare').onclick=()=>{
+ const shared=JSON.parse(JSON.stringify(S));const hasPortraits=(shared.portraits||[]).some(Boolean);shared.portraits=[null,null];
+ copy(location.href.split('#')[0]+'#d='+enc({app:'FateTableNightShare',sheet:shared}),hasPortraits?'共有URLをコピーしました（立ち絵画像は含まれません。画像込みはJSON保存を利用してください）':'共有URLをコピーしました');
+};
+$('#bPrint').onclick=()=>window.print();
+$('#bCoco').onclick=()=>{
+ if(S.kind==='master'){
+  const m=S.master||{};const memo=[`マスター：${m.name}`,`立場：${m.role==='NPC'?'NPC':'PC'}`,m.age?`年齢：${m.age}`:'',m.gender?`性別：${m.gender}`:'',m.job?`職業：${m.job}`:'',m.policy?`方針：${m.policy}`:'',m.spirit?`精神：${m.spirit}`:'',m.notes].filter(Boolean).join('\n');
+  const o={kind:'character',data:{name:m.name||S.title||'マスター',memo,initiative:0,externalUrl:'',commands:'',status:[],params:[{label:'レベル',value:m.level||''},{label:'方針',value:m.policy||''},{label:'精神',value:m.spirit||''}]}};
+  copy(JSON.stringify(o),'ココフォリア用データをコピーしました。ココフォリアの画面に貼り付けてください');return;
+ }
+ const c=ctx(),n=S.cs.filter(Boolean).length;
+ const nmOf=r=>r.id!==''?skName(r,R.skills[r.id]):r.name;
+ const memo=[`クラス：${S.cls}　Lv${S.lv}`,`属性：${S.sPol}・${S.sSpi}`,`特技：${c.specs.map(s=>s.name).join('、')}`,
+  ...S.skills.slice(0,c.slots).filter(r=>nmOf(r)).map(r=>`【${nmOf(r)}】${r.type} コスト${r.cost} ${r.tech?'特技:'+r.tech:''} ${r.eff}`),
+  ...S.weak.filter(r=>nmOf(r)).map(r=>`【弱点】${nmOf(r)} ${r.eff}`),
+  ...S.np.slice(0,c.npSlots).filter(r=>r.name||r.id!=='').map(r=>`〈宝具〉${r.name||R.np[r.id].n} ${r.choice?'攻撃種別:'+r.choice+' ':''}特技:${r.tech} ${r.eff}`)].join('\n');
+ const o={kind:'character',data:{name:S.tn.name||S.cls||'サーヴァント',memo,initiative:0,externalUrl:'',commands:'',
+  status:[{label:'生命力',value:+S.hp.c||0,max:c.hpMax},{label:'魔力',value:+S.mp.c||0,max:c.mpMax},{label:'令呪',value:n,max:3}],
+  params:[...Object.entries(S.stats).map(([label,value])=>({label,value})),{label:'真名判定',value:String(c.tn)}]}};
+ copy(JSON.stringify(o),'ココフォリア用データをコピーしました。ココフォリアの画面に貼り付けてください');
+};
+
+(async function init(){
+ let stored=await readStored();
+ if(!stored){try{stored=JSON.parse(localStorage.getItem('ftn-workspace-v2')||'null')}catch(e){stored=null}}
+ if(stored&&Array.isArray(stored.sheets)&&stored.sheets.length){DB={version:2,activeId:stored.activeId||stored.sheets[0].id,sheets:stored.sheets.map(x=>normalizeSheet(x))}}
+ else{
+  let legacy=null;try{legacy=JSON.parse(localStorage.getItem('ftn-sheet')||'null')}catch(e){}
+  if(legacy){const first=normalizeSheet(legacy);DB={version:2,activeId:first.id,sheets:[first]}}
+  else DB={version:2,activeId:null,sheets:[]};
+ }
+ const h=location.hash;let openedFromShare=false;
+ if(h.startsWith('#d=')){
+  try{
+   const decoded=dec(h.slice(3));const raw=decoded?.app==='FateTableNightShare'?decoded.sheet:decoded;
+   const shared=normalizeSheet(raw);shared.id=makeId();shared.title=(shared.title||'共有シート')+'（共有）';shared.createdAt=Date.now();shared.updatedAt=Date.now();
+   DB.sheets.push(shared);DB.activeId=shared.id;openedFromShare=true;history.replaceState(null,'',location.pathname+location.search);
+  }catch(e){}
+ }
+ const routeParams=new URLSearchParams(location.search);
+ const requestedId=routeParams.get('sheetId');
+ const requestedSheet=requestedId?DB.sheets.find(x=>String(x.id)===requestedId):null;
+ S=requestedSheet||DB.sheets.find(x=>x.id===DB.activeId)||DB.sheets[0]||blank();fix();
+ SCREEN=(openedFromShare||requestedSheet)?'editor':'gallery';
+ VIEW_ONLY=openedFromShare||(!!requestedSheet&&routeParams.get('mode')==='view');
+ if(!S.createdAt)S.createdAt=Date.now();if(DB.sheets.some(x=>x.id===S.id)&&!S.updatedAt)S.updatedAt=S.createdAt;
+ await persistStored();render();
+})();
+
+</script>
+</body>
+</html>
