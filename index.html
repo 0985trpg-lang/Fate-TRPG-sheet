@@ -24,10 +24,10 @@ main{max-width:1500px;margin:0 auto;padding:22px clamp(12px,2.5vw,30px) 48px}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px}.section-head h2{margin:0;font:700 23px "Hiragino Mincho ProN","Yu Mincho",serif;color:var(--head)}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
 .toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 190px 180px 180px auto;gap:8px;margin-bottom:12px}.toolbar input,.toolbar select,.toolbar button{min-width:0;width:100%;font:inherit;border:1px solid var(--line);border-radius:5px;padding:10px 11px;background:#fff;color:var(--ink)}.toolbar button{width:auto;background:var(--head);color:#fff;border-color:var(--head);cursor:pointer;font-weight:700}.toolbar button:hover{background:#3c5870}
 .count{font-size:12px;color:var(--muted);margin:8px 0 11px}.cards{display:grid;grid-template-columns:1fr;gap:11px}.card{display:grid;grid-template-columns:145px minmax(0,1fr);gap:15px;padding:11px;background:var(--paper);border:1px solid var(--line);border-radius:8px;min-width:0;box-shadow:0 1px 4px #1d31400b}.cover{height:160px;border-radius:5px;background:linear-gradient(145deg,#1c2935,#3c5265);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#d6e0e8;text-align:center;font-size:12px}.cover img{width:100%;height:100%;object-fit:contain}.body{display:flex;flex-direction:column;gap:5px;min-width:0}.topline{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.badge{display:inline-flex;border-radius:4px;padding:3px 8px;font-size:11px;font-weight:800;background:#e8eef3;color:var(--head)}.badge.ftn{background:#e9edf2;color:#293e52}.badge.t1{background:#f8e9ea;color:#92232b}.badge.t3{background:#e9f1f7;color:#235778}.badge.master{border:1px solid #c5d7e6}.badge.servant{border:1px solid #e5c8ca}
-.card h3{font-size:20px;margin:0;overflow-wrap:anywhere}.meta{font-size:12px;color:#607180;overflow-wrap:anywhere}.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}.card-actions a{display:inline-flex;align-items:center;text-decoration:none;font:inherit;font-size:12px;padding:6px 12px;border:1px solid #8c9aa6;background:#f7f9fb;border-radius:4px;color:var(--ink)}.card-actions .primary{background:var(--head);border-color:var(--head);color:#fff}.card-actions .primary:hover{background:#3d5b75}.empty{padding:48px 20px;background:var(--paper);border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--muted)}.empty h3{margin:0 0 6px;color:var(--head)}
+.card h3{font-size:20px;margin:0;overflow-wrap:anywhere}.meta{font-size:12px;color:#607180;overflow-wrap:anywhere}.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}.card-actions a,.card-actions button{display:inline-flex;align-items:center;text-decoration:none;font:inherit;font-size:12px;padding:6px 12px;border:1px solid #8c9aa6;background:#f7f9fb;border-radius:4px;color:var(--ink);cursor:pointer}.card-actions .primary{background:var(--head);border-color:var(--head);color:#fff}.card-actions .primary:hover{background:#3d5b75}.empty{padding:48px 20px;background:var(--paper);border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--muted)}.empty h3{margin:0 0 6px;color:var(--head)}
 .footer-note{font-size:11px;color:var(--muted);margin-top:18px}.status{font-size:12px;color:var(--muted);margin:0 0 8px}.status.error{color:var(--red)}
 @media(max-width:1000px){.hero{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr 1fr}.toolbar input{grid-column:1/-1}.toolbar button{width:100%}.system-grid{grid-template-columns:1fr}}
-@media(max-width:620px){header{position:static}.header-inner{align-items:flex-start}.header-nav{width:100%}.header-nav a{flex:1;justify-content:center;font-size:12px;padding:7px 5px}.hero-main,.hero-side{padding:16px}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.summary div{padding:8px}.summary b{font-size:19px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.cover{height:132px}.card h3{font-size:17px}.card-actions a{flex:1;justify-content:center;padding:7px 5px}.section-head h2{font-size:20px}}
+@media(max-width:620px){header{position:static}.header-inner{align-items:flex-start}.header-nav{width:100%}.header-nav a{flex:1;justify-content:center;font-size:12px;padding:7px 5px}.hero-main,.hero-side{padding:16px}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.summary div{padding:8px}.summary b{font-size:19px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.card{grid-template-columns:100px minmax(0,1fr);gap:9px;padding:8px}.cover{height:132px}.card h3{font-size:17px}.card-actions a,.card-actions button{flex:1;justify-content:center;padding:7px 5px}.section-head h2{font-size:20px}}
 @media(max-width:420px){.card{grid-template-columns:1fr}.cover{height:210px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -90,16 +90,16 @@ async function loadFtn(){
  if(!data||!Array.isArray(data.sheets)){try{const old=JSON.parse(localStorage.getItem('ftn-sheet')||'null');if(old)data={sheets:[old]}}catch(e){}}
  return (data?.sheets||[]).map(x=>{
   const pics=Array.isArray(x.portraits)?x.portraits:[];const p=pics[0];
-  return {system:'ftn',systemName:'Fate Table Night',id:String(x.id),kind:x.kind==='master'?'master':'servant',name:x.kind==='master'?(x.master?.name||x.title||'名称未設定マスター'):(x.tn?.name||x.cls||x.title||'真名未設定'),sub:x.kind==='master'?['マスター',x.master?.job,x.master?.category==='organization'?'組織':null].filter(Boolean).join('｜'):['サーヴァント',x.cls||'クラス未選択',`Lv${x.lv||7}`].join('｜'),player:x.player||'',image:typeof p==='string'?p:(p?.data||''),createdAt:Number(x.createdAt)||0,updatedAt:Number(x.updatedAt||x.createdAt)||0,url:'fate-table-night.html'};
+  return {system:'ftn',systemName:'Fate Table Night',id:String(x.id),kind:x.kind==='master'?'master':'servant',name:x.kind==='master'?(x.master?.name||x.title||'名称未設定マスター'):(x.tn?.name||x.cls||x.title||'真名未設定'),sub:x.kind==='master'?['マスター',x.master?.job,x.master?.category==='organization'?'組織':null].filter(Boolean).join('｜'):['サーヴァント',x.cls||'クラス未選択',`Lv${x.lv||7}`].join('｜'),player:x.player||'',image:typeof p==='string'?p:(p?.data||''),createdAt:Number(x.createdAt)||0,updatedAt:Number(x.updatedAt||x.createdAt)||0,url:'fate-table-night.html',sheet:x};
  });
 }
 async function loadType1(){
- try{const db=await dbOpen('fate_another_type1_db_v1');try{return (await idbGetAll(db,'sheets')).map(x=>({system:'type1',systemName:'Fate/TRPG another TypeⅠ',id:String(x.id),kind:x.kind==='master'?'master':'servant',name:x.name||x.trueName||x.servantClass||'名称未設定',sub:x.kind==='master'?`マスター｜${(x.jobs||[]).filter(Boolean).join('・')}`:`サーヴァント｜${x.servantClass||'クラス未選択'}`,player:x.player||'',image:x.portraits?.[0]||'',createdAt:Number(x.createdAt)||0,updatedAt:Number(x.updatedAt||x.createdAt)||0,url:'fate-another-type1.html'}))}finally{db.close()}}catch(e){return []}
+ try{const db=await dbOpen('fate_another_type1_db_v1');try{return (await idbGetAll(db,'sheets')).map(x=>({system:'type1',systemName:'Fate/TRPG another TypeⅠ',id:String(x.id),kind:x.kind==='master'?'master':'servant',name:x.name||x.trueName||x.servantClass||'名称未設定',sub:x.kind==='master'?`マスター｜${(x.jobs||[]).filter(Boolean).join('・')}`:`サーヴァント｜${x.servantClass||'クラス未選択'}`,player:x.player||'',image:x.portraits?.[0]||'',createdAt:Number(x.createdAt)||0,updatedAt:Number(x.updatedAt||x.createdAt)||0,url:'fate-another-type1.html',sheet:x}))}finally{db.close()}}catch(e){return []}
 }
 async function loadType3(){
  let list=[];try{list=JSON.parse(localStorage.getItem('fate_another_type3_chars_v1')||'[]')}catch(e){}
  if(!Array.isArray(list))list=[];
- return list.map(x=>{const master=x.role==='master';return {system:'type3',systemName:'Fate/TRPG another TypeⅢ',id:String(x.id),kind:master?'master':'servant',name:x.charName||(master?'名称未設定マスター':`${x.svClass||'サーヴァント'}（真名未設定）`),sub:master?`マスター｜${x.masterAlignment||'属性未設定'}`:`サーヴァント｜${x.svClass||'クラス未設定'}｜真名：${x.svTrueName||'未設定'}`,player:x.playerName||'',image:x.portraits?.[0]||x.portrait||'',createdAt:Number(x.createdAt)||0,updatedAt:Number(x.updatedAt||x.createdAt)||0,url:'fate-another-type3.html'};});
+ return list.map(x=>{const master=x.role==='master';return {system:'type3',systemName:'Fate/TRPG another TypeⅢ',id:String(x.id),kind:master?'master':'servant',name:x.charName||(master?'名称未設定マスター':`${x.svClass||'サーヴァント'}（真名未設定）`),sub:master?`マスター｜${x.masterAlignment||'属性未設定'}`:`サーヴァント｜${x.svClass||'クラス未設定'}｜真名：${x.svTrueName||'未設定'}`,player:x.playerName||'',image:x.portraits?.[0]||x.portrait||'',createdAt:Number(x.createdAt)||0,updatedAt:Number(x.updatedAt||x.createdAt)||0,url:'fate-another-type3.html',sheet:x};});
 }
 async function refreshAll(){
  $('#loadStatus').textContent='保存データを読み込んでいます…';$('#loadStatus').classList.remove('error');
@@ -113,6 +113,35 @@ async function refreshAll(){
  $('#loadStatus').classList.toggle('error',failed>0);render();
 }
 function makeUrl(x,mode){const u=new URL(x.url,location.href);u.searchParams.set('sheetId',x.id);u.searchParams.set('mode',mode);return u.pathname.split('/').pop()+u.search;}
+function sharePortraitData(pic){return typeof pic==='string'?pic:(pic&&typeof pic==='object'?pic.data||'':'')}
+async function compactHubPortrait(dataUrl){
+ if(!dataUrl||typeof dataUrl!=='string'||!dataUrl.startsWith('data:image/'))return dataUrl||'';
+ const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('共有用画像を読み込めませんでした'));im.src=dataUrl;});
+ const attempts=[{max:560,q:.48},{max:460,q:.40},{max:380,q:.34},{max:300,q:.29}];
+ for(const a of attempts){const scale=Math.min(1,a.max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),w=Math.max(1,Math.round((img.naturalWidth||img.width)*scale)),h=Math.max(1,Math.round((img.naturalHeight||img.height)*scale)),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');if(!ctx)break;ctx.drawImage(img,0,0,w,h);let result='';if(typeof canvas.toBlob==='function'){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',a.q));if(blob)result=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=reject;r.readAsDataURL(blob);});}if(!result&&canvas.toDataURL)result=canvas.toDataURL('image/webp',a.q);if(!result)continue;if(result.startsWith('data:image/webp')&&result.length<=58*1024)return result;if(a===attempts[attempts.length-1])return result;}
+ return dataUrl;
+}
+const hubB64Url=bytes=>{let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function makeHubToken(payload){const bytes=new TextEncoder().encode(JSON.stringify(payload));if('CompressionStream'in window){try{const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));return 'z.'+hubB64Url(new Uint8Array(await new Response(stream).arrayBuffer()));}catch(e){console.warn('Compression unavailable for share URL.',e);}}return 'b.'+hubB64Url(bytes);}
+async function copyHubText(value){if(navigator.clipboard?.writeText&&window.isSecureContext){try{await navigator.clipboard.writeText(value);return;}catch(e){console.warn('Clipboard API failed; trying fallback.',e);}}const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){console.warn(e);}area.remove();if(!ok)throw new Error('クリップボードへコピーできませんでした。');}
+async function createHubShareUrl(item){
+ const raw=item.sheet;if(!raw)throw new Error('キャラクターの保存データを取得できませんでした。');
+ let payload,hash=false;
+ if(item.system==='ftn'){
+  const copy=JSON.parse(JSON.stringify(raw));copy.portraits=await Promise.all((copy.portraits||[]).slice(0,2).map(async p=>{if(!p)return null;const data=sharePortraitData(p);if(!data)return p;const compact=await compactHubPortrait(data);return typeof p==='object'?{...p,data:compact}:compact;}));
+  payload={app:'FateTableNightShare',sheet:copy};hash=true;
+ }else if(item.system==='type1'){
+  const copy=JSON.parse(JSON.stringify(raw));copy.portraits=await Promise.all((copy.portraits||[]).filter(Boolean).slice(0,2).map(x=>compactHubPortrait(x)));
+  payload={app:'Fate/TRPG another',version:'TypeⅠ',sheet:copy};
+ }else{
+  const copy=JSON.parse(JSON.stringify(raw));const src=(Array.isArray(copy.portraits)&&copy.portraits.length?copy.portraits:(copy.portrait?[copy.portrait]:[])).filter(Boolean).slice(0,2);
+  copy.portraits=await Promise.all(src.map(x=>compactHubPortrait(x)));copy.portrait=copy.portraits[0]||'';
+  payload={app:'Fate/TRPG another',version:'TypeⅢ',sheet:copy};
+ }
+ const token=await makeHubToken(payload);const u=new URL(item.url,location.href);u.search='';u.hash='';if(hash)u.hash='d='+token;else u.searchParams.set('d',token);
+ if(u.href.length>500000)throw new Error('共有URLが長すぎます。画像を小さくしてから再度お試しください。');return {url:u.href,imageCount:item.system==='ftn'?(raw.portraits||[]).filter(p=>sharePortraitData(p)).length:(raw.portraits|| (raw.portrait?[raw.portrait]:[])).filter(Boolean).length};
+}
+async function handleHubShare(system,id){const item=ALL.find(x=>x.system===system&&x.id===String(id));if(!item)return;try{const result=await createHubShareUrl(item);await copyHubText(result.url);$('#loadStatus').textContent=`${item.name} の共有URLをコピーしました${result.imageCount?`（立ち絵${result.imageCount}枚を含む）`:''}`;}catch(e){console.error(e);alert(e.message||'共有URLを作成できませんでした。');}}
 function render(){
  const q=$('#search').value.trim().toLocaleLowerCase('ja'),sys=$('#systemFilter').value,role=$('#roleFilter').value,sort=$('#sort').value;
  let items=ALL.filter(x=>(sys==='all'||x.system===sys)&&(role==='all'||x.kind===role)&&(!q||[x.name,x.sub,x.player,x.systemName].join(' ').toLocaleLowerCase('ja').includes(q)));
@@ -124,9 +153,10 @@ function render(){
   const badge=x.system==='ftn'?'ftn':x.system==='type1'?'t1':'t3';
   const img=x.image?`<img src="${esc(x.image)}" alt="${esc(x.name)}の立ち絵">`:'立ち絵未登録';
   const date=x.updatedAt?new Date(x.updatedAt).toLocaleString('ja-JP'):'保存日時不明';
-  return `<article class="card"><div class="cover">${img}</div><div class="body"><div class="topline"><span class="badge ${badge}">${esc(x.systemName)}</span><span class="badge ${x.kind}">${x.kind==='master'?'マスター':'サーヴァント'}</span></div><h3>${esc(x.name)}</h3><div class="meta">${esc(x.sub||'情報未設定')}</div><div class="meta">PL：${esc(x.player||'未設定')}　｜　更新：${esc(date)}</div><div class="card-actions"><a class="primary" href="${esc(makeUrl(x,'edit'))}">編集画面へ</a><a href="${esc(makeUrl(x,'view'))}">閲覧する</a><a href="${esc(x.url)}">システムの一覧</a></div></div></article>`;
+  return `<article class="card"><div class="cover">${img}</div><div class="body"><div class="topline"><span class="badge ${badge}">${esc(x.systemName)}</span><span class="badge ${x.kind}">${x.kind==='master'?'マスター':'サーヴァント'}</span></div><h3>${esc(x.name)}</h3><div class="meta">${esc(x.sub||'情報未設定')}</div><div class="meta">PL：${esc(x.player||'未設定')}　｜　更新：${esc(date)}</div><div class="card-actions"><a class="primary" href="${esc(makeUrl(x,'edit'))}">編集画面へ</a><a href="${esc(makeUrl(x,'view'))}">閲覧する</a><a href="${esc(x.url)}">システムの一覧</a><button type="button" data-hub-share="${esc(x.system)}" data-id="${esc(x.id)}">共有URLをコピー</button></div></div></article>`;
  }).join('');
 }
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-hub-share]');if(!b)return;e.preventDefault();handleHubShare(b.dataset.hubShare,b.dataset.id)});
 ['search','systemFilter','roleFilter','sort'].forEach(id=>$('#'+id).addEventListener(id==='search'?'input':'change',render));
 $('#refresh').addEventListener('click',refreshAll);
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshAll()});
